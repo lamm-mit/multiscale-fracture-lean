@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 374 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 1503 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -164,12 +164,121 @@ Numerical check (`sim/slepyan.py`, not part of the proof): `k_p/k = 0.1`: formul
 vs 1.0148 measured at `0.33c`, 1.1676 vs 1.1676 at `0.89c`; `k_p/k = 1`: 1.679 vs 1.670 at
 `0.85c`.
 
-What the theorem assumes and does not prove: it is a statement about every steady solution
-in the class above. **Existence** of such a solution is not proved (the simulations
-converge to one for `v/c` above about 0.22). If the free chain has several real
-wavenumbers at the crack speed (lower speeds) the wake has several waves and this class is
-the wrong one; the expected formula there is a product of `(ζ_j/ξ_j)^{±2}` with signs
-given by the group velocities, which is checked numerically but not proved.
+What the theorem assumes: it is a statement about every steady solution in the class
+above. For `k/4 ≤ m w² < k` such a solution is proved to exist (next section). If the free
+chain has several real wavenumbers at the crack speed (lower speeds) the wake has several
+waves; that case is `GenCrack.resistance` below.
+
+### Existence of the steady lattice crack (`WienerHopf/Existence`, proved)
+
+`steady_crack_exists` (headline `lattice_crack_exists` in `Main`): for `k > 0`, `k_p > 0`,
+any tip stretch `r` and any speed with `k/4 ≤ m w² < k`, there are `U, U', U''` and
+constants with `LatticeCrackSolution k m k_p w r ε c₀ A ξ₁ φ C δ U U' U''`, `ξ₁` the free
+wavenumber. That is: `u_n(t) = U(n - w t)` solves Newton's equations of the chain with the
+substrate springs acting exactly ahead of the tip, `|U|, |U'| ≤ C e^{-δη}` ahead,
+`|U - (ε η + c₀ + A cos(ξ₁ η + φ))| ≤ C e^{δη}` behind (same for `U'`), and `U(0) = -r`.
+Together with the resistance theorem: this solution has `(k - m w²) ε²/2 = R(v)`.
+
+The proof is Slepyan's Wiener–Hopf construction, carried out in full:
+
+* `Roots`, `Kernel`: the real zeros of the two symbols, their signs and simple-ness
+  (`kernelData_of_speed`); the kernel `M = G₂ / (H₄ (ξ² + 1))` after dividing out the real
+  zeros is positive on the real axis, tends to 1, and has an analytic logarithm with a
+  `K/(1 + x²)` bound on a strip (`KernelData.kernel_strip`).
+* `Contour`, `Inversion`, `Factor`: Cauchy's theorem on horizontal strips, Fourier inversion
+  (from Mathlib), and the factorization `log M = Λ₊ + Λ₋` with `Λ₊` analytic and bounded
+  above the strip's lower edge and `Λ₋` below its upper edge (`KernelData.factorization`).
+* `LineTransform`, `Profile`, `Solution`, `SolutionEq`: the transform
+  `Φ = -k_p U⁺ / h`, `U⁺ = c / ((ξ + i) M₊)`, the profile as an inverse transform on a line
+  just below the real axis, differentiation under the integral, exponential decay ahead,
+  and the lattice equation of motion off the tip (`WHData.U1cF_hasDerivAt`), obtained from
+  an integrated balance identity and two contour shifts to `±i∞`.
+* `WakeInv`, `WakeShift`, `WakeBehind`, `WakeEstimate`: the poles of `Φ` at `0` (double)
+  and `±ξ₁` are split off (`pole_split`) with explicit inverse transforms; the remainder is
+  analytic on a strip and its inverse transform is moved to the upper edge, which gives the
+  wake with an exponentially small error (`WHData.wake`), with `ε = -k_p/(k - m w²)` before
+  normalisation.
+* `Existence`: real parts, amplitude–phase form of the wake, `U(0) ≠ 0` (from the
+  resistance identity, since `ε ≠ 0`), rescaling to `U(0) = -r`.
+
+Not part of this theorem: admissibility, that is, that the bonds ahead of the tip stay
+below the snapping stretch. It is proved separately for weak pinning (next section); for
+general `k_p` see "What is NOT proved".
+
+### Admissibility for weak pinning (`WienerHopf/Weak*`, `ProfileTransform`)
+
+`steady_crack_admissible`: for every `k > 0` and every speed with `k/4 ≤ m w² < k` there
+is a threshold `k_p⁰ > 0` such that for all `0 < k_p < k_p⁰` and all `r ≠ 0` a steady
+lattice crack exists whose tip spring is at stretch `|r|` and whose springs ahead of the
+tip are all strictly below `|r|` (`Admissible |r| U`). `weak_pinning_snapping_crack` adds
+that this profile has `R = latticeResistance` and that `u_x(t) = U(x - w t)` is an exact
+solution of Newton's equations of the lattice with irreversibly snapping springs.
+The threshold `k_p⁰` depends on `k` and `m w²` and is not explicit (it comes from
+compactness constants).
+
+Proof (a perturbation about an explicit profile; for small `k_p` the profile ahead is
+`e^{-βη}` up to `O(k_p)`):
+* `WeakRoots`: the bonded symbol has a purely imaginary root `iβ`, `β² ≤ k_p/(k - m w²)`,
+  `k_p ≤ 2kβ²`.
+* `WeakKernel`: the kernel with the factor `(ξ²+β²)` removed, `Ered`, is zero-free on a
+  strip whose width does not depend on `k_p`, and `|log Ered| ≤ c k_p/(1+|ξ|²)` there
+  (maximum modulus near the roots, explicit algebra far away).
+* `WeakFactor`: the plus part `ℓ₊` of `log Ered` satisfies `|ℓ₊| ≤ c k_p`, `ℓ₊(0)` real,
+  `|x ℓ₊(x)| ≤ c k_p` on the real axis.
+* `WeakProfile`: an explicit Wiener–Hopf factorisation (`WHData`) with
+  `L₊ = ℓ₊ + log((ξ+iβ)/(ξ+i))`; the normalised transform is
+  `iβ e^{ℓ₊(0)-ℓ₊(x)}/(x+iβ)`, whose real part is between 0 and `2e²β²/(x²+β²)` once
+  `k_p` is small against `β ~ √k_p`.
+* `ProfileTransform`: for any `WHData`, the one-sided transform of the constructed
+  profile on the real axis equals that expression (`WHData.lap_UcF_real`).
+* `WeakAdmissible`: combines these with the positive-definiteness criterion
+  (`admissible_of_transform`).
+
+### Uniqueness of the steady crack (`WienerHopf/Unique`)
+
+`steady_crack_unique`: for `k/4 ≤ m w² < k` and `k_p > 0`, two steady lattice cracks
+(exponential decay ahead of the tip, one-wave wake behind) with the same tip stretch `r`
+have the same profile. So the steady crack at a given speed is determined by `r`, including
+its wake. Proof: the difference has tip stretch zero; then the Liouville argument gives
+`Ψ ≡ 0`, so one of the two half-line transforms vanishes identically (identity theorem),
+the profile vanishes on one side of the tip (Fourier inversion, `eq_zero_of_lap_line`), and
+the advance-delay equation propagates the zero one lattice spacing at a time
+(`LatticeCrackSolution.eq_zero_of_tip_zero`).
+
+Consequence, `weak_pinning_all_admissible`: for `0 < k_p < k_p⁰` *every* steady crack with
+`r ≠ 0` is admissible, not only the constructed one.
+
+### Admissibility for soft glue, explicit threshold (`WienerHopf/Soft*`, `CosSqrt`, `SlopeInt`)
+
+`soft_glue_admissible`: for every `k > 0`, every speed with `k/4 ≤ m w² < k` (half the
+sound speed up to the sound speed), every pinning stiffness `0 < k_p ≤ k/1000` and every
+`r ≠ 0`, the lattice has a steady crack with tip stretch `r` whose springs ahead of the tip
+are all strictly below `|r|`. `soft_glue_snapping_crack` adds that it is an exact solution
+of the irreversibly snapping lattice with `R = latticeResistance`, and
+`soft_glue_all_admissible` (with uniqueness) that *every* steady crack in this range is
+admissible. The threshold `k/1000` is explicit and uniform in the speed; it is not sharp
+(numerically the crack is admissible for all `k_p ≤ k` and beyond; by a rough estimate,
+not checked in Lean, the same proof with retuned constants would reach about `k/500`).
+
+How the proof goes (all on the real axis, no compactness constants in the final bound):
+
+* `SoftKernel`: with `s = ξ²`, `G(s) = 2k(1-cos√s)/s`, `Ψ(s) = (s-ξ₁²)/(m w² - G(s))`, the
+  reduced kernel is `E(ξ) = 1 - k_p Ψ[ξ², ζ₁², -β²]` (second divided difference;
+  `KernelData.Ered_eq`). This form has no cancellation and is uniform up to the sound speed.
+* `CosSqrt`, `SlopeInt`, `SoftG`, `SoftPsi`, `SoftEnv`: derivative bounds for `cos√s` (ODE
+  and a Sonin-type bound), divided differences as integrals, and from them explicit
+  envelopes for `E - 1` and its derivative near the origin and in the tail.
+* `SoftInt`, `SoftNorms`: with `ℓ = log E` on the real axis and `w = 1.0025 k_p/k`:
+  `∫|ℓ| ≤ 19.62 w`, `∫ℓ'² ≤ 213.5 w²`, `∫(tℓ)² ≤ 328 w²`, `∫((tℓ)')² ≤ 5706 w²`.
+* `SoftPhase`, `SoftTail`, `SoftMu`: Plancherel for the inverse transform, the split
+  `∫₀^∞|λ| ≤ √S‖λ‖₂ + ‖sλ‖₂/√S`, and the identity for `x ℓ₊(x)` with a Lorentzian of
+  arbitrary width (`mul_lap_identity`).
+* `SoftStrip`: the qualitative strip estimates needed by the Wiener–Hopf construction for
+  every `k_p` in the range (`WeakData.exists_strip`, by compactness; these constants do not
+  enter the threshold).
+* `SoftAdmissible`: `|ℓ₊(x)| ≤ 1/4` and `|x ℓ₊(x)| ≤ 24.2 k_p/k ≤ (3/4)β` on the real axis
+  (using `k_p ≤ 0.875 k β²`), hence `Re U⁺ ≥ 0` (`WeakStrip.Up_re'`) and admissibility by
+  the positive-definiteness criterion.
 
 ### Closing the 1D gaps: several waves, explicit R(v), biharmonic lattice
 
@@ -201,6 +310,333 @@ given by the group velocities, which is checked numerically but not proved.
   (released energy = bond energy + radiated wave), `biharmonic_lattice_resistance_ge`
   (`R ≥ Γ`), and `SteadyNonlinearCrack.harmonic_of_le`: if no bond stretches past `d_on`
   the solution is a harmonic one and the exact formula above applies with `k = k₀`.
+
+### The transient snapping chain (`Atomistic/SnappingChain`, proved)
+
+No steadiness assumed. A finite chain with bonds `k`, substrate springs `k_p` that snap
+irreversibly the first time their stretch reaches `r` (`IntactSince`), arbitrary external
+forces, started at time 0 from any state. The energy account counts a snapped spring with
+its bond energy `k_p r²/2`.
+
+* `SnappingChain.energy_hasDerivWithinAt`: the right derivative of the total energy is the
+  power of the external forces, at every time, through any number of snapping events
+  (the account is continuous at a snap, `springEnergy_continuousOn`).
+* `SnappingChain.energy_conserved`: without external forces the account is constant.
+* `SnappingChain.broken_le`: without loading at most `E(0)/(k_p r²/2)` springs ever snap
+  (crack arrest). `SnappingChain.broken_le_of_power`: with external power at most `P`,
+  `n(t) · k_p r²/2 ≤ E(0) + P t`, so the average crack speed is at most `P/(k_p r²/2)`.
+
+This bounds the crack started from rest from above by energy alone. It does not show that
+it approaches the steady crack.
+
+### Soft glue: lattice resistance = continuum value + small radiation (`WienerHopf/SoftResistance`)
+
+`soft_glue_resistance`: for `k/4 ≤ m w² < k` and `0 < k_p ≤ k/400`, with `Γ = k_p r²/2`
+(the resistance of the Cauchy–Born continuum),
+
+    Γ  ≤  R_lattice  ≤  Γ · (1 + (k_p/k) · C(v)),   C(v) = k/(12(k - m w²)) · (k/(k - m w²) + 7.32).
+
+So the energy radiated into the wake is at most `Γ (k_p/k) C(v)`: it vanishes linearly with
+the glue stiffness at fixed speed (the constant grows as the speed approaches the sound
+speed). `biharmonic_soft_glue_resistance` carries this over to the bilinear lattice for tip
+stretch `|r| ≤ r₀`, where no bond passes `d_on`. When bonds do pass `d_on` the same
+statement is **not** proved (see the limitations).
+
+### Biharmonic lattice with small tip stretch (`Fracture/BiharmonicExistence`, proved)
+
+`biharmonic_crack_exists`: for the bilinear lattice (`k₀` below `d_on`, any `k₁` above) at
+a speed with `k₀/4 ≤ m w² < k₀` there is `r₀ > 0`, proportional to `d_on`, such that for
+every tip stretch `|r| ≤ r₀` a steady crack exists, no bond is stretched beyond `d_on`, and
+the energy release is `latticeResistance k₀ m k_p w r`. So in this regime the biharmonic
+lattice problem is closed: existence and exact `R(v)`. For larger `r/d_on` bonds behind the
+tip pass `d_on`; that case is not covered.
+
+### The local sound speed governs the tip (`Fracture/BiharmonicLocal`, proved)
+
+* `LatticeCrackSolution.mw_sq_lt`, `steady_crack_subsonic`: every steady crack of the
+  harmonic lattice has `m w² < k`, that is `w < √(k/m)`. No steady crack runs at or above
+  the sound speed of the stiffness that the bonds at the tip see.
+* `supersonic_lattice_crack`: bilinear lattice with small-stretch stiffness `k₀` and
+  large-stretch stiffness `k₁`. For `k₀/4 ≤ m w² < k₀` and `k₁ < m w²` the speed satisfies
+  `√(k₁/m) < w < √(k₀/m)` (faster than the sound speed of the large-stretch stiffness,
+  slower than that of the small-stretch stiffness), and there is `r₀ > 0` such that for
+  every tip stretch `|r| ≤ r₀` a steady crack of the bilinear lattice exists, no bond is
+  stretched beyond `d_on`, and the energy release is `latticeResistance k₀ m k_p w r`.
+  So the resistance and the speed limit are set by the stiffness at the tip alone; `k₁`
+  does not enter. Scope: `r₀` is not explicit here (for soft glue see `biharmonic_crack_exists_explicit` below), and the steady solution has all bonds below
+  `d_on`. The loaded far field of a softening material, where bonds are stretched beyond
+  `d_on`, is not part of this lattice theorem (it is in the continuum theorems; in MD,
+  `sim/md1d.py`, the tip-zone bonds stay below `d_on` in this regime while the far-field
+  bonds do not).
+
+### Speed limit of the crack whose bonds stay below `d_on` (`Fracture/SpeedLimit`, proved)
+
+Found with the simulator (`sim/md_explore.py`, below) and then proved.
+
+* `LatticeCrackSolution.strain_le`, `.le_strain`: far behind the tip the bond stretch
+  oscillates about the emitted strain `ε`, so if every bond stretch of a steady crack is at
+  most `d`, then `ε ≤ d` (and the same from below).
+* `subdon_speed_limit`: a steady crack of the harmonic lattice (`k/4 ≤ m w² < k`, tip
+  stretch `r ≠ 0`) all of whose bond stretches are at most `d_on` in absolute value has
+  `k_p r² < (k - m w²) d_on²`. `subdon_speed_lt`: equivalently
+  `w < √((k - k_p r²/d_on²)/m)`, the sound speed times `√(1 - k_p r²/(k d_on²))`.
+  `subdon_speed_limit_tensile`: the same with only stretches (not compressions) bounded
+  by `d_on`, under the extra hypothesis `0 ≤ ε`. For soft glue the hypothesis is proved:
+  `soft_glue_strain_sign` (`k_p ≤ k/1000`: `ε r > 0` for every steady crack, i.e. a crack
+  opened by tension emits tensile strain) and `subdon_speed_limit_soft` (tip stretch
+  `r > 0`, no bond stretched beyond `d_on`, compressions unrestricted ⇒
+  `k_p r² < (k - m w²) d_on²`). For stiffer glue the sign of `ε` is not derived.
+
+Meaning: in the softening bilinear lattice, a crack whose tip-zone bonds stay on the stiff
+branch cannot be faster than this limit, whatever the load. In the simulations the speed
+saturates just below it (next section). That the limit is reached, up to an explicit
+factor, is the next section.
+
+### The limit is reached: explicit tip stretch for soft glue (`WienerHopf/SoftStretch`, proved)
+
+* `soft_glue_stretch`: for `k/4 ≤ m w² < k`, `0 < k_p ≤ k/1000`, `r ≠ 0` there is a steady,
+  admissible crack with tip stretch `r` in which **every** bond stretch (ahead, at the tip,
+  in the wake) is at most `|ε| (1 + M)`, with `ε` the strain emitted behind the tip and
+  `M = stretchExcess k (m w²) k_p` the explicit number
+  `889 k_p/k + (13.34 q^{1/4} + 37.05 q^{1/2}) √(k/(12(k - m w²))) + 2.62 q^{1/2}`,
+  `q = k_p/(k - m w²)`. `soft_glue_stretch_all`: the same for every steady crack
+  (uniqueness).
+* `biharmonic_crack_exists_explicit`: in the bilinear lattice (`k₀` below `d_on`, any `k₁`
+  above), if `|r| √(k_p/(k₀ - m w²)) · F ≤ d_on` with
+  `F = √(1 + radiation correction of soft_glue_resistance) · (1 + M)`, then the steady crack
+  with tip stretch `r` exists, is admissible, no bond passes `d_on`, and `R` is the explicit
+  harmonic resistance. This replaces the non-explicit `r₀` of `biharmonic_crack_exists`.
+
+Meaning: `subdon_speed_limit` says such a crack needs `k_p r² < (k₀ - m w²) d_on²`; this
+section says `k_p r² F² ≤ (k₀ - m w²) d_on²` is enough. So the speed limit
+`c₀ √(1 - k_p r²/(k₀ d_on²))` is reached up to the factor `F` in `d_on`, and `F → 1` as
+`k_p/k → 0` at fixed speed.
+
+How sharp: `M` is an upper bound, not the true excess. It decays like `(k_p/k)^{1/4}`
+(about 2.3 at `k_p = k/1000`, 0.33 at `k/10⁵`, at half the sound speed), and it grows as the
+speed approaches the sound speed. The simulations give a true excess of 2 to 6 percent at
+`k_p = 0.003 k`, decaying like `(k_p/k)^{1/2}`.
+
+Proof (`VelocitySplit`, `SoftHolder`, `VelocityBound`, `VelocityIntegral`, `SoftStretch`):
+the transform of the velocity profile has three poles on the real axis (the emitted strain
+at `0`, the wake wave at `±ξ₁`). They are subtracted with regularisers whose inverse
+transforms are explicit and bounded by the pole coefficients (`WHData.velocity_bound`); the
+coefficient at `0` is exactly `k_p/(k - m w²) = |ε|` before rescaling. The remainder is
+analytic across the real axis and is integrated there: near the poles with a Hölder-1/2
+bound on `log` of the Wiener–Hopf factor (`lap_holder`, from the weighted `L²` norm of its
+Fourier density), far away with the decay of the kernel (`RealAxisData.rem_integral_le`).
+
+### Speed limits that do not need the bonds to stay below `d_on` (`Fracture/UniformWake`, proved)
+
+These hold for any steady crack of the lattice, given only its far field; nothing is assumed
+about the bonds between the tip and the far wake.
+
+* `SteadyNonlinearCrack.uniform_wake_balance`: **any pair potential** `W` with continuous
+  force `σ = W'`. If the chain is at rest far ahead and approaches a uniformly strained
+  chain behind (`U(η) - (ε η + c₀) → 0`, `U'(η) → ε`), then
+  `k_p r²/2 = σ(ε) ε - W(ε) - m w² ε²/2`: the energy of the snapped bond is the
+  complementary energy of the wake minus its kinetic energy.
+* `biharmonic_uniform_wake_upper`, `_lower`: for the bilinear law this is
+  `(k₁ - m w²) ε²/2 + (k₀ - k₁) d_on²/2` when `ε ≥ d_on` and `(k₀ - m w²) ε²/2` when
+  `ε ≤ d_on`.
+* `intersonic_speed_limit`: bilinear lattice, wave-free tensile wake, crack at least as fast
+  as the sound speed of the large-stretch branch (`k₁ ≤ m w²`). Then
+  `k_p r² ≤ (k₀ - m w²) d_on²`, wherever the bonds cross `d_on`.
+  `softening_speed_le`: with no hypothesis on the speed, the crack speed is at most
+  `max(c₁, √((k₀ - k_p r²/d_on²)/m))`.
+* `biharmonic_lower_wake_balance`, `lower_wake_speed_limit`: if the wake carries a wave but
+  lies below `d_on` (`ε + 2|A| < d_on`), then
+  `(k₀ - m w²) ε²/2 = k_p r²/2 + radiated energy` and again `k_p r² ≤ (k₀ - m w²) d_on²`,
+  whatever the bonds near the tip do.
+
+Meaning: this is the dichotomy seen in the simulations of the softening lattice. If
+`c₁` is below the limit speed `c₀ √(1 - k_p r²/(k₀ d_on²))`, the speed saturates at that
+limit; if `c₁` is above it, the speed can climb with the load but only up to `c₁`. Why a
+crack faster than `c₁` is limited: its wake cannot carry a lattice wave on the soft branch
+(no real wavenumber), and the energy available at a uniform wake strain `ε` is largest at
+`ε = d_on`, where it equals `(k₀ - m w²) d_on²/2`.
+
+Scope: the form of the wake (uniform, or one wave below `d_on`) is a hypothesis, not derived.
+The next section weakens it to "nearly flat". Existence of steady cracks with bonds
+beyond `d_on` is not proved (next section of limitations). For the stiffening lattice the
+balance gives no upper limit below `c₁`, in line with the simulations.
+
+### The same limits when the wake is only nearly flat (`Fracture/NearFlatWake`, proved)
+
+In the simulations of the softening lattice above `c₁` the wake is flat up to small
+oscillations (about 4% of `d_on` at saturation), and at saturation it sits at `d_on`, so
+it oscillates across the kink. These theorems need neither convergence of the wake nor a
+wave form. Hypothesis ("nearly flat", amplitude `δ`): behind some point every bond stretch
+and the velocity `U'` stay within `δ` of a mean strain `ε`, and `U(η) - ε η` stays bounded.
+
+* `SteadyNonlinearCrack.nearflat_wake_le`: **any pair potential that softens near `ε`**
+  (on `[ε - δ, ε + δ]`: force below a line through `(ε, σ(ε))`, force Lipschitz with
+  constant `Λ`, energy above its tangent at `ε`), `ε ≥ 0`. Then
+  `k_p r²/2 ≤ σ(ε) ε - W(ε) - m w² ε²/2 + Λ δ²`.
+* `nearflat_speed_limit`: softening bilinear lattice (`0 ≤ k₁ ≤ k₀`), speed between the two
+  sound speeds (`k₁ ≤ m w² ≤ k₀`), `ε ≥ 0`. Then
+  `k_p r² ≤ (k₀ - m w²) d_on² + 2 k₀ δ²`, **also when the wake oscillates across `d_on`**.
+  With the simulated ripple this correction is about 1% of the limit.
+* `biharmonic_nearflat_wake_upper`, `_lower`: if the nearly flat wake stays on one side of
+  `d_on`, the energy balance holds two-sided, with error `((m w² + 3|k|)/2) δ²`
+  (`k = k₁` above, `k₀` below). `latticeFlux_nearflat` is the statement for the harmonic chain.
+
+Why the error is second order: the terms of first order in the oscillation are the exact
+derivative of a bounded function, so they cannot contribute to a flux that is constant
+(mean value theorem on longer and longer windows). At the kink there is one more
+first-order term, the loss of mean stress of a wake that oscillates across `d_on`; for a
+softening law it has the sign that lowers the available energy, so the upper limit stands.
+
+Scope: for a crack with bonds beyond `d_on`, "nearly flat" is still a hypothesis on the
+wake, taken from the simulations, not derived from the equations. The error bound is an
+inequality in one direction at the kink (no two-sided balance there).
+
+### The wake of the soft-glue crack is nearly flat, with explicit ripple (`WienerHopf/WakeRipple`, proved)
+
+For the harmonic chain (equivalently the bilinear lattice while no bond passes `d_on`) the
+near-flat wake is a theorem, not a hypothesis. For `k_p ≤ k/400`, every speed
+`k/4 ≤ m w² < k`, every steady crack:
+
+* `soft_glue_wake_ripple`: the wave left behind has
+  `(A ξ₁)² ≤ 4 C_k ε²`, `C_k = (k_p/k) · k/(12 (k - m w²)) · (k/(k - m w²) + 7.32)`.
+  `|A ξ₁|` bounds the ripple of both the bond stretch and the velocity.
+* `LatticeCrackSolution.nearflat`, `soft_glue_wake_nearflat`: far enough behind the tip
+  every bond stretch and the velocity are within `2 √C_k |ε| + e` of the wake strain `ε`
+  (any `e > 0`), and `U(η) - ε η` is bounded. These are exactly the hypotheses of
+  `Fracture/NearFlatWake` with `δ = 2 √C_k |ε| + e`.
+* `radiation_coeff_ge`: the radiation coefficient `2(1 - cos ξ) - ξ sin ξ` is at least
+  `ξ² (k - m w²)/(4k)` on the dispersion curve.
+
+So the ripple is of order `√(k_p/k)` times the wake strain: it comes from the exact radiated
+energy `Γ((ζ₁/ξ₁)² - 1)` and its soft-glue bound. The constant is not sharp (0.21 `ε` at
+`k_p = 0.003 k`, `v = 0.86 c`; the simulation gives 0.04).
+
+### Lattice with bond viscosity: exact dissipation and the speed limit (`Fracture/ViscousLattice`, proved)
+
+Model: every bond carries, besides the pair force, a viscous force `ν ḋ` (`d` the bond
+stretch). In the steady frame the bond tension is
+`T(η) = σ(U(η+1) - U(η)) - ν w (U'(η+1) - U'(η))` and
+`m w² U'' = T(η) - T(η-1) - k_p U · [η > 0]` (`SteadyViscousCrack`; for `ν = 0` it is the
+lattice above, `SteadyViscousCrack.inviscid`).
+
+* `viscFlux_hasDerivAt`: the energy flux through the moving frame changes exactly by the
+  viscous dissipation, `J' = ν w (U'(η) - U'(η-1))²` behind the tip.
+* `SteadyViscousCrack.flux_le`, `.uniform_wake_le`: **any pair potential**, chain at rest
+  ahead, uniformly strained wake: `k_p r²/2 ≤ σ(ε) ε - W(ε) - m w² ε²/2`. The difference
+  is the energy dissipated in the bonds.
+* `viscous_intersonic_speed_limit`: bilinear lattice, `k₁ ≤ m w²`, tensile wake:
+  `k_p r² ≤ (k₀ - m w²) d_on²` for every viscosity `ν ≥ 0`.
+
+Scope: these are necessary conditions; existence is in the next section.
+
+### The steady crack with bond viscosity exists, with a flat wake (`WienerHopf/ViscExistence`, proved)
+
+`viscous_harmonic_crack_exists`: harmonic bonds of stiffness `k`, any speed with
+`0 < m w² < k`, any bond viscosity with `ν w > 0`, any glue stiffness `0 < k_p < 36 m w²`,
+any tip stretch `r`. There are `ε, c₀, C, δ > 0` and a profile `U` such that
+
+* `U` is a `SteadyViscousCrack` (it solves the lattice equation of motion with the glue
+  acting exactly ahead of the tip),
+* `U(0) = -r`,
+* `|U|, |U'| ≤ C e^{-δ η}` ahead of the tip,
+* `|U - (ε η + c₀)|, |U' - ε| ≤ C e^{δ η}` behind the tip: the wake is uniformly strained,
+  with **no wave** (in the undamped lattice the wake carries a wave of fixed amplitude),
+* `k_p r²/2 ≤ (k - m w²) ε²/2`: the energy released is at least the snapping energy; the
+  difference is dissipated in the bonds.
+
+Unlike the undamped existence theorem there is no lower bound on the speed.
+
+How it is built (all in `WienerHopf/`): `ViscKernel` (the symbol
+`hV ξ = 2 (k + i ν w ξ)(1 - cos ξ) - m w² ξ²` has no real zero except the double zero at the
+origin, `ViscData.hV_real_ne`; the kernel avoids the negative real axis,
+`ViscData.MV_real_slit`; its logarithm is bounded on a strip, `ViscData.kernel_strip`),
+`ViscFactor` (`ViscData.factorization`, `ViscWH.split_eq`), `ViscProfile`, `ViscSolution`,
+`ViscSolutionEq` (`ViscWH.U1cV_hasDerivAt`: the profile solves the equation), `ViscWake`
+(`ViscWH.wake`: only the double pole at the origin is crossed, so the wake is `ε η + c₀`),
+`ViscProfileTransform` (`ViscWH.lap_UcV_line`), `ViscExistence` (`ViscWH.UcV_zero_ne`: the
+tip displacement of the constructed profile is not zero, from the size of its transform high
+in the upper half-plane; this is what lets any `r` be prescribed).
+
+Not proved: that the bonds ahead stay below `r` (admissibility) for the viscous crack; the
+constants `C, δ` are not explicit; the limit `ν → 0` is open. The crack with bonds beyond
+`d_on` (bilinear lattice, small stiffness jump) is the next section. In simulations (`sim/visc_explore.py`) a
+viscosity of 1% of critical leaves the crack speed unchanged, makes the wake exactly flat,
+and bonds cross `d_on` exactly once.
+
+### The steady crack with bonds beyond `d_on` exists (`WienerHopf/BilinearViscousCrack`, proved)
+
+`bilinear_viscous_crack_exists`: bilinear bonds with large-strain stiffness `k₁ = k` and
+small-strain stiffness `k₀ = k + κ` (softening), bond viscosity `ν w > 0`, speed below the
+large-strain sound speed, `0 < m w² < k`, glue `0 < k_p < 36 m w²`, tip stretch `r > 0`,
+onset `d_on > 0`, and a load large enough that the wake of the `k₁` chain is stretched past
+the onset: `(k - m w²) d_on² < k_p r²`. Then there is `κ₀ > 0` such that for every stiffness
+jump `0 ≤ κ ≤ κ₀` there are `ε, c₀, C, δ > 0, L` and a profile `U` with
+
+* `U` is a `SteadyViscousCrack` of the bilinear lattice `biharmonic (k + κ) k d_on`,
+* `U(0) = -r`, exponential decay ahead, flat wake `|U - (ε η + c₀)| ≤ C e^{δ η}` behind,
+* **`ε > d_on`**: the wake is on the large-strain branch,
+* every bond behind `-L` is stretched at least `d_on`, every bond ahead of `L - 1` at most
+  `d_on` (in between, the bonds may cross `d_on` any number of times),
+* the energy inequality of `Fracture/ViscousLattice` with the bilinear energy,
+  `k_p r²/2 ≤ σ(ε) ε - W(ε) - m w² ε²/2`.
+
+This is the first existence statement here for a crack whose bonds pass `d_on`: the force law
+really switches branch, at points that are not prescribed.
+
+How it is built. The bilinear force is `k d + κ min(d, d_on)`. The part `κ Δ₂(U 1_{η>0})` is
+linear and is put into the Wiener–Hopf kernel (`ViscMixed`: the mixed kernel is factorized
+perturbatively, uniformly in `κ`, `ViscWH.exists_mix`). What is left, `corrF`
+(`BilinearForcing`), vanishes wherever both neighbouring bonds are beyond `d_on` behind the
+tip or below it ahead, so for the true solution it is supported in a finite window, and it
+is Lipschitz with constant `8 κ` in the sup norm. The forced mixed chain is solved explicitly
+(`ViscSolver`, `ViscW`, `ViscWT`, `ViscLine`, `ViscForcedEq`, `ViscForcedBounds`: kernel
+solution of `b(W'' - W) = f` plus a Wiener–Hopf remainder, with bounds linear in `sup |f|`
+and constants independent of `κ ≤ 1`). `BilinearFixedPoint` (`MixSolver.crack`) then finds
+the profile on the window by the contraction principle (Mathlib's `ContractingWith`), with
+the correction cut off outside the window; the margins of the reference solution show
+afterwards that the cut-off changes nothing. The reference is the `κ = 0` crack: its wake
+strain is positive (`MixWH.homN_zero_neg`, from the factorization being real at the origin)
+and at least `r √(k_p/(k - m w²))` (`MixSolver.ref_wake`, from the Stage 1 energy
+inequality), hence beyond `d_on` under the load condition. `hom_dev` bounds the `O(κ)`
+change of all bond stretches of the homogeneous solution, and `visc_assembly`
+(`ViscAssembly`) turns the complex linear solution into a real solution of the bilinear
+lattice.
+
+Limits of this theorem (not proved):
+
+* The regime is `m w² < k₁ ≤ k₀`: the crack is slower than both sound speeds. The
+  intersonic case `k₁ < m w² < k₀`, where the speed limit of `Fracture/UniformWake` and
+  `viscous_intersonic_speed_limit` applies, is **not** covered (there the jump cannot be
+  small), and neither is a stiffening law (`κ < 0`).
+* `κ₀` is not explicit. It depends on the viscosity (the solver constants grow as `ν → 0`),
+  so the statement is "stiffness jump small compared with what the viscosity allows". The
+  limit `ν → 0` is open.
+* Admissibility (glue bonds ahead below `r`) is not proved for this crack, and uniqueness
+  is not proved.
+
+### A crack started from rest reaches a definite speed: strongly damped chain (`Atomistic/OverdampedFront`, proved)
+
+Model (this is NOT the Newtonian chain of the rest of the library): no inertia, a drag on
+every atom, the same load `F` on every atom, explicit time step `τ`:
+`u_n ← u_n + τ (k (u_{n+1} - 2u_n + u_{n-1}) - k_p u_n [glued] + F)`; the glue of atom `n`
+snaps for good when `u_n ≥ r`. Start at rest in the glued equilibrium `u ≡ F/k_p`, with the
+atoms `n ≤ 0` already debonded.
+
+`overdamped_front_speed`: for `k, k_p, F, τ > 0`, `τ(2k + k_p) ≤ 1` and `F/k_p < r`,
+(i) every atom's glue snaps after finitely many steps (the crack never arrests), and
+(ii) with `J(n)` the step at which atom `n` snaps, `J(n)/n` converges to a limit
+`L ≥ 1`. So the tip reaches a definite average speed `1/(L τ)` lattice spacings per unit
+time, from a start at rest, for every load.
+
+Proof: the step preserves the order of two states (`step_mono`), displacements never
+decrease (`traj_mono`), a shift comparison gives `J(n+m) ≤ J(n) + J(m)`
+(`snapStep_subadd`), Fekete's lemma gives the limit, a monotone-limit argument gives
+propagation (`propagates`), and locality of the step gives `J(n) ≥ n` (`le_snapStep`).
+
+What this does not say: it is a time-stepped model, not continuous time; it is strongly
+damped and uniformly loaded, not the undamped end-loaded chain of the MD; it gives the
+average speed, not convergence of the profile to a travelling wave, and no formula for the
+speed. For the undamped chain convergence from rest remains unproved (below).
 
 ### End to end, in atomistic parameters only (`Main`)
 
@@ -263,34 +699,161 @@ solves `ρ v² ε_e² = (σ₀ - E_l ε_e)(ε₀ - ε_e)` (`jump_elim`).
 The earlier stiffening results (`Fracture/Biharmonic`, `Fracture/BiharmonicMixed`) are the
 opposite sign of nonlinearity and are not in the paper.
 
+## Simple MD of the chain (`sim/md1d.py`)
+
+A short, self-contained molecular-dynamics script of the 1D model (velocity Verlet, numpy
+only): harmonic or biharmonic bonds with onset `d_on`, glue that snaps irreversibly, start
+from rest after a damped equilibration, optional drag (`--eta`) or bond viscosity (`--nu`).
+Defaults are the parameters of Buehler & Gao (2004): `m = 1`, `k = 28.5732`, `a0 = 2^(1/6)`,
+`r_break = 0.008`, `sigma0 = 0.02`, glue `k_p = 0.003 k`. It prints the crack speed in units
+of the small-strain sound speed, the strain emitted behind the tip, and where and how often
+bonds cross `d_on`. Example: `python3 sim/md1d.py --k1 7.1433 --eps-on 5.5e-4`.
+It is an experiment tool, not part of any proof. Checks so far: harmonic chain
+`v/c0 = 0.4364` against `0.4369` from the continuum balance, emitted strain ratio `0.696`
+against `1/(1+α) = 0.696`; softening chain (`k1 = k/4`) runs faster than its large-strain
+sound speed (`v/c0` up to `0.93` against `c1/c0 = 0.5`).
+
+## Experiments with the simulator (`sim/md_explore.py`, not part of the proof)
+
+Same model as `md1d.py`, with diagnostics. `python3 md_explore.py stretch|softening|regimes|rise`.
+Parameters of the 2004 preprint (`m = 1`, `k = 28.5732`, `r_break = 0.008`), `k_p = 0.003 k`
+unless stated.
+
+* `stretch` (harmonic chain, `k_p/k` from 0.003 to 1, three loads each): the largest bond
+  stretch near the tip and in the wake is the emitted strain times 1.02 to 1.06 for
+  `k_p = 0.003 k`, growing like `√(k_p/k)` (1.2 to 1.6 for `k_p = k`). The emitted strain
+  agrees with `(r/a₀)√(k_p/(k - m v²))` to 0.1 to 5 % for soft glue. The glue snaps strictly
+  in order, one atom at a time, in every steady run up to `k_p = k`; the atom ahead of the
+  tip is at 0.95 `r` (soft glue) down to 0.25 `r` (`k_p = k`) when the tip atom snaps.
+* `softening` (`k₁ = k/4` or `k/2`): while the strain emitted by the tip is below the onset
+  strain, the speed agrees with the continuum jump conditions (0.7433 against 0.7467,
+  0.8084 against 0.8152, in units of `c₀`). At higher load the speed stops growing: 0.8583
+  for onset strain `8·10⁻⁴` at every load tried (limit of `subdon_speed_lt`: 0.8729), 0.6133
+  for `5·10⁻⁴` (limit: 0.6249). The tip-zone bonds then peak at 1.03 to 1.06 `d_on`, and the
+  extra load is carried by a slower wave in the far field.
+* `regimes`: the saturation occurs when the large-strain sound speed `c₁` is below the
+  limit speed (`k₁ = 0.3 k`: 0.6152 at all higher loads). If `c₁` is above it (`k₁ = 0.6 k`,
+  `0.9 k`, or stiffening `k₁ = 1.5 k`, `4 k`) the tip-zone bonds go far beyond `d_on` and
+  the speed keeps growing with the load, approaching `c₁` (for stiffening: above `c₀`).
+  That regime is not covered by any lattice theorem here.
+* `rise` (undamped, from rest): the local speed is within 1 % of the steady speed after 30
+  bonds for `k_p = k`, 250 for `k_p = 0.1 k`, 130 to 450 for `k_p = 0.003 k`; no persistent
+  oscillation. This is evidence only; convergence for the undamped chain is not proved.
+
 ## What is NOT proved (read this before citing the result)
 
-1. **The lattice `R(v)` is a theorem about steady solutions. Three things about those
-   solutions are not proved**, for different reasons:
-   * *Existence of the steady lattice solution.* Not an open problem: Slepyan's
-     Wiener–Hopf construction gives it. Not formalized here. It needs the factorization of
-     the kernel `(k_p + h(ξ))/h(ξ)` into parts analytic in the upper and lower half planes
-     (Cauchy integral of its logarithm on a strip), an inverse Fourier/Paley–Wiener step,
-     and the verification that the result solves the lattice equation with the stated
-     decay. Only the first step is done (`root_structure`: the real zeros of the kernel).
-     Admissibility (no bond ahead of the tip beyond `r`) is checked only numerically in
-     the literature, and fails at low speed (next point).
+1. **The lattice `R(v)` is a theorem about steady solutions, which exist for speeds
+   between `c/2` and `c`. What is not proved about them**, for different reasons:
+   * *Existence of the steady lattice solution.* **Now proved** for `k/4 ≤ m w² < k`
+     (`steady_crack_exists`, Wiener–Hopf construction formalized in full).
+   * *Admissibility* (no substrate spring ahead of the tip reaches the stretch `r` before
+     the tip arrives). **Proved for soft glue**: for every speed with
+     `k/4 ≤ m w² < k` and every `0 < k_p ≤ k/1000` the crack is admissible
+     (`soft_glue_admissible`, `soft_glue_snapping_crack`, `soft_glue_all_admissible`;
+     the threshold is explicit and uniform in the speed, but not sharp).
+     **Not proved for `k/1000 < k_p`**, in particular not on the whole range `k_p ≤ k`
+     where numerics show admissibility; the method used cannot cover all `k_p`, because
+     the sign condition it relies on fails for `k_p/k ≥ 10` near `0.5c` (see below).
+     Also proved (`Atomistic/Admissible`): if the steady
+     profile is admissible, then with irreversible snapping the spring of atom `x` is
+     intact exactly while `x - w t > 0`, so the travelling wave is an exact solution of
+     the snapping lattice (`SteadyLatticeCrack.snapping_solution`). Numerical evidence
+     (`sim/admissibility.py`, not part of the proof): for `k_p/k` from 0.1 to 100 and
+     speeds from `0.5c` to `0.99c` the constructed solution satisfies
+     `0 ≤ U(η)/U(0) < 1` for all `η > 0`, so it is admissible. A proof would follow from
+     `Re U⁺(ξ) ≥ 0` on the real axis (the even extension of the profile ahead is then
+     positive definite), which holds numerically in most of that range but not all of it
+     (it fails slightly for `k_p/k ≥ 10` near `0.5c`), so this is not the route to a
+     general proof. No proof exists in the literature either; there it is checked
+     numerically, and it fails at low speed (next point).
+     Also proved (`WienerHopf/AdmissibleFar`): every steady solution with `r ≠ 0` has
+     `|U(η)| < |r|` for all `η` beyond some finite `η₀` (`admissible_far`), so
+     admissibility is a condition on the bounded interval `(0, η₀]` only
+     (`admissible_of_interval`). The constant `η₀` is not explicit, so this does not
+     yet reduce admissibility to a finite computation.
+     Numerically (`sim/kernel_monotone.py`) the kernel `K` is increasing on `(0, ∞)`
+     everywhere in the range, and `K/ξ²` is decreasing for `k_p ≤ k` and
+     `m w² ≥ k/2`; together these two properties would give `Re U⁺ ≥ 0` and hence
+     admissibility in that regime. Neither monotonicity is proved.
+     One link of that chain is now proved (`WienerHopf/PosDef`,
+     `WienerHopf/AdmissibleTransform`): if the transform of the profile ahead of the tip,
+     normalised by the tip value, has nonnegative and integrable real part on the real
+     axis, then every spring ahead of the tip is stretched strictly less than the tip
+     spring, so the crack is admissible (`abs_lt_of_re_lap_nonneg`,
+     `LatticeCrackSolution.admissible_of_transform`). The hypothesis is proved for the
+     constructed solution only for small `k_p` (above). For general `k_p`: The two missing links: (i) positivity of the transform
+     from the two monotonicity properties (needs the real-axis boundary values of the
+     Wiener–Hopf factor, which the existence proof does not expose); (ii) the
+     monotonicity of `K/ξ²` itself. For (ii), the condition is that
+     `Φ(t) = 2t(ζ₁²-ξ₁²)PQ + k_p h'(t)` has the sign of `(t-ξ₁)(t-ζ₁)`, and its
+     normalised margin is between 0.0003 and 0.001 at `m w² = k/2` and about 0.01 at
+     `m w² = 0.9k` (`sim/sign_margin.py`). With margins that small a machine-checked
+     interval proof over the three variables `(ξ₁, ζ₁, t)` is out of reach of
+     kernel-checked arithmetic here.
    * *Low speeds.* The several-wave formula is proved (`GenCrack.resistance`), but for
      this very chain Gorbushin & Mishuris (arXiv:1704.08222) find that the steady solutions
      below about 0.27 of the sound speed violate the snapping criterion (a bond ahead of
      the tip is stretched beyond `r` first). So the low-speed formula describes solutions
      of the linear problem that the snapping lattice does not realise.
-   * *Approach to the steady state from rest.* Open in the literature. The same authors
-     report it from numerical simulations only, together with other regimes (bonds
-     breaking in clusters). No proof exists to formalize. What is proved here: if the
-     motion is steady, the energy release is `R(v)`.
-   **Biharmonic lattice.** Proved: the exact energy balance, `R ≥ Γ`, and the reduction to
-   the harmonic formula when no bond passes `d_on`. Not proved, and not available in
+   * *Approach to the steady state from rest.* Open in the literature (numerical
+     simulations only, with other regimes such as bonds breaking in clusters). Proved here
+     only for a strongly damped, uniformly loaded, time-stepped chain
+     (`overdamped_front_speed`: the tip reaches a definite average speed from rest); for
+     the undamped Newtonian chain it is not proved. Proved for the undamped transient
+     problem: the energy balance of the snapping chain and the bound on
+     the number of snapped bonds by the energy input (`Atomistic/SnappingChain`). Not
+     proved: that the crack started from rest converges to the steady crack, or that the
+     steady crack is stable under perturbations.
+     For the continuum model the question is closed (`Fracture/FromRest`,
+     `harmonic_from_rest`): the Hellan field started at rest with a uniformly strained
+     free part satisfies the initial conditions, keeps the bonded part at rest, and its
+     tip moves at the steady speed `v = c (G₀ - Γ)/(G₀ + Γ)` from the first instant, with
+     `G(v) = Γ`. There is no acceleration phase in the continuum; the lattice question
+     is the open one.
+     For the lattice (`Atomistic/NoArrest`), a lower bound on crack advance is now
+     proved for the finite undamped chain under constant forces: at any time `T` with
+     at least one intact spring, the static equilibrium of the chain with the springs
+     intact at `T` exists and is unique (`static_equilibrium_exists`,
+     `static_equilibrium_unique`), and if it stretches an intact spring beyond `r`,
+     another spring snaps after `T` (`SnappingChain.no_arrest`,
+     `SnappingChain.advance`). So the crack cannot arrest in any configuration that is
+     statically overloaded. The chain is conservative and does not settle, so the proof
+     uses time averages: without further snapping the time integral of the deviation
+     from the static state stays bounded (`LinearChain.integral_bdd`). Together with
+     the energy bound on the number of snapped springs this brackets the crack advance
+     from both sides. The waiting time is bounded explicitly
+     (`SnappingChain.snap_within`): the next spring snaps within any `τ` with
+     `τ (|w_j| - r) > waitConst`, where `w_j` is the static stretch of the overstretched
+     spring and `waitConst = (N+1)² · 2m(1 + 2E/m) · (1/k_p + 1/(2k))`, `E` the energy
+     of the deviation from the static state. The bound grows with the chain length, so
+     it is not a crack-speed bound uniform in `N`. Still not proved: convergence to the
+     steady profile.
+   **Biharmonic lattice.** Proved: the exact energy balance, `R ≥ Γ`, the reduction to
+   the harmonic formula when no bond passes `d_on`, and existence with exact `R(v)` for
+   tip stretch small against `d_on` (`biharmonic_crack_exists`), including the supersonic
+   case `k₁ < m w² < k₀` (`supersonic_lattice_crack`), and that no steady crack reaches the
+   local sound speed (`steady_crack_subsonic`). The bound on the tip stretch is explicit
+   for soft glue, `k_p ≤ k₀/1000` (`biharmonic_crack_exists_explicit`; the factor `F` there
+   is an upper bound and is not sharp), and not explicit for stiffer glue. Not proved, and not available in
    closed form in the literature we found: `R(v)` when bonds do pass `d_on`. The harmonic
    proof works because the equation changes at one point (the tip). The bilinear lattice
    changes at two (the tip and the point where the stretch crosses `d_on`), and Slepyan's
    solved problems all have one. In that regime the continuum cohesive-zone result
    (`CohesiveBiharmonic`, `k_p ≪ k`) is the strongest statement here.
+   What is proved in that regime are necessary conditions on any steady crack: the energy
+   balance for a wave-free wake with any pair potential, and the speed limits of
+   `Fracture/UniformWake` (softening lattice: speed at most
+   `max(c₁, c₀ √(1 - k_p r²/(k₀ d_on²)))`). Existence of such a crack is proved only with
+   bond viscosity, below both sound speeds and for a small stiffness jump
+   (`bilinear_viscous_crack_exists`); without viscosity, or in the intersonic regime, it is
+   not proved.
+   A perturbative treatment (only the bonds near the tip pass `d_on`) has no regime to
+   live in: numerically (`sim/tip_stretch.py`, `k_p/k` from 0.01 to 10, speeds 0.5c to
+   0.9c) the largest bond stretch of the steady harmonic crack is attained in the wake,
+   not at the tip. So as soon as any bond passes `d_on`, bonds pass it in every period
+   of the wake, the wake is a nonlinear periodic wave of the bilinear chain with a
+   different wavelength, and the problem is no longer a perturbation of the harmonic
+   one.
    The free-part field and bonded-part profile of the continuum model are matched at the
    tip but not packaged as one field.
 2. **Lattice to continuum for dynamics** is proved at the level of the dispersion relation

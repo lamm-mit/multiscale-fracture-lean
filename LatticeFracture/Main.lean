@@ -18,6 +18,7 @@ import LatticeFracture.Fracture.Harmonic
 import LatticeFracture.Fracture.Biharmonic
 import LatticeFracture.Fracture.CohesiveKink
 import LatticeFracture.WienerHopf.Resistance
+import LatticeFracture.WienerHopf.Existence
 
 namespace LatticeFracture
 
@@ -271,5 +272,25 @@ theorem lattice_crack_resistance {k m kp w r ε c₀ A ξ₁ φ C δ ζ₁ : ℝ
       k * A ^ 2 / 2 * (2 * (1 - Real.cos ξ₁) - ξ₁ * Real.sin ξ₁)
         = kp / 2 * r ^ 2 * ((ζ₁ / ξ₁) ^ 2 - 1) :=
   ⟨h.resistance_ratio hkp (by linarith), h.radiated_wave hkp (by linarith)⟩
+
+/-- **Discrete lattice: the steady crack exists and its resistance is explicit.**  For the
+Newtonian chain with bond stiffness `k`, mass `m`, substrate springs `k_p > 0` snapping at
+stretch `r`, and any crack speed `w` (lattice spacings per unit time) between half the sound
+speed and the sound speed, `k/4 ≤ m w² < k`:
+
+* there is a steady crack `u_n(t) = U(n - w t)` solving Newton's equations with the
+  substrate springs acting exactly ahead of the tip, decaying exponentially ahead of the tip,
+  approaching exponentially the wake `ε η + c₀ + A cos(ξ₁ η + φ)` behind it, with tip
+  stretch `r` (no hypothesis on the existence of such a solution is left);
+* its energy release per bond `(k - m w²) ε²/2` equals `latticeResistance`, that is
+  `k_p r²/2 · (ζ₁/ξ₁)²` with the two wavenumbers defined from the dispersion relations;
+* this resistance is strictly larger than the bond energy `k_p r²/2` when `r ≠ 0`. -/
+theorem lattice_crack_exists {k m kp w : ℝ} (hk : 0 < k) (hlo : k / 4 ≤ m * w ^ 2)
+    (hhi : m * w ^ 2 < k) (hkp : 0 < kp) (r : ℝ) :
+    (∃ (ε c₀ A φ C δ : ℝ) (U U1 U2 : ℝ → ℝ),
+      LatticeCrackSolution k m kp w r ε c₀ A (freeWavenumber k m w) φ C δ U U1 U2 ∧
+        (k - m * w ^ 2) / 2 * ε ^ 2 = latticeResistance k m kp w r) ∧
+      (r ≠ 0 → kp / 2 * r ^ 2 < latticeResistance k m kp w r) :=
+  ⟨steady_crack_exists_resistance hk hlo hhi hkp r, fun hr => latticeResistance_gt hk hlo hhi hkp hr⟩
 
 end LatticeFracture

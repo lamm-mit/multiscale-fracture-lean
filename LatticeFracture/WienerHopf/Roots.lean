@@ -130,11 +130,13 @@ theorem Bc_eq_uu (k kp α x : ℝ) : Bc k kp α x = kp + k * (uu α x * (uu α x
   unfold Bc uu
   rw [one_sub_cos_eq]; ring
 
-/-- Zero structure of the bonded-chain function for `1/2 ≤ α < 1`. -/
-theorem bonded_root_structure {k kp α ξ : ℝ} (hk : 0 < k) (hkp : 0 < kp) (h1 : 1 / 2 ≤ α)
+/-- Zero and sign structure of the bonded-chain function for `1/2 ≤ α < 1`. -/
+theorem bonded_root_structure' {k kp α ξ : ℝ} (hk : 0 < k) (hkp : 0 < kp) (h1 : 1 / 2 ≤ α)
     (hξ : 0 < ξ) (hξ0 : uu α ξ = 0) (hcos : cos (ξ / 2) < α)
     (hpos : ∀ x, 0 < x → x < ξ → 0 < uu α x) (hneg : ∀ x, ξ < x → uu α x < 0) :
-    ∃ ζ, ξ < ζ ∧ Bc k kp α ζ = 0 ∧ ∀ z, 0 < z → Bc k kp α z = 0 → z = ζ := by
+    ∃ ζ, ξ < ζ ∧ Bc k kp α ζ = 0 ∧ (∀ z, 0 < z → Bc k kp α z = 0 → z = ζ) ∧
+      (∀ x, 0 ≤ x → x < ζ → 0 < Bc k kp α x) ∧ (∀ x, ζ < x → Bc k kp α x < 0) ∧
+      sin ζ < α ^ 2 * ζ := by
   have hπ := pi_pos
   have hπ3 := Real.pi_gt_three
   have hα0 : 0 < α := by linarith
@@ -147,6 +149,35 @@ theorem bonded_root_structure {k kp α ξ : ℝ} (hk : 0 < k) (hkp : 0 < kp) (h1
       rw [Bc_eq_uu]
       have : 0 < α * x := mul_pos hα0 hx
       positivity
+  have hsinAll : ∀ x, ξ < x → sin x < α ^ 2 * x := by
+    intro x hxξ
+    have hx0 : 0 < x := by linarith
+    rcases lt_or_ge x π with hlt | hge
+    · have e : sin x = 2 * sin (x / 2) * cos (x / 2) := by
+        have := sin_two_mul (x / 2)
+        rwa [show 2 * (x / 2) = x by ring] at this
+      have hu := hneg x hxξ
+      unfold uu at hu
+      have hc0 : 0 < cos (x / 2) :=
+        cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
+      have hc1 : cos (x / 2) < α := by
+        have : cos (x / 2) < cos (ξ / 2) :=
+          strictAntiOn_cos ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ (by linarith)
+        linarith
+      have hαx : 0 < α * x := mul_pos hα0 hx0
+      rw [e]
+      calc 2 * sin (x / 2) * cos (x / 2) < α * x * cos (x / 2) :=
+            mul_lt_mul_of_pos_right (by linarith) hc0
+        _ < α * x * α := mul_lt_mul_of_pos_left hc1 hαx
+        _ = α ^ 2 * x := by ring
+    · have hα2 : 1 / 4 ≤ α ^ 2 := by nlinarith
+      rcases le_or_gt x (2 * π) with hle | hgt
+      · have h0 : 0 ≤ sin (x - π) := sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)
+        rw [sin_sub_pi] at h0
+        have : 0 < α ^ 2 * x := by positivity
+        linarith
+      · have := sin_le_one x
+        nlinarith
   have hanti : StrictAntiOn (Bc k kp α) (Ici ξ) := by
     refine strictAntiOn_of_deriv_neg (convex_Ici ξ) (Bc_continuous k kp α).continuousOn ?_
     intro x hx
@@ -154,33 +185,7 @@ theorem bonded_root_structure {k kp α ξ : ℝ} (hk : 0 < k) (hkp : 0 < kp) (h1
     have hxξ : ξ < x := hx
     have hx0 : 0 < x := by linarith
     rw [(Bc_hasDerivAt k kp α x).deriv]
-    have hsin : sin x < α ^ 2 * x := by
-      rcases lt_or_ge x π with hlt | hge
-      · have e : sin x = 2 * sin (x / 2) * cos (x / 2) := by
-          have := sin_two_mul (x / 2)
-          rwa [show 2 * (x / 2) = x by ring] at this
-        have hu := hneg x hxξ
-        unfold uu at hu
-        have hc0 : 0 < cos (x / 2) :=
-          cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
-        have hc1 : cos (x / 2) < α := by
-          have : cos (x / 2) < cos (ξ / 2) :=
-            strictAntiOn_cos ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ (by linarith)
-          linarith
-        have hαx : 0 < α * x := mul_pos hα0 hx0
-        rw [e]
-        calc 2 * sin (x / 2) * cos (x / 2) < α * x * cos (x / 2) :=
-              mul_lt_mul_of_pos_right (by linarith) hc0
-          _ < α * x * α := mul_lt_mul_of_pos_left hc1 hαx
-          _ = α ^ 2 * x := by ring
-      · have hα2 : 1 / 4 ≤ α ^ 2 := by nlinarith
-        rcases le_or_gt x (2 * π) with hle | hgt
-        · have h0 : 0 ≤ sin (x - π) := sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)
-          rw [sin_sub_pi] at h0
-          have : 0 < α ^ 2 * x := by positivity
-          linarith
-        · have := sin_le_one x
-          nlinarith
+    have hsin := hsinAll x hxξ
     nlinarith
   -- existence
   set t : ℝ := (kp + 4 * k) / (k * α ^ 2) with ht
@@ -201,12 +206,30 @@ theorem bonded_root_structure {k kp α ξ : ℝ} (hk : 0 < k) (hkp : 0 < kp) (h1
     rcases hζmem.1.eq_or_lt with h | h
     · rw [← h, hBξ] at hζ0; linarith
     · exact h
-  refine ⟨ζ, hξζ, hζ0, fun z hz hz0 => ?_⟩
-  have hzξ : ξ < z := by
-    by_contra hcon
-    have := hBpos z hz (not_lt.mp hcon)
-    linarith
-  exact hanti.injOn (mem_Ici.mpr hzξ.le) (mem_Ici.mpr hξζ.le) (by rw [hz0, hζ0])
+  refine ⟨ζ, hξζ, hζ0, fun z hz hz0 => ?_, fun x hx0 hxζ => ?_, fun x hxζ => ?_,
+    hsinAll ζ hξζ⟩
+  · have hzξ : ξ < z := by
+      by_contra hcon
+      have := hBpos z hz (not_lt.mp hcon)
+      linarith
+    exact hanti.injOn (mem_Ici.mpr hzξ.le) (mem_Ici.mpr hξζ.le) (by rw [hz0, hζ0])
+  · rcases hx0.eq_or_lt with rfl | hx0'
+    · unfold Bc; simp; exact hkp
+    · rcases le_or_gt x ξ with hle | hgt
+      · exact hBpos x hx0' hle
+      · have := hanti (mem_Ici.mpr hgt.le) (mem_Ici.mpr hξζ.le) hxζ
+        rwa [hζ0] at this
+  · have := hanti (mem_Ici.mpr hξζ.le) (mem_Ici.mpr (hξζ.trans hxζ).le) hxζ
+    rwa [hζ0] at this
+
+/-- Zero structure of the bonded-chain function for `1/2 ≤ α < 1`. -/
+theorem bonded_root_structure {k kp α ξ : ℝ} (hk : 0 < k) (hkp : 0 < kp) (h1 : 1 / 2 ≤ α)
+    (hξ : 0 < ξ) (hξ0 : uu α ξ = 0) (hcos : cos (ξ / 2) < α)
+    (hpos : ∀ x, 0 < x → x < ξ → 0 < uu α x) (hneg : ∀ x, ξ < x → uu α x < 0) :
+    ∃ ζ, ξ < ζ ∧ Bc k kp α ζ = 0 ∧ ∀ z, 0 < z → Bc k kp α z = 0 → z = ζ := by
+  obtain ⟨ζ, h2, h3, h4, -⟩ := bonded_root_structure' hk hkp h1 hξ hξ0 hcos hpos hneg
+  exact ⟨ζ, h2, h3, h4⟩
+
 
 section
 

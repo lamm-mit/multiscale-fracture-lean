@@ -1,0 +1,6 @@
+1.0 1.5 no propagation, static tip u -0.7475087850975772 0
+1.0 2.0 no propagation, static tip u -0.863148796595396 0
+kp=1.0 G0/Gam=3.0 v/c=0.4464 pred=0.5000 R/Gam=1.1481 nbroken=1205
+kp=1.0 G0/Gam=5.0 v/c=0.6098 pred=0.6667 R/Gam=1.2121 nbroken=1646
+kp=1.0 G0/Gam=10.0 v/c=0.7576 pred=0.8182 R/Gam=1.3793 nbroken=2045
+kp=1.0 G0/Gam=20.0 v/c=0.8459 pred=0.9048 R/Gam=1.6701 nbroken=2283
