@@ -14,3 +14,7 @@ __pycache__/
 .DS_Store
 .vscode/
 *.swp
+
+# The paper stays private: never commit it
+/paper/
+*.zip
