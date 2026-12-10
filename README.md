@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3179 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3189 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -811,6 +811,9 @@ second remains open:
    evanescent with an explicit constant (`StepForce.FhC_shift`, `StepForce.FhC_line3` in
    `WienerHopf/ForceRight`: at most `M (1/γ + 1) / (2.592 k) · e^{-3 (η - ηs - 1)}`; `StepForce.sfF_lower_decay`:
    the transform of the force decays like `1/|ξ|` along lines below the real axis).
+   A first tool for the tip part: a transform with one simple pole at `-i` below the real
+   axis splits exactly into the pole term `c e^{-s}/2` and its inversion on the line
+   `Im ξ = -3` (`lamF_pole_split` in `WienerHopf/PoleSplit`).
    Not yet proved: the tip part of the force response, its size on the crossing bond
    itself, and with them the sign pattern.
 
