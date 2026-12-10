@@ -165,6 +165,7 @@ import LatticeFracture.WienerHopf.LowShift
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
+import LatticeFracture.Fracture.WindowBack
 import LatticeFracture.Period.Supersonic
 import LatticeFracture.Range.P0.Point
 import LatticeFracture.Range.B0.Box

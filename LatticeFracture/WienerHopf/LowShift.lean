@@ -134,6 +134,77 @@ theorem StepForce.FhC1_line3 {k b : ℝ} (hk : 0 < k) (hb : 81 / 100 * k ≤ b)
   have e3 : Real.exp (- -3 * (a + 1)) = Real.exp (3 * (a + 1)) := by norm_num
   rwa [e3] at this
 
+/-- **Sharp size of the transform of the force on the line `Im ξ = -3`**: the window part
+enters with the weight `1/3`, the wake part with `e⁻³/3`. -/
+theorem StepForce.sfF_line3_sharp {M₁ M₂ : ℝ} (hM1 : ∀ t, t ≤ a → |g₁ t| ≤ M₁)
+    (hM2 : ∀ t, a ≤ t → t ≤ a + 1 → |g₂ t| ≤ M₂) (x : ℝ) :
+    ‖sfF a g₁ g₂ ((x : ℂ) + ((-3 : ℝ) : ℂ) * I)‖
+      ≤ (M₂ / 3 + M₁ * (Real.exp (-3) / 3)) * Real.exp (3 * (a + 1)) := by
+  have hγ := h.hγ
+  have hM := h.M_nonneg
+  set ξ : ℂ := (x : ℂ) + ((-3 : ℝ) : ℂ) * I with hξdef
+  have him : ξ.im = -3 := by simp [hξdef]
+  have t1 : ‖cexp (I * ξ * a) * lap (fun t => (g₁ (a - t) : ℂ)) (-ξ)‖
+      ≤ M₁ * (Real.exp (-3) / 3) * Real.exp (3 * (a + 1)) := by
+    rw [norm_mul]
+    have e1 : ‖cexp (I * ξ * a)‖ = Real.exp (3 * a) := by
+      rw [Complex.norm_exp]; congr 1; simp [him]
+    have hbd : ExpBdd (fun t : ℝ => (g₁ (a - t) : ℂ)) M₁ 0 := by
+      intro t ht
+      rw [Complex.norm_real, Real.norm_eq_abs]
+      simpa using hM1 (a - t) (by linarith)
+    have e2 := lap_norm_le hbd (ξ := -ξ) (by simp [him])
+    have e3 : M₁ / ((-ξ).im - 0) ≤ M₁ / 3 := by
+      refine le_of_eq ?_
+      simp [him]
+    have e4 : Real.exp (3 * a) = Real.exp (-3) * Real.exp (3 * (a + 1)) := by
+      rw [← Real.exp_add]; congr 1; ring
+    rw [e1]
+    calc Real.exp (3 * a) * ‖lap (fun t => (g₁ (a - t) : ℂ)) (-ξ)‖
+        ≤ Real.exp (3 * a) * (M₁ / 3) :=
+          mul_le_mul_of_nonneg_left (e2.trans e3) (Real.exp_nonneg _)
+      _ = M₁ * (Real.exp (-3) / 3) * Real.exp (3 * (a + 1)) := by rw [e4]; ring
+  have hM2' : 0 ≤ M₂ := (abs_nonneg _).trans (hM2 a le_rfl (by linarith))
+  have t2 : ‖∫ t in a..(a + 1), (g₂ t : ℂ) * cexp (I * ξ * t)‖
+      ≤ M₂ / 3 * Real.exp (3 * (a + 1)) := by
+    have hle : (a : ℝ) ≤ a + 1 := by linarith
+    have hpt : ∀ t ∈ Set.Icc a (a + 1), ‖(g₂ t : ℂ) * cexp (I * ξ * t)‖
+        ≤ M₂ * Real.exp (3 * t) := by
+      intro t ht
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+      have e1 : ‖cexp (I * ξ * t)‖ = Real.exp (3 * t) := by
+        rw [Complex.norm_exp]; congr 1; simp [him]
+      rw [e1]
+      exact mul_le_mul_of_nonneg_right (hM2 t ht.1 ht.2) (Real.exp_nonneg _)
+    have hcont : Continuous fun t : ℝ => M₂ * Real.exp (3 * t) := by fun_prop
+    have h1 := intervalIntegral.norm_integral_le_of_norm_le hle
+      (Filter.Eventually.of_forall fun t ht => hpt t ⟨ht.1.le, ht.2⟩)
+      (hcont.intervalIntegrable (μ := MeasureTheory.volume) a (a + 1))
+    have hprim : ∀ t ∈ Set.uIcc a (a + 1),
+        HasDerivAt (fun t : ℝ => M₂ * (Real.exp (3 * t) / 3)) (M₂ * Real.exp (3 * t)) t := by
+      intro t _
+      have := ((Real.hasDerivAt_exp (3 * t)).comp t
+        ((hasDerivAt_id t).const_mul (3 : ℝ))).div_const 3
+      convert this.const_mul M₂ using 1
+      simp only [Function.comp, id]
+      ring
+    have h2 := intervalIntegral.integral_eq_sub_of_hasDerivAt hprim
+      (hcont.intervalIntegrable (μ := MeasureTheory.volume) a (a + 1))
+    rw [h2] at h1
+    refine h1.trans ?_
+    have : 0 ≤ M₂ * (Real.exp (3 * a) / 3) := by positivity
+    linarith
+  unfold sfF
+  refine (norm_add_le _ _).trans ?_
+  linarith
+
+/-- **Sharp evanescent bound for the free response right of the force.** -/
+theorem StepForce.FhC_line3_sharp {k b M₁ M₂ : ℝ} (hk : 0 < k) (hb : 81 / 100 * k ≤ b)
+    (hb2 : b ≤ 49 / 50 * k) (hM1 : ∀ t, t ≤ a → |g₁ t| ≤ M₁) (hM2 : ∀ t, a ≤ t → t ≤ a + 1 → |g₂ t| ≤ M₂) (η : ℝ) :
+    ‖invT (fun ξ => sfF a g₁ g₂ ξ / hC k b ξ) (-3) η‖
+      ≤ (M₂ / 3 + M₁ * (Real.exp (-3) / 3)) / (2.592 * k) * Real.exp (-3 * (η - a - 1)) :=
+  lowG_line3 hk hb hb2 (h.sfF_line3_sharp hM1 hM2) η
+
 end
 
 end LatticeFracture

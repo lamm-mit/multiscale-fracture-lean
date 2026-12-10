@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3251 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3255 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -839,7 +839,12 @@ second remains open:
    `AffSol.stiff_slope`): on `[ηs + 1, ηs + 2]` the strain slope of the solution differs from
    that of a multiple `c H` of a stiff-chain solution by at most `(4k + kp) δ / b`, where `δ`
    bounds `|U - c H|` on `[ηs, ηs + 4]`. `WienerHopf/LowShift` gives the evanescent bound for
-   the derivative of the free response right of the force (`StepForce.FhC1_line3`).
+   the derivative of the free response right of the force (`StepForce.FhC1_line3`) and a
+   sharp bound for the response itself (`StepForce.FhC_line3_sharp`: the window force enters
+   with weight `1/3`, the wake force with `e⁻³/3`).
+   `Fracture/WindowBack` gives the strain of the switch bond exactly from the window equation
+   read backwards (`AffSol.crossing_strain`):
+   `e(ηs) = U'(ηs + 1) - (1/b) ∫ (s - ηs) (k e(s) - k₁ e(s - 1) - (k - k₁) d) ds`.
    Not yet proved: the bound `δ` on `[ηs, ηs + 4]` for the constructed
    solution, the position of the switch bond, and with them the sign pattern.
 
