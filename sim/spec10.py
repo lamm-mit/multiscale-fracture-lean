@@ -55,6 +55,16 @@ def coeffs(w,psi,a0):
     C['sm']=abs(1-np.cos(om)-sg0*(k*v0d[-1]+2*b/L)/abs(be0))+sg0/(b*abs(be0))*(k*k*np.trapezoid(v0*el,x)+b*Wabs(p0,pdd0,ely))+om*np.trapezoid(np.sin(om*x)*el,x)
     C['smu']=abs(1-np.cos(om)-sg0*(k*v0d[-1]+2*b/L)/abs(be0))+sg0/(b*abs(be0))*(k*k*np.trapezoid(v0,x)+b*Wabs(p0,pdd0,one))+om*np.trapezoid(np.sin(om*x),x)
     er=eH(a+1+x); C['e1']=eH(a+1); C['emn']=er.min(); C['emx']=er.max()
+    if os.environ.get('AHEAD'):
+        ss=a+1+x; lo_=er.copy(); hi_=er.copy(); m=(ss+1>0)
+        Hn=Hf(ss)/H0
+        ca=float(os.environ.get('AHEAD'))
+        if ca>=1: lo_[m]=-(1-Hn[m])/sc; hi_[m]=(1+Hn[m])/sc
+        else:
+            bet=so.brentq(lambda z:2*(np.cosh(z)-1)-b*z*z-kp,0.3,3.0)
+            xx=ss[m]+1; up=np.minimum(1.082*(np.exp(-bet*xx)+ca),1.0); dn=np.maximum(0.924*(np.exp(-bet*xx)-ca),-1.0)
+            lo_[m]=-(up-Hn[m])/sc; hi_[m]=-(dn-Hn[m])/sc
+        C['emn']=lo_.min(); C['emx']=hi_.max(); C['emx_true']=er.max(); C['emn_true']=er.min()
     nu=np.sqrt(2*k/b); C['cm']=(np.sin(nu*(1-x))/np.sin(nu)+np.sin(nu*x)/np.sin(nu)).max()-1
     C['mu']=mu; C['b']=b; C['a']=a
     zeta1=so.brentq(lambda z:2*(1-np.cos(z))-b*z*z+kp,0.3,3.0); Bc=0.158
