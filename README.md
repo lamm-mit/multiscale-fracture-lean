@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3189 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3220 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -814,8 +814,14 @@ second remains open:
    A first tool for the tip part: a transform with one simple pole at `-i` below the real
    axis splits exactly into the pole term `c e^{-s}/2` and its inversion on the line
    `Im ξ = -3` (`lamF_pole_split` in `WienerHopf/PoleSplit`).
-   Not yet proved: the tip part of the force response, its size on the crossing bond
-   itself, and with them the sign pattern.
+   Applied to the solver (`WienerHopf/GqaSplit`, `WienerHopf/TipPart`): the plus function
+   of the forced solution is an exact multiple of the transform of the harmonic crack plus
+   the same divided differences of a rest `A₃` (`WHData.gqP_split`), with
+   `‖A₃(ξ)‖ ≤ N (1 + (1 + ξ₁²)/8) e^B / (2.592 k (Im ξ + 3))` (`WHData.gqA_rest_le`), where
+   `N` bounds `|ξ| |F(ξ)|` in the band `-3 ≤ Im ξ ≤ 0` (it carries the factor
+   `e^{3 (ηs + 1)}` of a force that ends at `ηs + 1 ≤ 0`).
+   Not yet proved: the size of that rest in the displacement behind the tip, the response
+   on the crossing bond itself, and with them the sign pattern.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
 selected by the load-independent tip state; the theorem does not select them.

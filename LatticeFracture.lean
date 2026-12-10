@@ -156,6 +156,8 @@ import LatticeFracture.WienerHopf.StiffSplit
 import LatticeFracture.WienerHopf.SupSplit
 import LatticeFracture.WienerHopf.ForceRight
 import LatticeFracture.WienerHopf.PoleSplit
+import LatticeFracture.WienerHopf.GqaSplit
+import LatticeFracture.WienerHopf.TipPart
 import LatticeFracture.Period.Supersonic
 import LatticeFracture.Range.P0.Point
 import LatticeFracture.Range.B0.Box
