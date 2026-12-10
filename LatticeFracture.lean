@@ -177,6 +177,7 @@ import LatticeFracture.WienerHopf.HarmSlope
 import LatticeFracture.WienerHopf.SupTip
 import LatticeFracture.WienerHopf.AffClose
 import LatticeFracture.WienerHopf.WaveAmp
+import LatticeFracture.Fracture.WindowOsc
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
