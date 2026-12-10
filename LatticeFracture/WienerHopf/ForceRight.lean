@@ -101,6 +101,104 @@ theorem StepForce.sfF_lower {ξ : ℂ} (hξ : ξ.im ≤ 0) :
   rw [this]
   exact add_le_add t1 t2
 
+/-- **Decay of the transform of the force along horizontal lines below the axis.** -/
+theorem StepForce.sfF_lower_decay {ξ : ℂ} (hξ : ξ.im ≤ 0) :
+    ‖ξ‖ * ‖sfF a g₁ g₂ ξ‖ ≤ M * (4 + 1 / γ) * Real.exp (-ξ.im * (a + 1)) := by
+  have hγ := h.hγ
+  have hM := h.M_nonneg
+  obtain ⟨E, hE⟩ : ∃ E : ℝ, E = Real.exp (-ξ.im * (a + 1)) := ⟨_, rfl⟩
+  rw [← hE]
+  have hE0 : 0 ≤ E := by rw [hE]; exact Real.exp_nonneg _
+  have hexp : ∀ t : ℝ, t ≤ a + 1 → ‖cexp (I * ξ * t)‖ ≤ E := by
+    intro t ht
+    have e1 : ‖cexp (I * ξ * t)‖ = Real.exp (-ξ.im * t) := by
+      rw [Complex.norm_exp]; congr 1; simp
+    rw [e1, hE]
+    refine Real.exp_le_exp.mpr ?_
+    nlinarith
+  -- the part behind `a`
+  have hz : -γ < (-ξ).im := by rw [neg_im]; linarith
+  have l2 : ‖lap (fun t : ℝ => -(g₁' (a - t) : ℂ)) (-ξ)‖ ≤ M / γ := by
+    refine (lap_norm_le h.f'_bdd hz).trans ?_
+    refine div_le_div_of_nonneg_left hM hγ ?_
+    rw [neg_im]; linarith
+  have hd := lap_deriv h.f_deriv h.f'_cont h.f_bdd h.f'_bdd hz
+  have l3 : ‖ξ‖ * ‖lap (fun t : ℝ => (g₁ (a - t) : ℂ)) (-ξ)‖ ≤ M + M / γ := by
+    have e : ‖ξ‖ * ‖lap (fun t : ℝ => (g₁ (a - t) : ℂ)) (-ξ)‖
+        = ‖I * -ξ * lap (fun t : ℝ => (g₁ (a - t) : ℂ)) (-ξ)‖ := by
+      rw [norm_mul, norm_mul, Complex.norm_I, norm_neg, one_mul]
+    rw [e, hd]
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_neg]
+    have h0 : ‖((g₁ (a - (0 : ℝ)) : ℝ) : ℂ)‖ ≤ M := by
+      have := h.f_bdd 0 le_rfl
+      simpa using this
+    linarith
+  -- the window
+  have w2 : ‖∫ t in a..(a + 1), (g₂' t : ℂ) * cexp (I * ξ * t)‖ ≤ M * E := by
+    have := intervalIntegral.norm_integral_le_of_norm_le_const (a := a) (b := a + 1)
+      (f := fun t : ℝ => (g₂' t : ℂ) * cexp (I * ξ * t)) (C := M * E)
+      (fun t ht => by
+        rw [Set.uIoc_of_le (by linarith)] at ht
+        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+        exact mul_le_mul (h.b2 t ht.1.le ht.2).2 (hexp t ht.2) (norm_nonneg _) hM)
+    simpa using this
+  have hparts : I * ξ * ∫ t in a..(a + 1), (g₂ t : ℂ) * cexp (I * ξ * t)
+      = (g₂ (a + 1) : ℂ) * cexp (I * ξ * (a + 1 : ℝ)) - (g₂ a : ℂ) * cexp (I * ξ * a)
+        - ∫ t in a..(a + 1), (g₂' t : ℂ) * cexp (I * ξ * t) := by
+    have hder : ∀ t ∈ Set.uIcc a (a + 1), HasDerivAt
+        (fun t : ℝ => (g₂ t : ℂ) * cexp (I * ξ * t))
+        ((g₂' t : ℂ) * cexp (I * ξ * t) + (g₂ t : ℂ) * (I * ξ * cexp (I * ξ * t))) t :=
+      fun t _ => ((h.d2 t).ofReal_comp).mul (hasDerivAt_cexp_I_mul ξ t)
+    have hc2 := h.c2
+    have hg2 := h.g2_cont
+    have i1 : IntervalIntegrable (fun t : ℝ => (g₂' t : ℂ) * cexp (I * ξ * t)) volume a
+        (a + 1) := (by fun_prop : Continuous fun t : ℝ =>
+          (g₂' t : ℂ) * cexp (I * ξ * t)).intervalIntegrable _ _
+    have i2 : IntervalIntegrable (fun t : ℝ => (g₂ t : ℂ) * (I * ξ * cexp (I * ξ * t))) volume a
+        (a + 1) := (by fun_prop : Continuous fun t : ℝ =>
+          (g₂ t : ℂ) * (I * ξ * cexp (I * ξ * t))).intervalIntegrable _ _
+    have key := intervalIntegral.integral_eq_sub_of_hasDerivAt hder (i1.add i2)
+    rw [intervalIntegral.integral_add i1 i2] at key
+    have e : ∫ t in a..(a + 1), (g₂ t : ℂ) * (I * ξ * cexp (I * ξ * t))
+        = I * ξ * ∫ t in a..(a + 1), (g₂ t : ℂ) * cexp (I * ξ * t) := by
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun t _ => ?_
+      ring
+    rw [e] at key
+    linear_combination key
+  have w3 : ‖ξ‖ * ‖∫ t in a..(a + 1), (g₂ t : ℂ) * cexp (I * ξ * t)‖ ≤ 3 * (M * E) := by
+    have e : ‖ξ‖ * ‖∫ t in a..(a + 1), (g₂ t : ℂ) * cexp (I * ξ * t)‖
+        = ‖I * ξ * ∫ t in a..(a + 1), (g₂ t : ℂ) * cexp (I * ξ * t)‖ := by
+      rw [norm_mul, norm_mul, Complex.norm_I, one_mul]
+    rw [e, hparts]
+    have b1 : ‖(g₂ (a + 1) : ℂ) * cexp (I * ξ * (a + 1 : ℝ))‖ ≤ M * E := by
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+      exact mul_le_mul (h.b2 (a + 1) (by linarith) le_rfl).1 (hexp (a + 1) le_rfl)
+        (norm_nonneg _) hM
+    have b2 : ‖(g₂ a : ℂ) * cexp (I * ξ * a)‖ ≤ M * E := by
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+      exact mul_le_mul (h.b2 a le_rfl (by linarith)).1 (hexp a (by linarith)) (norm_nonneg _) hM
+    have := norm_sub_le ((g₂ (a + 1) : ℂ) * cexp (I * ξ * (a + 1 : ℝ))
+      - (g₂ a : ℂ) * cexp (I * ξ * a)) (∫ t in a..(a + 1), (g₂' t : ℂ) * cexp (I * ξ * t))
+    have := norm_sub_le ((g₂ (a + 1) : ℂ) * cexp (I * ξ * (a + 1 : ℝ)))
+      ((g₂ a : ℂ) * cexp (I * ξ * a))
+    linarith
+  unfold sfF
+  have hq : 0 ≤ M + M / γ := by positivity
+  calc ‖ξ‖ * ‖cexp (I * ξ * a) * lap (fun t => (g₁ (a - t) : ℂ)) (-ξ)
+          + ∫ t in a..(a + 1), (g₂ t : ℂ) * cexp (I * ξ * t)‖
+      ≤ ‖ξ‖ * (‖cexp (I * ξ * a)‖ * ‖lap (fun t => (g₁ (a - t) : ℂ)) (-ξ)‖
+          + ‖∫ t in a..(a + 1), (g₂ t : ℂ) * cexp (I * ξ * t)‖) := by
+        refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+        refine (norm_add_le _ _).trans ?_
+        rw [norm_mul]
+    _ = ‖cexp (I * ξ * a)‖ * (‖ξ‖ * ‖lap (fun t => (g₁ (a - t) : ℂ)) (-ξ)‖)
+          + ‖ξ‖ * ‖∫ t in a..(a + 1), (g₂ t : ℂ) * cexp (I * ξ * t)‖ := by ring
+    _ ≤ E * (M + M / γ) + 3 * (M * E) :=
+        add_le_add (mul_le_mul (hexp a (by linarith)) l3 (by positivity) hE0) w3
+    _ = M * (4 + 1 / γ) * E := by ring
+
 /-- **Right of the force the inversion line of `F / hC` can be moved down to `Im ξ = -3`.** -/
 theorem StepForce.FhC_shift {k b τ : ℝ} (hk : 0 < k) (hb : 81 / 100 * k ≤ b) (hb1 : b < k)
     (hτ : 0 < τ) (hτ3 : τ ≤ 3) {η : ℝ} (hη : a + 1 ≤ η) :
