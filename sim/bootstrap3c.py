@@ -1,5 +1,5 @@
-"""A-priori bound system, version 3 (pointwise wake bound): as bootstrap2.py, but the force size is kappa*sup|e-d| ON THE WINDOW
-(corrects bootstrap2.py) and the edge value D(a+1) is accounted with its sign in the crossing strain.  usage: w Cline lam a1 a2 ..."""
+"""A-priori bound system, version 3 (Lean-shaped crude wake bound AffSol.wake_strain_le/_ge with P = k sup/inf of the window
+strain), edge value D(a+1) signed in the crossing strain.  usage: w Cline lam a1 a2 ..."""
 import numpy as np, sys
 sys.path.insert(0,'/root/work/num')
 import fp
@@ -49,18 +49,13 @@ def run(a):
     rL,rU,GL,GU=0.2,3.0,-1.0,1.0
     HM=1.0
     for it in range(400):
-        F0=Cline*kap*HM
+        F0=Cline*kap*max(abs(GL),abs(GU))
         hL=np.minimum(rL*Ah,rU*Ah)-d*Ch+Gm*GL-sm*F0
         hU=np.maximum(rL*Ah,rU*Ah)-d*Ch+Gm*GU+sm*F0
         dm=kp*F0/lam*2
         cL=(k-b)*d+kp*min(-mu*rL,-mu*rU)-dm; cU=(k-b)*d+kp*max(-mu*rL,-mu*rU)+dm
-        gl=[];gu=[]
-        for j in range(0,N,10):
-            y=x[j]
-            tl=k*np.trapezoid((y-x[:j+1])*hL[:j+1],x[:j+1]) if j>0 else 0.0
-            tu=k*np.trapezoid((y-x[:j+1])*hU[:j+1],x[:j+1]) if j>0 else 0.0
-            gl.append((cL+k1*(1-y*y/2)*min(GL,GL*0+GL)+tl)/b); gu.append((cU+k1*(1-y*y/2)*GU+tu)/b)
-        GLn=min(gl); GUn=max(gu)
+        PU=k*hU.max(); PL=k*hL.min()
+        GUn=max(cU/(b-k1),(cU+PU/2)/(b-k1/2)); GLn=min(cL/(b-k1),(cL+PL/2)/(b-k1/2))
         rLn=(d+(k1/k)*GLn-ampr*F0)/meanE; rUn=(d+(k1/k)*GUn+ampr*F0)/meanE
         HM=max(abs(hL).max(),abs(hU).max())
         if max(abs(GLn-GL),abs(GUn-GU),abs(rLn-rL),abs(rUn-rU))<1e-10: break
