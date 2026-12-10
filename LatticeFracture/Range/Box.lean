@@ -34,12 +34,13 @@ theorem contr_of_cert (Q : RCPar) (hA : Q.okA = true) (hC : RCPar.okC Q = true) 
     have := Rnorm_pow_le Q k hA hk τ (T - τ) h1 h2
     rw [hB, hns] at this
     exact this
-  refine ⟨?_, ?_⟩
-  · have := key 5 k5
+  have p5 : ‖Lτ T τ ^ 32‖ ≤ 9 / 10 := by
+    have := key 5 k5
     have h5 : ((Q.nb 5 : ℚ) : ℝ) ≤ ((9 / 10 : ℚ) : ℝ) := by exact_mod_cast b5
     push_cast at h5
     exact le_trans this h5
-  · have hb : ∀ j < 5, ‖Lτ T τ ^ 2 ^ j‖ ≤ (fun j => ((Q.nb j : ℚ) : ℝ)) j := by
+  have g5 : ‖∑ i ∈ range 32, Lτ T τ ^ i‖ ≤ 141 := by
+    have hb : ∀ j < 5, ‖Lτ T τ ^ 2 ^ j‖ ≤ (fun j => ((Q.nb j : ℚ) : ℝ)) j := by
       intro j hj
       rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4) with rfl | rfl | rfl | rfl | rfl
       · exact key 0 k0
@@ -54,6 +55,7 @@ theorem contr_of_cert (Q : RCPar) (hA : Q.okA = true) (hC : RCPar.okC Q = true) 
         ≤ ((141 : ℚ) : ℝ) := by exact_mod_cast bg
     push_cast at hg
     exact hg
+  exact Contr.of_pow 32 (9 / 10) 141 p5 (by norm_num) g5 (by norm_num)
 
 theorem strain_le_of_cert (c : RPCert) (hok : c.ok = true) (hlt : c.sv + c.sb ≤ 1) (T τ : ℝ)
     (hC : Contr T τ) (h1 : |τ - 2 ^ c.P.kA * ((c.P.a1 : ℝ) / c.P.b1)| ≤ c.P.h)

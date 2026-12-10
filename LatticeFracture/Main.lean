@@ -21,6 +21,7 @@ import LatticeFracture.WienerHopf.Resistance
 import LatticeFracture.WienerHopf.Existence
 import LatticeFracture.Period.Supersonic
 import LatticeFracture.Range.P0.Point
+import LatticeFracture.Range.B0.Box
 
 namespace LatticeFracture
 
@@ -339,5 +340,38 @@ theorem supersonic_crack_exists_r065 :
       ∧ (∀ η, |U η| ≤ 250 * (3 / 5 : ℝ) ^ ⌈η⌉)
       ∧ -6500002 / 10 ^ 7 < U 0 ∧ U 0 < -6500001 / 10 ^ 7 :=
   Range.P0.supersonic_crack_exists_r065
+
+/-- **Supersonic crack for every speed of an interval.**  For every speed `w` from
+`9341150/10^7` to `9341220/10^7` (Mach `1.868230` to `1.868244` with respect to the sound
+speed of the soft chain behind the tip) the lattice with bilinear softening bonds (stiffness
+`1` up to the stretch `1`, then `1/4`), glued to a substrate ahead of the tip with stiffness
+`1/10`, has a steady crack that runs at the speed `w`.  The bonds are stiff ahead of a point
+`ηs` with `-1.8731 < ηs < -1.8729` and soft behind it, the displacement decays geometrically
+ahead of the tip, and the glue bond of the tip atom breaks at a stretch `-U(0)` between
+`0.64996` and `0.65004`.  No hypotheses; proof in `LatticeFracture/Range` (theory) and
+`Range/B0` (certificates). -/
+theorem supersonic_crack_exists_interval (w : ℝ) (h1 : 9341150 / 10 ^ 7 ≤ w)
+    (h2 : w ≤ 9341220 / 10 ^ 7) :
+    ∃ (U U1 U2 : ℝ → ℝ) (ηs : ℝ),
+      SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) w U U1 U2
+      ∧ -18731 / 10 ^ 4 < ηs ∧ ηs < -18729 / 10 ^ 4
+      ∧ (∀ η, ηs < η → U (η + 1) - U η ≤ 1)
+      ∧ (∀ η, η < ηs → 1 ≤ U (η + 1) - U η)
+      ∧ (∀ η, |U η| ≤ 250 * (3 / 5 : ℝ) ^ ⌈η⌉)
+      ∧ -65004 / 10 ^ 5 < U 0 ∧ U 0 < -64996 / 10 ^ 5 :=
+  Range.B0.supersonic_crack_exists_interval w h1 h2
+
+/-- **The breaking stretch crosses `0.65 d_on` inside the interval.**  At the slow end
+`9341150/10^7` there is a steady crack whose tip glue bond breaks at a stretch above
+`0.65002`, and at the fast end `9341220/10^7` one whose tip glue bond breaks at a stretch
+below `0.64998`.  The book's value `r / d_on = 0.65` (Fig. 6.20) lies between. -/
+theorem supersonic_breaking_stretch_brackets_065 :
+    (∃ U U1 U2 : ℝ → ℝ,
+      SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) (9341150 / 10 ^ 7)
+        U U1 U2 ∧ U 0 < -65002 / 10 ^ 5)
+    ∧ (∃ U U1 U2 : ℝ → ℝ,
+      SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) (9341220 / 10 ^ 7)
+        U U1 U2 ∧ -64998 / 10 ^ 5 < U 0) :=
+  Range.B0.supersonic_breaking_stretch_brackets_065
 
 end LatticeFracture

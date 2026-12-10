@@ -1,7 +1,7 @@
 /-
 The periodic orbit for a general period `T` and switch time `τ` (switching bond `-1`: phase A
 has stiff bonds from `-1` on, phase B from `0` on).  Everything is derived from the
-contraction property `Contr T τ` of 32 periods, which the certificates provide.
+contraction property `Contr T τ` (a bounded inverse of `1 - L`), which the certificates provide.
 -/
 import LatticeFracture.Range.Contract
 import LatticeFracture.Period.Orbit
@@ -20,10 +20,61 @@ noncomputable def Lτ (T τ : ℝ) : E →L[ℝ] E := linOpN (2 ^ 256) (-1) τ (
 
 theorem Lτ_eq (T τ : ℝ) : Lτ T τ = Mτ T τ * projOp (2 ^ 256) := rfl
 
-/-- Contraction of 32 periods, with the partial geometric sum. -/
+/-- The contraction property of the linear period map, as a bound for the inverse of
+`1 - L`: this is what 32 contracting periods give, and it is stable under small changes of
+the period and of the switch time. -/
 structure Contr (T τ : ℝ) : Prop where
-  pow : ‖Lτ T τ ^ 32‖ ≤ 9 / 10
-  geom : ‖∑ i ∈ range 32, Lτ T τ ^ i‖ ≤ 141
+  isUnit : IsUnit (1 - Lτ T τ)
+  apost : ∀ y : E, ‖y‖ ≤ 1410 * ‖y - Lτ T τ y‖
+
+/-- Contraction of `n` periods with the partial geometric sum. -/
+theorem Contr.of_pow {T τ : ℝ} (n : ℕ) (ρ κ : ℝ) (hρ : ‖Lτ T τ ^ n‖ ≤ ρ) (hρ1 : ρ < 1)
+    (hκ : ‖∑ i ∈ range n, Lτ T τ ^ i‖ ≤ κ) (hC : κ ≤ 1410 * (1 - ρ)) : Contr T τ := by
+  refine ⟨isUnit_one_sub_of_pow (Lτ T τ) n (lt_of_le_of_lt hρ hρ1), fun y => ?_⟩
+  have h := apost_bound (Lτ T τ) n ρ κ hρ hρ1 hκ y (y - Lτ T τ y) rfl
+  refine le_trans h ?_
+  rw [div_le_iff₀ (by linarith)]
+  have h0 := norm_nonneg (y - Lτ T τ y)
+  nlinarith
+
+/-- A bounded inverse is stable: if `1 - L₀` is invertible with `‖y‖ ≤ C₀ ‖y - L₀ y‖` and the
+linear period map is within `d` of `L₀`, the contraction property holds. -/
+theorem Contr.of_near {T τ : ℝ} (L₀ : E →L[ℝ] E) (C₀ d : ℝ) (hu : IsUnit (1 - L₀))
+    (ha : ∀ y : E, ‖y‖ ≤ C₀ * ‖y - L₀ y‖) (hd : ‖Lτ T τ - L₀‖ ≤ d) (hC0 : 0 ≤ C₀)
+    (h1 : C₀ * d < 1) (hC : C₀ ≤ 1410 * (1 - C₀ * d)) : Contr T τ := by
+  have hd0 : 0 ≤ d := le_trans (norm_nonneg _) hd
+  obtain ⟨u, hu'⟩ := hu
+  set R : E →L[ℝ] E := ((u⁻¹ : (E →L[ℝ] E)ˣ) : E →L[ℝ] E) with hR
+  have hRl : R * (1 - L₀) = 1 := by rw [hR, ← hu']; exact u.inv_mul
+  have hRr : (1 - L₀) * R = 1 := by rw [hR, ← hu']; exact u.mul_inv
+  have nR : ‖R‖ ≤ C₀ := by
+    refine ContinuousLinearMap.opNorm_le_bound _ hC0 fun y => ?_
+    have := ha (R y)
+    have e : R y - L₀ (R y) = ((1 - L₀) * R) y := rfl
+    rw [e, hRr] at this
+    exact this
+  set Δ := Lτ T τ - L₀ with hΔ
+  have nRΔ : ‖R * Δ‖ ≤ C₀ * d :=
+    le_trans (norm_mul_le _ _) (mul_le_mul nR hd (norm_nonneg _) hC0)
+  have e1 : 1 - Lτ T τ = (1 - L₀) * (1 - R * Δ) := by
+    have : (1 - L₀) * (1 - R * Δ) = (1 - L₀) - ((1 - L₀) * R) * Δ := by noncomm_ring
+    rw [this, hRr, hΔ]; noncomm_ring
+  refine ⟨?_, fun y => ?_⟩
+  · rw [e1, ← hu']
+    exact u.isUnit.mul (Units.oneSub (R * Δ) (lt_of_le_of_lt nRΔ h1)).isUnit
+  · have h2 := ha y
+    have e : y - L₀ y = (y - Lτ T τ y) + Δ y := by
+      simp only [hΔ, ContinuousLinearMap.sub_apply]; abel
+    have h3 : ‖y - L₀ y‖ ≤ ‖y - Lτ T τ y‖ + d * ‖y‖ := by
+      rw [e]
+      refine le_trans (norm_add_le _ _) (add_le_add le_rfl ?_)
+      exact le_trans (ContinuousLinearMap.le_opNorm _ _)
+        (mul_le_mul_of_nonneg_right hd (norm_nonneg _))
+    have hy := norm_nonneg y
+    have hr := norm_nonneg (y - Lτ T τ y)
+    have h4 : (1 - C₀ * d) * ‖y‖ ≤ C₀ * ‖y - Lτ T τ y‖ := by nlinarith
+    have h5 : 0 < 1 - C₀ * d := by linarith
+    nlinarith
 
 private theorem hB256 : 1535 < 2 ^ 256 := by norm_num
 
@@ -34,9 +85,6 @@ theorem Mτ_apply_zero (T τ : ℝ) (x : E) : Mτ T τ x 0 = x 0 := by
     exp_apply_zero hB256 (Or.inr (Or.inl rfl))]
 
 variable {T τ : ℝ}
-
-theorem Contr.isUnit (h : Contr T τ) : IsUnit (1 - Lτ T τ) :=
-  isUnit_one_sub_of_pow (Lτ T τ) 32 (lt_of_le_of_lt h.pow (by norm_num))
 
 /-- The fixed point of the affine period map (constant coordinate equal to 1). -/
 noncomputable def xstar (T τ : ℝ) : E := e₀ + Ring.inverse (1 - Lτ T τ) (Mτ T τ e₀ - e₀)
@@ -85,9 +133,12 @@ theorem xstar_apost (h : Contr T τ) (x : E) (hx : x 0 = 1) :
   have hd0 : (xstar T τ - x) 0 = 0 := by simp [xstar_zero h, hx]
   have hL : Lτ T τ (xstar T τ - x) = Mτ T τ (xstar T τ - x) := by
     rw [Lτ_eq, ContinuousLinearMap.mul_apply, proj_eq_self (by norm_num) hd0]
-  refine apost_bound (Lτ T τ) 32 (9 / 10) 141 h.pow (by norm_num) h.geom _ _ ?_
-  rw [hL, map_sub, xstar_fixed h]
-  abel
+  have h1 := h.apost (xstar T τ - x)
+  have e : xstar T τ - x - Lτ T τ (xstar T τ - x) = Mτ T τ x - x := by
+    rw [hL, map_sub, xstar_fixed h]; abel
+  rw [e] at h1
+  refine le_trans h1 (le_of_eq ?_)
+  ring
 
 /-! ### Continuity in the switch time -/
 

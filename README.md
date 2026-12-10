@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 2344 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 2446 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -835,8 +835,38 @@ and six kernel certificates for this speed (`CertA`, `CertB`: 32 periods contrac
 known to `3·10⁻¹²`; `CertS`: window on 20 substeps). Scripts: `sim/cert/range/`. The Mach 1.9
 proof in `Period/` is unchanged.
 
-What this does not say: these are two isolated speeds for one parameter set (not yet an
-interval of speeds; the breaking stretch is enclosed near 0.65, not shown to equal 0.65); uniqueness of the steady crack, its stability and
+**An interval of speeds around the `r/d_on = 0.65` point (`Range/B0`, proved, no
+hypotheses).** `supersonic_crack_exists_interval` (in `Main`; proof `Range/B0/Box.lean`): for
+EVERY speed `w` with `0.9341150 ≤ w ≤ 0.9341220` (Mach 1.868230 to 1.868244 with respect to the
+soft sound speed) the same lattice has a steady crack at the speed `w`, with one crossing of
+the onset stretch at a point `ηs` with `-1.8731 < ηs < -1.8729`, geometric decay ahead of the
+tip, and breaking stretch `-U(0)` of the tip glue bond between `0.64996` and `0.65004`.
+`supersonic_breaking_stretch_brackets_065`: at the slow end of the interval there is such a
+crack with breaking stretch above `0.65002`, at the fast end one with breaking stretch below
+`0.64998`, so the interval straddles the book's value `0.65`. The interval is short (relative
+width `7.5·10⁻⁶` in the speed): it is one "box" of the method, and more boxes can be added
+side by side with the same generators.
+How a whole interval is covered: (1) `Contr T τ` is now a bound for the inverse of `1 - L`
+(`Range/Orbit`); a certificate at the centre of the box (64 periods contract, `Range/Resolvent`,
+kernel stages `CertQA`…`CertQD` with two checkpoint tables) is carried to all periods and
+switch times of the box by a Neumann series (`Near`: `Mτ_near`, `contr_near`). (2) On each of
+two lines in the plane of period and switch time, one just below and one just above the curve
+where the switching bond reaches the onset stretch, four ordinary point certificates at
+equally spaced nodes are interpolated by a cubic (`Cub`, `Line`: `line_sound`): the
+interpolant is an approximate periodic orbit with residual `1.2·10⁻¹²` on the whole line, so
+the strain of the switching bond is below the threshold on one line and above it on the
+other, for every period of the box (`CertNm0`…`CertNp3`, `CertV`). (3) The sign conditions
+are checked at the four node vectors with thresholds tightened by a margin, and a stability
+lemma compares every orbit of the box with the nearest node trajectory at equal times
+(`Stable`: `window_near`; `CertS0`…`CertS3`). (4) `BoxLine` (`box_sound`) and `BoxTip`
+(`box_crack`) assemble the crack for every period of the box; `CertB` checks the rational
+inequalities that link the certificates. The 18 kernel checks take about 20 minutes in
+total. Generators: `sim/cert/range/boxgen.py`, `boxdefs.py`, `boxcerts.py`, `boxthm.py`.
+
+What this does not say: this is one parameter set, with one isolated speed (Mach 1.9) and one
+short interval of speeds; for a given speed the steady crack is not shown to be unique, so the
+breaking stretch is not shown to be a function of the speed (and hence not shown to equal 0.65
+exactly at some speed, only to lie on both sides of it at the two ends); uniqueness of the steady crack, its stability and
 its emergence from a start at rest are not proved; that the glue bonds ahead of the tip stay
 below their breaking stretch `r` before the tip arrives (admissibility) is not part of the
 statement; the flatness of the wake is proved to `±0.014 d_on` in the stretch, not its limit
@@ -889,6 +919,11 @@ speed. For the undamped chain convergence from rest remains unproved (below).
 * `supersonic_crack_exists_r065`: the same lattice has a steady crack at Mach 1.868237, where
   the glue breaks at `0.65 d_on` to within `2·10⁻⁷` (the book's Fig. 6.20 point); no
   hypotheses (computer assisted).
+* `supersonic_crack_exists_interval`: the same lattice has a steady crack at EVERY speed from
+  Mach 1.868230 to Mach 1.868244 (speeds 0.9341150 to 0.9341220), with breaking stretch
+  between `0.64996 d_on` and `0.65004 d_on`; `supersonic_breaking_stretch_brackets_065`: above
+  `0.65002` at the slow end, below `0.64998` at the fast end; no hypotheses (computer
+  assisted).
 
 ### Checked against Buehler & Gao (2004), "Atomistic and continuum studies of supersonic fracture in one dimension"
 
@@ -1100,9 +1135,11 @@ unless stated.
    `max(c₁, c₀ √(1 - k_p r²/(k₀ d_on²)))`). Existence of such a crack is proved only with
    bond viscosity, below both sound speeds and for a small stiffness jump
    (`bilinear_viscous_crack_exists`), and without viscosity for the supersonic softening
-   crack at one parameter set and two speeds (`supersonic_crack_exists`: `k₁ = k₀/4`,
-   `k_p = k₀/10`, Mach 1.9; `supersonic_crack_exists_r065`: Mach 1.868237, `r/d_on = 0.65`;
-   computer assisted). For other parameters and speeds without viscosity it is not proved.
+   crack at one parameter set, at Mach 1.9 and on a short interval of speeds
+   (`supersonic_crack_exists`: `k₁ = k₀/4`, `k_p = k₀/10`, Mach 1.9;
+   `supersonic_crack_exists_r065`: Mach 1.868237, `r/d_on = 0.65`;
+   `supersonic_crack_exists_interval`: every speed from Mach 1.868230 to 1.868244; computer
+   assisted). For other parameters and speeds without viscosity it is not proved.
    A perturbative treatment (only the bonds near the tip pass `d_on`) has no regime to
    live in: numerically (`sim/tip_stretch.py`, `k_p/k` from 0.01 to 10, speeds 0.5c to
    0.9c) the largest bond stretch of the steady harmonic crack is attained in the wake,

@@ -128,3 +128,4 @@ import LatticeFracture.WienerHopf.SuperFredholm
 import LatticeFracture.WienerHopf.SuperWake
 import LatticeFracture.Period.Supersonic
 import LatticeFracture.Range.P0.Point
+import LatticeFracture.Range.B0.Box
