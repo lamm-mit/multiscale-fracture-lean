@@ -217,6 +217,7 @@ import LatticeFracture.Analytic.WaveIntegrals
 import LatticeFracture.Analytic.WaveKernel
 import LatticeFracture.Analytic.Lipschitz
 import LatticeFracture.Analytic.Phase
+import LatticeFracture.Analytic.Beta975
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope

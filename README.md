@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3531 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3540 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -993,6 +993,10 @@ second remains open:
    `sim/spec8.py` (only four coefficients need tight enclosures).
    `Analytic/Phase`: the phase of the wave is `arctan(ξ₁/β)` up to `0.079`
    (`SupKData.waveChi_eq`), which locates trial positions defined by the phase.
+   `Analytic/Beta975`: Taylor bounds of `sinh`, `cosh` on `[0, 1]`, monotonicity of the
+   dispersion function ahead of the tip (`glue_disp_strictMono`), and on
+   `0.974 ≤ w/c ≤ 0.976`: `0.90 < β < 0.921` (`Piece975.beta_bounds`), phase of the wave in
+   `(0.611, 0.802)` (`Piece975.chi_bounds`).
    Float check of the complete
    bound system with these inequalities: `sim/bootstrap3c.py`, `sim/bootstrap2s.py` (closes
    at `w/c = 0.934`, `0.95`, `0.975` with margins of 3 to 10 percent; not yet a theorem).
