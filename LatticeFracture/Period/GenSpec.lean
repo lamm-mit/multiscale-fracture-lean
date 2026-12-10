@@ -36,7 +36,7 @@ def cR (ns n : ℤ) : ℤ := if ns ≤ n then 180 else 45
 def cD (ns n : ℤ) : ℤ :=
   -((if ns ≤ n then 300 else 75) + (if ns ≤ n - 1 then 300 else 75) + (if 1 ≤ n then 30 else 0))
 def cL (ns n : ℤ) : ℤ := if ns ≤ n - 1 then 500 else 125
-def cO (ns n : ℤ) : ℤ := if n = ns then (if ns = -2 then -81 else if ns = -1 then -135 else 0) else 0
+def cO (ns n : ℤ) : ℤ := if n = ns then (if ns = -2 then -81 else if ns = -1 then -135 else if ns = 0 then -225 else 0) else 0
 def gR (ns n q : ℤ) : ℤ := if q = idxOf (n + 1) 0 then cR ns n else 0
 def gD (ns n q : ℤ) : ℤ := if q = idxOf n 0 then cD ns n else 0
 def gL (ns n q : ℤ) : ℤ := if q = idxOf (n - 1) 0 then cL ns n else 0
@@ -57,10 +57,10 @@ theorem abs_gD (ns n q : ℤ) : |gD ns n q| ≤ 630 := by
   unfold gD cD; split_ifs <;> simp
 theorem abs_gL (ns n q : ℤ) : |gL ns n q| ≤ 500 := by
   unfold gL cL; split_ifs <;> simp
-theorem abs_gO (ns n q : ℤ) : |gO ns n q| ≤ 135 := by
+theorem abs_gO (ns n q : ℤ) : |gO ns n q| ≤ 225 := by
   unfold gO cO; split_ifs <;> simp
 
-theorem abs_genEntry (ns p q : ℤ) : |genEntry ns p q| ≤ 1445 := by
+theorem abs_genEntry (ns p q : ℤ) : |genEntry ns p q| ≤ 1535 := by
   rcases idx_cases p with rfl | ⟨n, c, rfl | rfl, rfl⟩
   · simp [genEntry_zero]
   · rw [genEntry_u]; split_ifs <;> simp
@@ -72,7 +72,7 @@ theorem abs_genEntry (ns p q : ℤ) : |genEntry ns p q| ≤ 1445 := by
     rw [abs_le] at *
     constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2, h4.1, h4.2]
 
-theorem genEntry_supp (ns : ℤ) (hns : ns = -2 ∨ ns = -1) (p q : ℤ)
+theorem genEntry_supp (ns : ℤ) (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (p q : ℤ)
     (h : ¬(p + -4 ≤ q ∧ q < p + -4 + (8 : ℕ))) : genEntry ns p q = 0 := by
   rcases idx_cases p with rfl | ⟨n, c, rfl | rfl, rfl⟩
   · simp [genEntry_zero]
@@ -98,12 +98,13 @@ theorem genEntry_supp (ns : ℤ) (hns : ns = -2 ∨ ns = -1) (p q : ℤ)
       · rw [if_pos hq]
         by_cases hn : n = ns
         · exfalso; apply h; subst hq hn
-          rcases hns with rfl | rfl <;> simp [idxOf]
+          rcases hns with rfl | rfl | rfl <;> simp [idxOf]
         · rw [if_neg hn]
       · rw [if_neg hq]
     rw [e1, e2, e3, e4]; rfl
 
-theorem genEntry_shift (ns : ℤ) (hns : ns = -2 ∨ ns = -1) (p q : ℤ) (hp : p < -10 ∨ 8 ≤ p) :
+set_option maxHeartbeats 2000000 in
+theorem genEntry_shift (ns : ℤ) (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (p q : ℤ) (hp : p < -10 ∨ 8 ≤ p) :
     genEntry ns (p + 2) (q + 2) = genEntry ns p q := by
   rcases idx_cases p with rfl | ⟨n, c, hc, rfl⟩
   · omega
@@ -117,24 +118,28 @@ theorem genEntry_shift (ns : ℤ) (hns : ns = -2 ∨ ns = -1) (p q : ℤ) (hp : 
       unfold idxOf; split_ifs <;> omega
     · rw [genEntry_v, genEntry_v]
       have e1 : gR ns (n + 1) (q + 2) = gR ns n q := by
-        unfold gR cR idxOf; rcases hns with rfl | rfl <;> split_ifs <;> omega
+        unfold gR cR idxOf; rcases hns with rfl | rfl | rfl <;> split_ifs <;> omega
       have e2 : gD ns (n + 1) (q + 2) = gD ns n q := by
-        unfold gD cD idxOf; rcases hns with rfl | rfl <;> split_ifs <;> omega
+        unfold gD cD idxOf; rcases hns with rfl | rfl | rfl <;> split_ifs <;> omega
       have e3 : gL ns (n + 1) (q + 2) = gL ns n q := by
-        unfold gL cL idxOf; rcases hns with rfl | rfl <;> split_ifs <;> omega
+        unfold gL cL idxOf; rcases hns with rfl | rfl | rfl <;> split_ifs <;> omega
       have e4 : gO ns (n + 1) (q + 2) = gO ns n q := by
-        unfold gO cO; rcases hns with rfl | rfl <;> split_ifs <;> omega
+        have h1 : cO ns (n + 1) = 0 := by
+          unfold cO; rw [if_neg (by rcases hns with rfl | rfl | rfl <;> omega)]
+        have h2 : cO ns n = 0 := by
+          unfold cO; rw [if_neg (by rcases hns with rfl | rfl | rfl <;> omega)]
+        unfold gO; rw [h1, h2]; simp
       rw [e1, e2, e3, e4]
 
 /-- **Entries of the generator table.** -/
-theorem genTab_get (B : ℕ) (hB : 1445 < B) (ns : ℤ) (hns : ns = -2 ∨ ns = -1) (p q : ℤ) :
+theorem genTab_get (B : ℕ) (hB : 1535 < B) (ns : ℤ) (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (p q : ℤ) :
     (genTab B ns).get p q = genEntry ns p q := by
   unfold genTab
   apply Tab.get_ofFn
   · norm_num
   · intro p q
     have := abs_genEntry ns p q
-    have hB' : (1445 : ℤ) < B := by exact_mod_cast hB
+    have hB' : (1535 : ℤ) < B := by exact_mod_cast hB
     omega
   · exact genEntry_supp ns hns
   · intro p hp q; exact genEntry_shift ns hns p q (Or.inl hp)
@@ -163,7 +168,7 @@ theorem sum_delta (c q₀ s : ℤ) (len : ℕ) (g : ℝ) (x : ℤ → ℝ)
 
 variable {B : ℕ} {ns : ℤ}
 
-theorem gen_apply (hB : 1445 < B) (hns : ns = -2 ∨ ns = -1) (x : E) (p : ℤ) :
+theorem gen_apply (hB : 1535 < B) (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (x : E) (p : ℤ) :
     op (genTab B ns) 300 x p
       = ∑ j ∈ Finset.range 8, ((genEntry ns p (p + -4 + j) : ℤ) : ℝ) / 300 * x (p + -4 + j) := by
   simp only [op, KOp_apply, kact, sem, show (genTab B ns).len = 8 from rfl,
@@ -171,13 +176,13 @@ theorem gen_apply (hB : 1445 < B) (hns : ns = -2 ∨ ns = -1) (x : E) (p : ℤ) 
   norm_num
 
 /-- The constant coordinate does not move. -/
-theorem gen_apply_zero (hB : 1445 < B) (hns : ns = -2 ∨ ns = -1) (x : E) :
+theorem gen_apply_zero (hB : 1535 < B) (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (x : E) :
     op (genTab B ns) 300 x 0 = 0 := by
   rw [gen_apply hB hns]
   simp [genEntry_zero]
 
 /-- Displacement rows: the derivative of the weighted displacement is the weighted velocity. -/
-theorem gen_apply_u (hB : 1445 < B) (hns : ns = -2 ∨ ns = -1) (x : E) (n : ℤ) :
+theorem gen_apply_u (hB : 1535 < B) (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (x : E) (n : ℤ) :
     op (genTab B ns) 300 x (idxOf n 0) = x (idxOf n 1) := by
   rw [gen_apply hB hns]
   simp only [genEntry_u]
@@ -186,7 +191,7 @@ theorem gen_apply_u (hB : 1445 < B) (hns : ns = -2 ∨ ns = -1) (x : E) (n : ℤ
   norm_num
 
 /-- Velocity rows: the weighted lattice force. -/
-theorem gen_apply_v (hB : 1445 < B) (hns : ns = -2 ∨ ns = -1) (x : E) (n : ℤ) :
+theorem gen_apply_v (hB : 1535 < B) (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (x : E) (n : ℤ) :
     op (genTab B ns) 300 x (idxOf n 1)
       = (cR ns n : ℝ) / 300 * x (idxOf (n + 1) 0) + (cD ns n : ℝ) / 300 * x (idxOf n 0)
         + (cL ns n : ℝ) / 300 * x (idxOf (n - 1) 0) + (cO ns n : ℝ) / 300 * x 0 := by
@@ -203,6 +208,6 @@ theorem gen_apply_v (hB : 1445 < B) (hns : ns = -2 ∨ ns = -1) (x : E) (n : ℤ
       have : n = ns := by
         by_contra hne; apply h; unfold cO; rw [if_neg hne]
       subst this
-      rcases hns with rfl | rfl <;> simp [idxOf])]
+      rcases hns with rfl | rfl | rfl <;> simp [idxOf])]
 
 end LatticeFracture.Period

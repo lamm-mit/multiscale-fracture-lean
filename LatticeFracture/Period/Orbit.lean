@@ -37,7 +37,7 @@ theorem continuous_exp_smul (A : E →L[ℝ] E) :
 variable {B : ℕ} {ns : ℤ}
 
 /-- The flows keep the constant coordinate. -/
-theorem exp_apply_zero (hB : 1445 < B) (hns : ns = -2 ∨ ns = -1) (t : ℝ) (x : E) :
+theorem exp_apply_zero (hB : 1535 < B) (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (t : ℝ) (x : E) :
     NormedSpace.exp (t • genOp B ns) x 0 = x 0 := by
   have hd : ∀ s : ℝ, HasDerivAt (fun s : ℝ => NormedSpace.exp (s • genOp B ns) x 0) 0 s := by
     intro s
@@ -50,11 +50,11 @@ theorem exp_apply_zero (hB : 1445 < B) (hns : ns = -2 ∨ ns = -1) (t : ℝ) (x 
   simp
 
 /-- The period map keeps the constant coordinate. -/
-theorem periodOp_apply_zero (hB : 1445 < B) (t1 t2 : ℝ) (x : E) :
+theorem periodOp_apply_zero (hB : 1535 < B) (t1 t2 : ℝ) (x : E) :
     periodOp B t1 t2 x 0 = x 0 := by
   unfold periodOp
   simp only [ContinuousLinearMap.mul_apply]
-  rw [shift_apply_zero (by omega), exp_apply_zero hB (Or.inr rfl), exp_apply_zero hB (Or.inl rfl)]
+  rw [shift_apply_zero (by omega), exp_apply_zero hB (Or.inr (Or.inl rfl)), exp_apply_zero hB (Or.inl rfl)]
 
 /-- The unit vector of the constant coordinate. -/
 noncomputable def e₀ : E :=
@@ -76,7 +76,7 @@ noncomputable def Mτ (τ : ℝ) : E →L[ℝ] E := periodOp (2 ^ 256) τ (20 / 
 
 theorem Lτ_eq (τ : ℝ) : Lτ τ = Mτ τ * projOp (2 ^ 256) := rfl
 
-private theorem hB256 : 1445 < 2 ^ 256 := by norm_num
+private theorem hB256 : 1535 < 2 ^ 256 := by norm_num
 
 theorem Mτ_apply_zero (τ : ℝ) (x : E) : Mτ τ x 0 = x 0 := periodOp_apply_zero hB256 _ _ x
 

@@ -20,6 +20,7 @@ import LatticeFracture.Fracture.CohesiveKink
 import LatticeFracture.WienerHopf.Resistance
 import LatticeFracture.WienerHopf.Existence
 import LatticeFracture.Period.Supersonic
+import LatticeFracture.Range.P0.Point
 
 namespace LatticeFracture
 
@@ -319,5 +320,24 @@ theorem supersonic_crack_exists :
       ∧ (∀ η, |U η| ≤ 250 * (3 / 5 : ℝ) ^ ⌈η⌉)
       ∧ -5041008 / 10 ^ 7 < U 0 ∧ U 0 < -5041006 / 10 ^ 7 :=
   Period.supersonic_crack_exists
+
+/-- **The supersonic crack at the speed where the glue breaks at `0.65 d_on`.**  Same lattice
+(bond stiffness `1` up to the stretch `d_on = 1`, then `1/4`; glue stiffness `1/10`).  There
+is a steady crack at the speed `9341185/10^7`, which is `1.868237` times the sound speed of the
+soft chain behind the tip.  The bonds are stiff ahead of the point `ηs ≈ -1.87302577` and soft
+behind it, the displacement decays geometrically ahead of the tip, and the glue bond of the
+tip atom breaks at the stretch `-U(0)` with `0.6500001 < -U(0) < 0.6500002`.  This is the
+supersonic point `r / d_on = 0.65`, Mach 1.867 of Fig. 6.20 of the book.  No hypotheses;
+proof in `LatticeFracture/Range` (theory for a general period) and `Range/P0` (certificates). -/
+theorem supersonic_crack_exists_r065 :
+    ∃ (U U1 U2 : ℝ → ℝ) (ηs : ℝ),
+      SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) (9341185 / 10 ^ 7)
+        U U1 U2
+      ∧ -18730258 / 10 ^ 7 < ηs ∧ ηs < -18730257 / 10 ^ 7
+      ∧ (∀ η, ηs < η → U (η + 1) - U η ≤ 1)
+      ∧ (∀ η, η < ηs → 1 ≤ U (η + 1) - U η)
+      ∧ (∀ η, |U η| ≤ 250 * (3 / 5 : ℝ) ^ ⌈η⌉)
+      ∧ -6500002 / 10 ^ 7 < U 0 ∧ U 0 < -6500001 / 10 ^ 7 :=
+  Range.P0.supersonic_crack_exists_r065
 
 end LatticeFracture

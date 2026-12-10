@@ -9,7 +9,7 @@ namespace LatticeFracture.Period
 
 open LatticeFracture.Cert
 
-private theorem hB : 1445 < 2 ^ 256 := by norm_num
+private theorem hB : 1535 < 2 ^ 256 := by norm_num
 
 /-! ### Linear functionals -/
 
@@ -168,7 +168,7 @@ theorem exp_nat_smul (A : E →L[ℝ] E) (Δ : ℝ) (i : ℕ) :
 theorem stL_length (ns d lo : ℤ) (W : List (ℤ × ℤ)) : (stL ns d lo W).length = W.length - 2 := by
   simp [stL, win_length]
 
-theorem st_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (w : E) (Sc : ℝ) (hSc : 0 < Sc) (d : ℤ)
+theorem st_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (w : E) (Sc : ℝ) (hSc : 0 < Sc) (d : ℤ)
     (hw0 : w 0 = (d : ℝ) / Sc) (lo : ℤ) (W : List (ℤ × ℤ)) (e : ℝ) (hw : Appr w Sc lo W e) :
     Appr (genOp (2 ^ 256) ns w) (300 * Sc) (lo + 1) (stL ns d lo W) (437 / 100 * e) := by
   intro k hk
@@ -213,12 +213,12 @@ theorem lsc_pos (S : ℕ) (hS : 0 < S) (j : ℕ) : 0 < lsc S j := by
   | zero => exact hS
   | succ j ih => show 0 < 300 * lsc S j; omega
 
-theorem gen_pow_zero {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (y : E) (j : ℕ) :
+theorem gen_pow_zero {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (y : E) (j : ℕ) :
     ((genOp (2 ^ 256) ns) ^ (j + 1)) y 0 = 0 := by
   rw [pow_succ']
   exact gen_apply_zero hB hns _
 
-theorem lev_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (S : ℕ) (hS : 0 < S) (y : E) (hy0 : y 0 = 1)
+theorem lev_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (S : ℕ) (hS : 0 < S) (y : E) (hy0 : y 0 = 1)
     (lo : ℤ) (L : List (ℤ × ℤ)) (e : ℝ) (hy : Appr y S lo L e) (j : ℕ) :
     Appr (((genOp (2 ^ 256) ns) ^ j) y) (lsc S j) (lo + j) (lev ns S lo L j)
       ((437 / 100) ^ j * e) := by
@@ -304,7 +304,7 @@ theorem evL_sound {z : E} {Sc : ℝ} {lo : ℤ} {L : List (ℤ × ℤ)} {e : ℝ
     linarith
 
 /-- The computed Taylor coefficient is close to the true one. -/
-theorem lq_close {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (S : ℕ) (hS : 0 < S) (y : E) (hy0 : y 0 = 1)
+theorem lq_close {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (S : ℕ) (hS : 0 < S) (y : E) (hy0 : y 0 = 1)
     (lo : ℤ) (L : List (ℤ × ℤ)) (e : ℝ) (hy : Appr y S lo L e) (f : Fn) (j : ℕ)
     (hin : inWin f (lo + j) (L.length - 2 * j) = true) :
     |evR f (((genOp (2 ^ 256) ns) ^ j) y) / (j.factorial : ℝ) - ((lq ns S lo L f j : ℚ) : ℝ)|
@@ -328,7 +328,7 @@ theorem sub_appr {S : ℕ} {v : LState} {y : E} (h : Appr y S v.lo v.L v.e) (hlo
   have e : v.lo + (wlo - v.lo) = wlo := by ring
   rwa [e] at this
 
-theorem liv_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (S : ℕ) (hS : 0 < S) (D K : ℚ) (v : LState)
+theorem liv_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (S : ℕ) (hS : 0 < S) (D K : ℚ) (v : LState)
     (cks : List (Fn × ℚ × ℚ)) (hok : livOK ns S D K v cks = true)
     (hD : (D : ℝ) * (437 / 100) ≤ 1 / 4) (y : E) (hg : Good S v y) (s : ℝ) (hs0 : 0 ≤ s)
     (hsD : s ≤ (D : ℝ)) :

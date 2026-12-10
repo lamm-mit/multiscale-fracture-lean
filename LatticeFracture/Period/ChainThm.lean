@@ -47,7 +47,7 @@ def Par.E21 (P : Par) : AState := mulStep P.S 2 P.S P.S 68 68 68 P.E2 P.E1
 def Par.M (P : Par) : AState := mulStep 5 2 5 P.S 3 68 68 ⟨shiftTab P.B, 0, true⟩ P.E21
 
 def Par.okM (P : Par) : Bool :=
-  P.M.ok && decide (0 < P.S ∧ 1445 < P.B ∧ 0 ≤ P.h)
+  P.M.ok && decide (0 < P.S ∧ 1535 < P.B ∧ 0 ≤ P.h)
 
 end LatticeFracture.Cert
 

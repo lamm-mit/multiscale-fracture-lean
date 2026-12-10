@@ -9,13 +9,13 @@ namespace LatticeFracture.Period
 
 open LatticeFracture.Cert
 
-private theorem hB : 1445 < 2 ^ 256 := by norm_num
+private theorem hB : 1535 < 2 ^ 256 := by norm_num
 
 /-- The checked properties of a state. -/
 def Pchk (z : E) : Prop :=
   (∀ c ∈ checks, (c.2.1 : ℝ) ≤ evR c.1 z ∧ evR c.1 z ≤ (c.2.2 : ℝ)) ∧ ‖z‖ ≤ 250
 
-theorem phase_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (S a b : ℕ) (hS : 0 < S) (hb : 0 < b)
+theorem phase_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (S a b : ℕ) (hS : 0 < S) (hb : 0 < b)
     (D : ℚ) (h : ℝ) (hh : 0 ≤ h) (hΔD : (a : ℝ) / b + h ≤ (D : ℝ))
     (hD : (D : ℝ) * (437 / 100) ≤ 1 / 4) (v : LState) (y : E) (hg : Good S v y) (n : ℕ)
     (hiv : ∀ i < n + 1, livOK ns S D SCert.K (LState.chain ns S a b v i) checks = true)
@@ -87,8 +87,8 @@ theorem cert_sound (c : SCert) (hok : c.ok = true) (x : E) (hx0 : x 0 = 1)
   have hΔ1 : (0 : ℝ) ≤ (c.a1 : ℝ) / c.b1 := by positivity
   have hτ' := abs_le.mp hτ
   have g0 := init_good c hV x hx0 hx
-  have nsA : (-2 : ℤ) = -2 ∨ (-2 : ℤ) = -1 := Or.inl rfl
-  have nsB : (-1 : ℤ) = -2 ∨ (-1 : ℤ) = -1 := Or.inr rfl
+  have nsA : (-2 : ℤ) = -2 ∨ (-2 : ℤ) = -1 ∨ (-2 : ℤ) = 0 := Or.inl rfl
+  have nsB : (-1 : ℤ) = -2 ∨ (-1 : ℤ) = -1 ∨ (-1 : ℤ) = 0 := Or.inr (Or.inl rfl)
   refine ⟨?_, ?_⟩
   · intro t ht0 ht
     refine phase_sound nsA c.S c.a1 c.b1 hS hb1 SCert.D1 c.h hhr hd1' hD1 c.init x g0 3

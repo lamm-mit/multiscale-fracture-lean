@@ -174,7 +174,7 @@ def genEntry (ns : ℤ) (p q : ℤ) : ℤ :=
           -((if ns ≤ n then 300 else 75) + (if ns ≤ n - 1 then 300 else 75) + (if 1 ≤ n then 30 else 0))
          else 0)
       + (if q = idxOf (n - 1) 0 then (if ns ≤ n - 1 then 500 else 125) else 0)
-      + (if q = 0 ∧ n = ns then (if ns = -2 then -81 else if ns = -1 then -135 else 0) else 0)
+      + (if q = 0 ∧ n = ns then (if ns = -2 then -81 else if ns = -1 then -135 else if ns = 0 then -225 else 0) else 0)
 
 /-- Generator table. -/
 def genTab (B : ℕ) (ns : ℤ) : Tab := Tab.ofFn B (genEntry ns) (-4) 8 (-10) 20

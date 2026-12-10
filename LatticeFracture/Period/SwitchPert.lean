@@ -115,17 +115,19 @@ end abstract
 
 theorem genTab_nrm_A : (genTab (2 ^ 256) (-2)).nrm ≤ 1311 := by decide +kernel
 theorem genTab_nrm_B : (genTab (2 ^ 256) (-1)).nrm ≤ 1311 := by decide +kernel
+theorem genTab_nrm_C : (genTab (2 ^ 256) 0).nrm ≤ 1311 := by decide +kernel
 
-theorem norm_genOp_le {ns : ℤ} (hns : ns = -2 ∨ ns = -1) : ‖genOp (2 ^ 256) ns‖ ≤ 437 / 100 := by
+theorem norm_genOp_le {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) : ‖genOp (2 ^ 256) ns‖ ≤ 437 / 100 := by
   refine le_trans (norm_op_le _ 300) ?_
   have h : ((genTab (2 ^ 256) ns).nrm : ℝ) ≤ 1311 := by
-    rcases hns with rfl | rfl
+    rcases hns with rfl | rfl | rfl
     · exact_mod_cast genTab_nrm_A
     · exact_mod_cast genTab_nrm_B
+    · exact_mod_cast genTab_nrm_C
   refine le_trans (div_le_div_of_nonneg_right h (by norm_num : (0 : ℝ) ≤ 300)) ?_
   norm_num
 
-private theorem hB : 1445 < 2 ^ 256 := by norm_num
+private theorem hB : 1535 < 2 ^ 256 := by norm_num
 
 /-- The difference of the two generators only sees the strain of bond `-2`. -/
 theorem gen_diff_norm (z : E) :
@@ -138,14 +140,14 @@ theorem gen_diff_norm (z : E) :
   simp only [ContinuousLinearMap.sub_apply, E.sub_apply]
   rcases idx_cases p with rfl | ⟨n, c, hc, rfl⟩
   · have a1 : genOp (2 ^ 256) (-2) z 0 = 0 := gen_apply_zero hB (Or.inl rfl) z
-    have a2 : genOp (2 ^ 256) (-1) z 0 = 0 := gen_apply_zero hB (Or.inr rfl) z
+    have a2 : genOp (2 ^ 256) (-1) z 0 = 0 := gen_apply_zero hB (Or.inr (Or.inl rfl)) z
     rw [a1, a2, sub_self, abs_zero]; positivity
   rcases hc with rfl | rfl
   · have a1 : genOp (2 ^ 256) (-2) z (idxOf n 0) = _ := gen_apply_u hB (Or.inl rfl) z n
-    have a2 : genOp (2 ^ 256) (-1) z (idxOf n 0) = _ := gen_apply_u hB (Or.inr rfl) z n
+    have a2 : genOp (2 ^ 256) (-1) z (idxOf n 0) = _ := gen_apply_u hB (Or.inr (Or.inl rfl)) z n
     rw [a1, a2, sub_self, abs_zero]; positivity
   · have a1 : genOp (2 ^ 256) (-2) z (idxOf n 1) = _ := gen_apply_v hB (Or.inl rfl) z n
-    have a2 : genOp (2 ^ 256) (-1) z (idxOf n 1) = _ := gen_apply_v hB (Or.inr rfl) z n
+    have a2 : genOp (2 ^ 256) (-1) z (idxOf n 1) = _ := gen_apply_v hB (Or.inr (Or.inl rfl)) z n
     rw [a1, a2]
     unfold ℓs at hd u1 u2 ⊢
     by_cases h2 : n = -2
@@ -282,7 +284,7 @@ theorem point_sound_bracket (c : PCert) (hb : ℚ) (hok : c.okB hb = true) (τc 
   set A := genOp (2 ^ 256) (-2) with hA
   set Bo := genOp (2 ^ 256) (-1) with hBo
   have nA : ‖A‖ ≤ 437 / 100 := norm_genOp_le (Or.inl rfl)
-  have nB : ‖Bo‖ ≤ 437 / 100 := norm_genOp_le (Or.inr rfl)
+  have nB : ‖Bo‖ ≤ 437 / 100 := norm_genOp_le (Or.inr (Or.inl rfl))
   have one_le : ‖(1 : E →L[ℝ] E)‖ ≤ 1 := ContinuousLinearMap.norm_id_le
   set δ := τ - τc with hδdef
   have hτe : τ = τc + δ := by rw [hδdef]; ring

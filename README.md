@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 2211 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 2344 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -814,8 +814,29 @@ Computer assistance: seven large `decide +kernel` certificates (`Cert32`, `Cert3
 `V*Data`/`Cert32Data` and only checked. Each certificate takes about a minute and up to
 13 GB of memory. Scripts that produced the literals: `sim/cert/`.
 
-What this does not say: it is one parameter set and one speed (not a family, and not the
-book's `r/d_on = 0.65`, Mach 1.867 point); uniqueness of the steady crack, its stability and
+**Second speed: the book's `r/d_on = 0.65` point (`Range/`, `Range/P0`, proved, no
+hypotheses).** `supersonic_crack_exists_r065` (in `Main`; proof `Range/P0/Point.lean`): the
+same lattice has a steady crack at the speed `9341185/10^7`, Mach 1.868237 with respect to the
+soft sound speed. One crossing of the onset stretch at `ηs ≈ -1.87302577`; the glue bond of
+the tip atom breaks at the stretch `-U(0)` with `0.6500001 < -U(0) < 0.6500002`. This is the
+supersonic point of Fig. 6.20 of the book (`r/d_on = 0.65`, Mach 1.867): the breaking stretch
+is an output of the theorem, and the speed was chosen so that it comes out at 0.65. At this
+speed the bond that switches during a period is the first bond behind the tip (at Mach 1.9
+it is the second), so the stiff zone at the tip is a little under two lattice spacings long.
+The folder `Range/` redoes the analytic part for a general period `T` (speed `1/T`) and a
+general switch time: `Chain`, `Contract` (period map with the switching bond and the numbers
+of substeps as parameters), `Orbit` (`Contr T τ`, `xstar T τ`), `Trajectory`, `Assemble`,
+`Signs` (`Window T τ` gives all sign conditions, for `T ≤ 1.08`), `PointCert`, `SwitchPert`,
+`LocCert`, `Exists` (`crack_of_bracket`: contraction on a bracket of switch times, the
+strain of the switching bond on both sides of the threshold at its ends, and a certified
+window give the crack), `Box` (certificates give these hypotheses). `Range/P0` holds the data
+and six kernel certificates for this speed (`CertA`, `CertB`: 32 periods contract with factor
+`0.8765`; `CertM`, `CertP`: switch time in `[0.9345985252, 0.9345985260]`; `CertC`: orbit
+known to `3·10⁻¹²`; `CertS`: window on 20 substeps). Scripts: `sim/cert/range/`. The Mach 1.9
+proof in `Period/` is unchanged.
+
+What this does not say: these are two isolated speeds for one parameter set (not yet an
+interval of speeds; the breaking stretch is enclosed near 0.65, not shown to equal 0.65); uniqueness of the steady crack, its stability and
 its emergence from a start at rest are not proved; that the glue bonds ahead of the tip stay
 below their breaking stretch `r` before the tip arrives (admissibility) is not part of the
 statement; the flatness of the wake is proved to `±0.014 d_on` in the stretch, not its limit
@@ -865,6 +886,9 @@ speed. For the undamped chain convergence from rest remains unproved (below).
 * `supersonic_crack_exists`: the bilinear softening lattice (`k₁ = k/4`, `k_p = k/10`) has a
   steady crack at Mach 1.9 with respect to the soft sound speed, with one crossing of the
   onset stretch 2.2 bonds behind the tip; no hypotheses (computer assisted, section above).
+* `supersonic_crack_exists_r065`: the same lattice has a steady crack at Mach 1.868237, where
+  the glue breaks at `0.65 d_on` to within `2·10⁻⁷` (the book's Fig. 6.20 point); no
+  hypotheses (computer assisted).
 
 ### Checked against Buehler & Gao (2004), "Atomistic and continuum studies of supersonic fracture in one dimension"
 
@@ -1076,8 +1100,9 @@ unless stated.
    `max(c₁, c₀ √(1 - k_p r²/(k₀ d_on²)))`). Existence of such a crack is proved only with
    bond viscosity, below both sound speeds and for a small stiffness jump
    (`bilinear_viscous_crack_exists`), and without viscosity for the supersonic softening
-   crack at one parameter set (`supersonic_crack_exists`: `k₁ = k₀/4`, `k_p = k₀/10`, Mach
-   1.9, computer assisted). For other parameters without viscosity it is not proved.
+   crack at one parameter set and two speeds (`supersonic_crack_exists`: `k₁ = k₀/4`,
+   `k_p = k₀/10`, Mach 1.9; `supersonic_crack_exists_r065`: Mach 1.868237, `r/d_on = 0.65`;
+   computer assisted). For other parameters and speeds without viscosity it is not proved.
    A perturbative treatment (only the bonds near the tip pass `d_on`) has no regime to
    live in: numerically (`sim/tip_stretch.py`, `k_p/k` from 0.01 to 10, speeds 0.5c to
    0.9c) the largest bond stretch of the steady harmonic crack is attained in the wake,

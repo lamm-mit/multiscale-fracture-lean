@@ -16,10 +16,10 @@ open LatticeFracture.Cert
 noncomputable abbrev A1 : E →L[ℝ] E := genOp (2 ^ 256) (-2)
 noncomputable abbrev A2 : E →L[ℝ] E := genOp (2 ^ 256) (-1)
 
-private theorem hB : 1445 < 2 ^ 256 := by norm_num
+private theorem hB : 1535 < 2 ^ 256 := by norm_num
 
 theorem A1_u (x : E) (n : ℤ) : A1 x (idxOf n 0) = x (idxOf n 1) := gen_apply_u hB (Or.inl rfl) x n
-theorem A2_u (x : E) (n : ℤ) : A2 x (idxOf n 0) = x (idxOf n 1) := gen_apply_u hB (Or.inr rfl) x n
+theorem A2_u (x : E) (n : ℤ) : A2 x (idxOf n 0) = x (idxOf n 1) := gen_apply_u hB (Or.inr (Or.inl rfl)) x n
 
 theorem A1_v (x : E) (n : ℤ) : A1 x (idxOf n 1)
     = (cR (-2) n : ℝ) / 300 * x (idxOf (n + 1) 0) + (cD (-2) n : ℝ) / 300 * x (idxOf n 0)
@@ -29,7 +29,7 @@ theorem A1_v (x : E) (n : ℤ) : A1 x (idxOf n 1)
 theorem A2_v (x : E) (n : ℤ) : A2 x (idxOf n 1)
     = (cR (-1) n : ℝ) / 300 * x (idxOf (n + 1) 0) + (cD (-1) n : ℝ) / 300 * x (idxOf n 0)
       + (cL (-1) n : ℝ) / 300 * x (idxOf (n - 1) 0) + (cO (-1) n : ℝ) / 300 * x 0 :=
-  gen_apply_v hB (Or.inr rfl) x n
+  gen_apply_v hB (Or.inr (Or.inl rfl)) x n
 
 /-- At the switch the two generators give the same acceleration when the strain of bond `-2`
 equals the threshold. -/
@@ -64,7 +64,7 @@ theorem gen_shift (x y : E) (hxy : ∀ m, x (idxOf m 0) = 3 / 5 * y (idxOf (m + 
 noncomputable def Fb (ns m : ℤ) (e : ℝ) : ℝ := if ns ≤ m then e else e / 4 + 3 / 4
 
 /-- The generator in physical variables: Newton's equation of atom `n`. -/
-theorem gen_force {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (x : E) (h0 : x 0 = 1) (n : ℤ) :
+theorem gen_force {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (x : E) (h0 : x 0 = 1) (n : ℤ) :
     (3 / 5 : ℝ) ^ n * genOp (2 ^ 256) ns x (idxOf n 1)
       = Fb ns n ((3 / 5 : ℝ) ^ (n + 1) * x (idxOf (n + 1) 0) - (3 / 5 : ℝ) ^ n * x (idxOf n 0))
         - Fb ns (n - 1)
@@ -76,7 +76,7 @@ theorem gen_force {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (x : E) (h0 : x 0 = 1) 
   have p2 : (3 / 5 : ℝ) ^ (n - 1) = (3 / 5 : ℝ) ^ n * (5 / 3) := by
     rw [zpow_sub_one₀ (by norm_num) n]; norm_num
   rw [p1, p2]
-  rcases hns with rfl | rfl
+  rcases hns with rfl | rfl | rfl
   · by_cases h : n = -2
     · subst h
       norm_num [cR, cD, cL, cO, Fb]
@@ -84,6 +84,12 @@ theorem gen_force {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (x : E) (h0 : x 0 = 1) 
     · unfold cR cD cL cO Fb
       split_ifs <;> first | (exfalso; omega) | (push_cast; ring)
   · by_cases h : n = -1
+    · subst h
+      norm_num [cR, cD, cL, cO, Fb]
+      ring
+    · unfold cR cD cL cO Fb
+      split_ifs <;> first | (exfalso; omega) | (push_cast; ring)
+  · by_cases h : n = 0
     · subst h
       norm_num [cR, cD, cL, cO, Fb]
       ring
@@ -117,7 +123,7 @@ theorem XA_apply_zero (hτ : |τ - τ₀| ≤ 4 / 10 ^ 9) (t : ℝ) : XA τ t 0 
 theorem zstar_apply_zero (hτ : |τ - τ₀| ≤ 4 / 10 ^ 9) : zstar τ 0 = 1 := XA_apply_zero hτ τ
 
 theorem XB_apply_zero (hτ : |τ - τ₀| ≤ 4 / 10 ^ 9) (t : ℝ) : XB τ t 0 = 1 := by
-  unfold XB; rw [exp_apply_zero hB (Or.inr rfl), zstar_apply_zero hτ]
+  unfold XB; rw [exp_apply_zero hB (Or.inr (Or.inl rfl)), zstar_apply_zero hτ]
 
 /-- The fixed-point property: the state at the end of the period, shifted, is the start. -/
 theorem xstar_eq_shift (hτ : |τ - τ₀| ≤ 4 / 10 ^ 9) :
@@ -167,7 +173,7 @@ theorem aB_eq (hτ : |τ - τ₀| ≤ 4 / 10 ^ 9) (n : ℤ) (t : ℝ) :
     aB τ n t = Fb (-1) n (uB τ (n + 1) 0 t - uB τ n 0 t)
       - Fb (-1) (n - 1) (uB τ n 0 t - uB τ (n - 1) 0 t)
       - (if 1 ≤ n then 1 / 10 * uB τ n 0 t else 0) :=
-  gen_force (Or.inr rfl) (XB τ t) (XB_apply_zero hτ t) n
+  gen_force (Or.inr (Or.inl rfl)) (XB τ t) (XB_apply_zero hτ t) n
 
 theorem uA_switch (τ : ℝ) (n c : ℤ) : uA τ n c τ = uB τ n c τ := by
   unfold uA uB; rw [XA_switch, XB_switch]

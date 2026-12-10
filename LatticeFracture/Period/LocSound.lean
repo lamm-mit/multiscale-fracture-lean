@@ -83,10 +83,10 @@ theorem cD_abs (ns n : ℤ) : |(cD ns n : ℝ)| ≤ 630 := by
 theorem cL_abs (ns n : ℤ) : |(cL ns n : ℝ)| ≤ 500 := by
   unfold cL; split_ifs <;> norm_num
 
-private theorem hB : 1445 < 2 ^ 256 := by norm_num
+private theorem hB : 1535 < 2 ^ 256 := by norm_num
 
 /-- The acceleration computed from a window list. -/
-theorem acc_err {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (w : E) (Sc : ℝ) (hSc : 0 < Sc) (d : ℤ)
+theorem acc_err {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (w : E) (Sc : ℝ) (hSc : 0 < Sc) (d : ℤ)
     (hw0 : w 0 = (d : ℝ) / Sc) (n : ℤ) (wl wm wr : ℤ) (e : ℝ)
     (hl : |w (idxOf (n - 1) 0) - (wl : ℝ) / Sc| ≤ e) (hm : |w (idxOf n 0) - (wm : ℝ) / Sc| ≤ e)
     (hr : |w (idxOf (n + 1) 0) - (wr : ℝ) / Sc| ≤ e) :
@@ -124,7 +124,7 @@ theorem adv_length (ns S a bm lo : ℤ) (Ys W : List (ℤ × ℤ)) :
     (advL ns S a bm lo Ys W).length = min Ys.length (W.length - 2) := by
   simp [advL, win_length]
 
-theorem adv_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (S : ℕ) (hS : 0 < S) (a bm : ℤ)
+theorem adv_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (S : ℕ) (hS : 0 < S) (a bm : ℤ)
     (ha : 0 ≤ a) (hbm : 0 < bm) (lo : ℤ) (Ys W : List (ℤ × ℤ)) (y w : E) (ey ew : ℝ)
     (hy : Appr y S (lo + 1) Ys ey) (hw : Appr w S lo W ew) (hw0 : w 0 = 1) :
     Appr (y + ((a : ℝ) / bm) • genOp (2 ^ 256) ns w) S (lo + 1)
@@ -220,7 +220,7 @@ theorem hpoly_succ_apply (A : E →L[ℝ] E) (Δ : ℝ) (J i : ℕ) (y : E) :
     ContinuousLinearMap.smul_apply, ContinuousLinearMap.mul_apply, smul_smul]
   rw [inv_mul_eq_div]
 
-theorem hpoly_apply_zero {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (Δ : ℝ) (J i : ℕ) (y : E) :
+theorem hpoly_apply_zero {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (Δ : ℝ) (J i : ℕ) (y : E) :
     hpoly (Δ • genOp (2 ^ 256) ns) J i y 0 = y 0 := by
   cases i with
   | zero => rfl
@@ -230,7 +230,7 @@ theorem hpoly_apply_zero {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (Δ : ℝ) (J i 
       gen_apply_zero hB hns _
     rw [this]; ring
 
-theorem hor_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (S : ℕ) (hS : 0 < S) (a b : ℕ) (hb : 0 < b)
+theorem hor_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (S : ℕ) (hS : 0 < S) (a b : ℕ) (hb : 0 < b)
     (J : ℕ) (lo0 : ℤ) (Y : List (ℤ × ℤ)) (y : E) (e : ℚ) (hy : Appr y S lo0 Y e) (hy0 : y 0 = 1) :
     ∀ (k i : ℕ) (W : List (ℤ × ℤ)), k + i = J →
       Appr (hpoly (((a : ℝ) / b) • genOp (2 ^ 256) ns) J i y) S (lo0 + i) W
@@ -300,7 +300,7 @@ theorem le_rup (q : ℚ) : q ≤ rup q := by
 def Good (S : ℕ) (v : LState) (y : E) : Prop :=
   y 0 = 1 ∧ ‖y‖ ≤ (v.N : ℝ) ∧ Appr y S v.lo v.L v.e
 
-theorem next_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (S a b : ℕ) (hS : 0 < S) (hb : 0 < b)
+theorem next_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (S a b : ℕ) (hS : 0 < S) (hb : 0 < b)
     (hr : (a : ℝ) / b * (437 / 100) ≤ 1 / 4) (v : LState) (y : E) (h : Good S v y) :
     Good S (v.next ns S a b) (NormedSpace.exp (((a : ℝ) / b) • genOp (2 ^ 256) ns) y) := by
   obtain ⟨h0, hN, hA⟩ := h
@@ -363,7 +363,7 @@ theorem next_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (S a b : ℕ) (hS : 0 
     push_cast
     rfl
 
-theorem chain_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1) (S a b : ℕ) (hS : 0 < S) (hb : 0 < b)
+theorem chain_sound {ns : ℤ} (hns : ns = -2 ∨ ns = -1 ∨ ns = 0) (S a b : ℕ) (hS : 0 < S) (hb : 0 < b)
     (hr : (a : ℝ) / b * (437 / 100) ≤ 1 / 4) (v : LState) (y : E) (h : Good S v y) (i : ℕ) :
     Good S (LState.chain ns S a b v i)
       ((NormedSpace.exp (((a : ℝ) / b) • genOp (2 ^ 256) ns) ^ i) y) := by
