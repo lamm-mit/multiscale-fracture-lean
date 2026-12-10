@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3528 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3530 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -987,7 +987,8 @@ second remains open:
    `Analytic/Lipschitz`: dependence on the parameters, for evaluation at reference values:
    the wave integral is Lipschitz in phase and wave number (`wave_lipschitz`), a driven
    oscillator at rest is bounded by the response to a constant drive (`osc_abs_le`), and the
-   window companion is Lipschitz in the frequency (`compV_lipschitz`).  Float check of the
+   window companion and its slope are Lipschitz in the frequency (`compV_lipschitz`,
+   `osc_deriv_abs_le`, `compV1_lipschitz`).  Float check of the
    closed forms: `sim/spec9.py`; sensitivity of the bound system to each coefficient:
    `sim/spec8.py` (only four coefficients need tight enclosures).
    Float check of the complete
