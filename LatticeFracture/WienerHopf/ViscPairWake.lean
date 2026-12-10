@@ -171,7 +171,7 @@ theorem ViscPair.Phi_far {ξ : ℂ} (him : |ξ.im| ≤ σ / 2)
     have h4 : 32 * c ≤ b * |ξ.re| := by
       rw [div_le_iff₀ hb] at h3; linarith
     nlinarith
-  have hlow := hV_lower hk hb hc.le (ξ := ξ) (by linarith) hfar hfar2
+  have hlow := hV_lower hk hb hc (ξ := ξ) (by linarith) hfar hfar2
   have hin : |ξ.im| < σ := lt_of_le_of_lt him (by linarith)
   have hN : 0 ≤ Nf + kp * Cp := add_nonneg G.hNf (mul_nonneg hkp.le G.hCp)
   have hnum : ‖F ξ - kp * P ξ‖ ≤ (Nf + kp * Cp) / |ξ.re| := by

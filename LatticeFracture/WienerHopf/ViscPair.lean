@@ -58,7 +58,7 @@ structure ViscPair (k b kp c σ ch : ℝ) (F P Nw : ℂ → ℂ) (Nf Cp Cn : ℝ
   hk : 0 < k
   hb : 0 < b
   hkp : 0 < kp
-  hc : 0 < c
+  hc : 0 ≤ c
   hσ : 0 < σ
   hσh : σ ≤ 1 / 2
   hch : 0 < ch

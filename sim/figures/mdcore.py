@@ -66,7 +66,7 @@ def _run(u, v, pinned, k, k1, d_on, kp, m, rb, dt, nsteps, drag, nu, can_snap,
         if can_snap:
             changed = False
             for i in range(N):
-                if pinned[i] and abs(u[i]) >= rb:
+                if pinned[i] and abs(u[i]) >= rb[i]:
                     pinned[i] = False
                     if ns < snap_t.shape[0]:
                         snap_t[ns] = t
@@ -100,7 +100,8 @@ def simulate(k=K, k1=None, eps_on=None, kp=None, m=1.0, r_break=RB, eps0=6.236e-
     pinned[NF:] = True
     dummy_t = np.zeros(1); dummy_i = np.zeros(1, np.int64)
     dummy = np.zeros((1, 1))
-    _run(u, v, pinned, k, k1, d_on, kp, m, r_break, dt, int(t_eq / dt), eta_eq, 0.0, False,
+    rb = np.full(N, float(r_break)) if np.isscalar(r_break) else np.asarray(r_break, float)
+    _run(u, v, pinned, k, k1, d_on, kp, m, rb, dt, int(t_eq / dt), eta_eq, 0.0, False,
          0, dummy_t, dummy_i, dummy, dummy, 0, 1)
     v[:] = 0.0
     u_init = u.copy()
@@ -118,7 +119,7 @@ def simulate(k=K, k1=None, eps_on=None, kp=None, m=1.0, r_break=RB, eps0=6.236e-
         su = np.zeros((nf, rec[1] - rec[0])); sv = np.zeros_like(su)
     else:
         every = 0; su = dummy; sv = dummy
-    ns, nfr = _run(u, v, pinned, k, k1, d_on, kp, m, r_break, dt, nsteps, eta, nu, True,
+    ns, nfr = _run(u, v, pinned, k, k1, d_on, kp, m, rb, dt, nsteps, eta, nu, True,
                    every, snap_t, snap_i, su, sv, rec[0], rec[1])
     snaps = np.column_stack([snap_t[:ns], snap_i[:ns] - NF])
     out = dict(k=k, k1=k1, kp=kp, m=m, d_on=d_on, eps_on=eps_on, r_break=r_break, NF=NF, NB=NB,

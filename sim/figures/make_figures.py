@@ -15,7 +15,7 @@ from style import plt  # noqa: E402
 from mdcore import (A0, K, RB, continuum_speed, lattice_R_over_Gamma, lattice_speed,  # noqa: E402
                     speed_limit)
 
-DATA, OUT = os.path.join(HERE, "data"), os.path.join(HERE, "out")
+DATA, OUT = os.path.join(HERE, "data"), os.path.join(HERE, "out", "earlier")
 os.makedirs(OUT, exist_ok=True)
 KP_COL = {0.003: C.NIGHT, 0.03: C.BLUE, 0.3: C.SKY}
 KP_MK = {0.003: "o", 0.03: "s", 0.3: "D"}

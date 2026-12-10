@@ -90,8 +90,8 @@ theorem MixWH.ZP_sub {ξ : ℂ} (hξ : -s < ξ.im) :
     ZP k b kp c κ Lp Lm (fun t => f t - g t) ξ
       = ZP k b kp c κ Lp Lm f ξ - ZP k b kp c κ Lp Lm g ξ := by
   have hsh := M.hsh
-  have hFf := h.FZ_class M.hk.le M.hb M.hkp.le M.hc.le M.hκ hS hc (s := s) (by linarith)
-  have hFg := hg.FZ_class M.hk.le M.hb M.hkp.le M.hc.le M.hκ hS' hc' (s := s) (by linarith)
+  have hFf := h.FZ_class M.hk.le M.hb M.hkp.le M.hc M.hκ hS hc (s := s) (by linarith)
+  have hFg := hg.FZ_class M.hk.le M.hb M.hkp.le M.hc M.hκ hS' hc' (s := s) (by linarith)
   unfold ZP
   rw [solP_congr k b c Lp Lm (F₁ := FZ k b kp c κ (fun t => f t - g t))
     (F₂ := fun ζ => FZ k b kp c κ f ζ - FZ k b kp c κ g ζ)

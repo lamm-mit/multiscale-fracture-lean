@@ -39,7 +39,7 @@ theorem soft_glue_resistance (hk : 0 < k) (hlo : k / 4 ≤ m * w ^ 2) (hhi : m *
   have kd := kernelData_of_speed hk hlo hhi hkp
   obtain ⟨β, hβ, hβ2, hroot⟩ := exists_beta hk hhi hkp
   have S : SoftData k (m * w ^ 2) kp (freeWavenumber k m w) (bondedWavenumber k m kp w) β :=
-    ⟨kd, hβ, hroot, hlo, hK⟩
+    ⟨kd, hβ, hroot, hlo, by linarith⟩
   obtain ⟨hD0, hD1⟩ := S.Dc_bounds
   have e2 := S.kd.Dt0_c S.root
   have hx := kd.xi_sq_ge

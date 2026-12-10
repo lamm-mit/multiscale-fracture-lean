@@ -133,7 +133,7 @@ def movie(name, title, subtitle, theory_lines, step=2, n_behind=40, n_ahead=25, 
         if f > 0:
             img[max(0, f - step):f, :] = ST[max(0, f - step):f, lo:hi] / d0
         im.set_data(img)
-        clock.set_text(f"time {t * c0:5.0f} / c$_0$    crack length {tip - NF:4d} atoms")
+        clock.set_text(f"time {t * c0:5.0f} / $c_0$    crack length {tip - NF:4d} atoms")
 
     path = os.path.join(OUT, f"{name}.mp4")
     writer = FFMpegWriter(fps=30, codec="libx264", bitrate=6000,
@@ -180,7 +180,7 @@ def regimes(step=2):
         ax.set_xlabel("Atom Index")
         if j == 0:
             ax.set_ylabel("Time $t\\,c_0$")
-        ax.text(.95, .03, f"v = {float(D['alpha']):.2f} c$_0$", transform=ax.transAxes, ha="right",
+        ax.text(.95, .03, f"$v = {float(D['alpha']):.2f}\\,c_0$", transform=ax.transAxes, ha="right",
                 fontsize=14, color=FG)
         axes.append(ax); ims.append(im); imgs.append(img)
     fig.text(.07, .035, "Dashed: sound speed $c_0$ of small stretches.   Dotted: sound speed $c_1$ of large stretches.",
@@ -209,7 +209,7 @@ def harmonic():
     a = float(D['alpha']); e0 = float(D['eps0'])
     g = (e0 * A0) ** 2 / (0.003 * RB ** 2)
     movie("harmonic", "A Crack Running Through a Chain of Atoms",
-          f"Molecular dynamics, harmonic bonds, glue $k_p = 0.003\\,k$.  Speed {a:.3f} c$_0$, continuum theory {continuum_speed(g, 1.0):.3f} c$_0$",
+          f"Molecular dynamics, harmonic bonds, glue $k_p = 0.003\\,k$.  Speed {a:.3f} $c_0$, continuum theory {continuum_speed(g, 1.0):.3f} $c_0$",
           [(1 / (1 + continuum_speed(g, 1.0)), "Continuum: wake strain $\\varepsilon_0/(1+v/c_0)$", (0, (3, 3)))],
           rays=((-1.0, "relief wave $c_0$", (0, (3, 3))), (1.0, "$c_0$", (0, (3, 3)))))
 
@@ -219,7 +219,7 @@ def supersonic():
     a = float(D['alpha']); e0 = float(D['eps0'])
     lim = speed_limit(0.003, eps_on=8e-4)
     movie("supersonic", "Faster Than the Sound of the Stretched Chain",
-          f"Softening bonds ($k_1 = k/4$, $c_1 = 0.5\\,c_0$).  Crack at {a:.3f} c$_0$; proved speed limit {lim:.4f} c$_0$",
+          f"Softening bonds ($k_1 = k/4$, $c_1 = 0.5\\,c_0$).  Crack at {a:.3f} $c_0$; proved speed limit {lim:.4f} $c_0$",
           [(8e-4 / e0, "onset stretch $d_{on}$: wake pinned here", (0, (3, 3)))],
           rays=((-1.0, "$c_0$", (0, (3, 3))), (0.5, "$c_1$", (0, (1, 2))), (1.0, "", (0, (3, 3)))),
           note="The crack outruns every wave that the stretched material can carry.")
@@ -230,7 +230,7 @@ def stiffglue():
     a = float(D['alpha']); e0 = float(D['eps0'])
     g = (e0 * A0) ** 2 / (0.3 * RB ** 2)
     movie("stiffglue", "The Tip Radiates a Lattice Wave",
-          f"Stiff glue $k_p = 0.3\\,k$.  Speed {a:.4f} c$_0$; exact lattice theory {lattice_speed(g, 1.0, 0.3):.4f} c$_0$",
+          f"Stiff glue $k_p = 0.3\\,k$.  Speed {a:.4f} $c_0$; exact lattice theory {lattice_speed(g, 1.0, 0.3):.4f} $c_0$",
           [(1.0 / (1 + a), "mean wake strain", (0, (3, 3)))], n_behind=30, n_ahead=18,
           rays=((-1.0, "relief wave $c_0$", (0, (3, 3))), (1.0, "$c_0$", (0, (3, 3)))),
           note="Bonds alternate long-short behind the tip: the wave at wavenumber $\\xi_1$ that the theorem predicts.",

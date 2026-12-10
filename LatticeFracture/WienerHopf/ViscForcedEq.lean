@@ -143,7 +143,7 @@ theorem MixWH.zpair :
         + 8 * κ * (solA s Bt q0 * (fzC k b kp c κ * (Mf * Real.exp ℓ))))
       (solA s Bt q0 * (fzC k b kp c κ * (Mf * Real.exp ℓ)))
       (solA s Bt q0 * (fzC k b kp c κ * (Mf * Real.exp ℓ))) :=
-  M.pair (h.FZ_class M.hk.le M.hb M.hkp.le M.hc.le M.hκ hS hc (by linarith [M.hsh]))
+  M.pair (h.FZ_class M.hk.le M.hb M.hkp.le M.hc M.hκ hS hc (by linarith [M.hsh]))
 
 set_option maxHeartbeats 1600000 in
 /-- The integrated forcing of `Z` in real space. -/

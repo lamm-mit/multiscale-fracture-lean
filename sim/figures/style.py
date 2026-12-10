@@ -1,8 +1,8 @@
 """House figure style for the lattice-fracture figures.
 
 Copied from Markus Buehler's own plotting helpers (Protein-Signature-paper/scripts/common.py,
-read-only reference): ORBIT palette of five blues, Arial (Liberation Sans, metrically identical,
-where Arial is missing), small regular-weight type, panel letter plus short title, framed legends,
+read-only reference): ORBIT palette of five blues, Arial for all text (rule from Markus) and LaTeX
+(Computer Modern) for equations and symbols, small regular-weight type, panel letter plus short title, framed legends,
 boxed call-outs, left and bottom spines only, no grid, every text 5.5 pt as printed, PDF + PNG.
 Protein-specific helpers removed.
 """
@@ -34,8 +34,7 @@ NOTE = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B
 
 # Arial lacks the flat sign and a few symbols; Arial Unicode MS (the same design) is the fallback.
 plt.rcParams.update({
-    "font.family": ["Arial", "Liberation Sans", "DejaVu Sans"], "font.size": 7, "mathtext.fontset": "custom", "mathtext.rm": "Liberation Sans",
-    "mathtext.it": "Liberation Sans:italic", "mathtext.bf": "Liberation Sans:bold", "mathtext.tt": "DejaVu Sans Mono", "mathtext.default": "it",
+    "font.family": ["Arial"], "font.size": 7, "mathtext.fontset": "cm", "mathtext.default": "it",  # Markus: text Arial, math LaTeX (Computer Modern)
     "axes.edgecolor": INK, "axes.labelcolor": INK, "text.color": INK, "xtick.color": INK, "ytick.color": INK,
     "axes.linewidth": .6, "xtick.major.width": .6, "ytick.major.width": .6, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
     "xtick.major.pad": 2, "ytick.major.pad": 2, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5,
@@ -46,6 +45,26 @@ plt.rcParams.update({
     "legend.borderaxespad": .4, "patch.linewidth": .5, "figure.dpi": 150, "savefig.bbox": "tight", "savefig.pad_inches": .03,
     "pdf.fonttype": 42, "lines.linewidth": 1.2, "lines.markersize": 3.2,
 })
+
+# LaTeX look for math: matplotlib's mathtext sets digits and parentheses in italic
+# (cmti10); LaTeX sets them upright (cmr10). Wrap them in \mathrm inside $...$.
+import re as _re
+import matplotlib.text as _mtext
+_DIG = _re.compile(r"(?<![\\a-zA-Z])(\d+(?:\.\d+)?|[()])")
+def _latexify(s):
+    if not isinstance(s, str) or "$" not in s:
+        return s
+    parts = s.split("$")
+    for i in range(1, len(parts), 2):
+        parts[i] = _DIG.sub(lambda m: r"\mathrm{" + m.group(1) + "}", parts[i])
+    return "$".join(parts)
+if not getattr(_mtext.Text, "_latex_digits", False):
+    _orig_set_text = _mtext.Text.set_text
+    def _set_text(self, s):
+        return _orig_set_text(self, _latexify(s) if isinstance(s, str) else s)
+    _mtext.Text.set_text = _set_text
+    _mtext.Text._latex_digits = True
+
 WIDTH = 7.0                                                   # text width of the paper, inches
 PRINT = .75                                                   # plots are saved at 1 / PRINT of their print size, so 7 pt prints at 5.25 pt
 TITLE = 7.5                                                   # panel letter and title, points before PRINT

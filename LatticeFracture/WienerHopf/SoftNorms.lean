@@ -129,7 +129,7 @@ theorem SoftData.eps_abs (t : ℝ) :
     rcases le_total (t ^ 2) (81 / 4) with h | h
     · refine (S.near (by nlinarith [sq_nonneg t]) h).1.trans ?_
       exact div_le_div_of_nonneg_right (by norm_num) hk.le
-    · refine (S.tail_T h).trans ?_
+    · refine (S.tail_T (by linarith) h).trans ?_
       obtain ⟨s, hs⟩ : ∃ s : ℝ, s = t ^ 2 := ⟨_, rfl⟩
       rw [← hs] at h ⊢
       have hs0 : 0 < s := by linarith
@@ -213,8 +213,8 @@ theorem SoftData.tail_ell {t : ℝ} (ht : 9 / 2 ≤ t) :
   have hkp := S.kd.hkp
   have ht0 : 0 < t := by linarith
   have hs : (81 / 4 : ℝ) ≤ t ^ 2 := by nlinarith
-  have n1 := S.tail_T hs
-  have n2 := S.tail_T1 ht
+  have n1 := S.tail_T (by linarith) hs
+  have n2 := S.tail_T1 (by linarith) ht
   obtain ⟨l1, l2, l3⟩ := abs_log_one_add_le (S.eps_abs hK t).2
   have he : |epsR k kp ξ₁ ζ₁ β t|
       ≤ kp / k * (7.7 / t ^ 2 + 639.85 / t ^ 4 + 3886.2 / t ^ 6) := by

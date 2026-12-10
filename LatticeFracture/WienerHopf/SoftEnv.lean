@@ -20,7 +20,7 @@ structure SoftData (k b kp ξ₁ ζ₁ β : ℝ) : Prop where
   hβ : 0 < β
   root : kp = 2 * k * (Real.cosh β - 1) - b * β ^ 2
   hb4 : k / 4 ≤ b
-  hN : 400 * kp ≤ k
+  hN : 200 * kp ≤ k
 
 /-- `T(s) = Ψ[s, ζ₁², -β²]`. -/
 noncomputable def Tk (k ξ₁ ζ₁ β s : ℝ) : ℝ := Tf0 k (ξ₁ ^ 2) (-β ^ 2) (ζ₁ ^ 2) s
@@ -68,11 +68,18 @@ theorem SoftData.beta_sq_le : β ^ 2 ≤ 1 / 4 := by
 
 theorem SoftData.xi_sq_le : ξ₁ ^ 2 ≤ 16 := S.kd.xi_sq_le_sixteen S.hb4
 
-theorem SoftData.zeta_sq_le : ζ₁ ^ 2 ≤ 16.01 := by
+theorem SoftData.zeta_sq_le : ζ₁ ^ 2 ≤ 16.02 := by
   have h1 := S.kd.zeta_sq_le
   have hk := S.kd.hk
   have h2 := mul_nonneg (sub_nonneg.mpr S.hb4) (sq_nonneg ζ₁)
   have h3 := S.hN
+  have : k * ζ₁ ^ 2 ≤ k * 16.02 := by nlinarith
+  exact le_of_mul_le_mul_left this hk
+
+theorem SoftData.zeta_sq_le' (h4 : 400 * kp ≤ k) : ζ₁ ^ 2 ≤ 16.01 := by
+  have h1 := S.kd.zeta_sq_le
+  have hk := S.kd.hk
+  have h2 := mul_nonneg (sub_nonneg.mpr S.hb4) (sq_nonneg ζ₁)
   have : k * ζ₁ ^ 2 ≤ k * 16.01 := by nlinarith
   exact le_of_mul_le_mul_left this hk
 
@@ -222,9 +229,9 @@ theorem SoftData.tail_Psi {s : ℝ} (hs : 81 / 4 ≤ s) :
   nlinarith [sq_nonneg ξ₁, mul_nonneg h0 (sub_nonneg.mpr hJ)]
 
 /-- The denominator on the tail. -/
-theorem SoftData.tail_den {s : ℝ} (hs : 81 / 4 ≤ s) :
+theorem SoftData.tail_den (h4 : 400 * kp ≤ k) {s : ℝ} (hs : 81 / 4 ≤ s) :
     0 < (s - ζ₁ ^ 2) * (s + β ^ 2) ∧ s ^ 3 ≤ (s - ζ₁ ^ 2) * (s + β ^ 2) * (s + 76.5) := by
-  have hc := S.zeta_sq_le
+  have hc := S.zeta_sq_le' h4
   have hc0 : 0 ≤ ζ₁ ^ 2 := sq_nonneg _
   have hβ0 : 0 ≤ β ^ 2 := sq_nonneg _
   have h1 : 0 < s - ζ₁ ^ 2 := by linarith
@@ -235,13 +242,13 @@ theorem SoftData.tail_den {s : ℝ} (hs : 81 / 4 ≤ s) :
   nlinarith
 
 /-- Tail bound for `T`. -/
-theorem SoftData.tail_T {s : ℝ} (hs : 81 / 4 ≤ s) :
+theorem SoftData.tail_T (h4 : 400 * kp ≤ k) {s : ℝ} (hs : 81 / 4 ≤ s) :
     |Tk k ξ₁ ζ₁ β s| ≤ (7.7 * s + 50.8) * (s + 76.5) / (k * s ^ 3) := by
   have hk := S.kd.hk
   obtain ⟨hJ, -, hP0, hP1⟩ := S.tail_Psi hs
   obtain ⟨hD0, hD1⟩ := S.Dc_bounds
   obtain ⟨hC0, hC1⟩ := S.Psi0_c_bounds
-  obtain ⟨hX, hX3⟩ := S.tail_den hs
+  obtain ⟨hX, hX3⟩ := S.tail_den h4 hs
   have id := S.Tk_mul s
   have hs0 : 0 < s := by linarith
   have hc0 : 0 ≤ ζ₁ ^ 2 := sq_nonneg _
@@ -321,7 +328,7 @@ theorem SoftData.tail_Psi1 {t : ℝ} (ht : 9 / 2 ≤ t) :
   nlinarith
 
 /-- Tail bound for `T'`. -/
-theorem SoftData.tail_T1 {t : ℝ} (ht : 9 / 2 ≤ t) :
+theorem SoftData.tail_T1 (h4 : 400 * kp ≤ k) {t : ℝ} (ht : 9 / 2 ≤ t) :
     |Tk1 k ξ₁ ζ₁ β (t ^ 2)|
       ≤ ((15.013 + 171 / t) + 2 * (7.7 * t ^ 2 + 50.8) * (t ^ 2 + 76.5) / t ^ 4)
           * (t ^ 2 + 76.5) / (k * t ^ 6) := by
@@ -330,8 +337,8 @@ theorem SoftData.tail_T1 {t : ℝ} (ht : 9 / 2 ≤ t) :
   have hs : (81 / 4 : ℝ) ≤ t ^ 2 := by nlinarith
   have hs0 : (0 : ℝ) < t ^ 2 := by positivity
   obtain ⟨hD0, hD1⟩ := S.Dc_bounds
-  obtain ⟨hX, hX3⟩ := S.tail_den hs
-  have hT := S.tail_T hs
+  obtain ⟨hX, hX3⟩ := S.tail_den h4 hs
+  have hT := S.tail_T h4 hs
   have hP := S.tail_Psi1 ht
   have id := S.Tk1_mul (t ^ 2)
   have hc := S.zeta_sq_le

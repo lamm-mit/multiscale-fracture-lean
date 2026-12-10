@@ -353,12 +353,12 @@ theorem SoftData.weakData : WeakData k b kp ξ₁ ζ₁ β (1 / kp) := by
   obtain ⟨hC0, hC1⟩ := S.Psi0_c_bounds
   have e2 := S.kd.Dt0_c S.root
   have e1 := S.Psi0_c
-  have hκ : kp / k ≤ 1 / 400 := by
+  have hκ : kp / k ≤ 1 / 200 := by
     rw [div_le_div_iff₀ hk (by norm_num)]; linarith [S.hN]
-  have hkD : kp * Dc k ξ₁ ζ₁ β ≤ 7.32 / 400 := by
+  have hkD : kp * Dc k ξ₁ ζ₁ β ≤ 7.32 / 200 := by
     calc kp * Dc k ξ₁ ζ₁ β ≤ kp * (7.32 / k) := mul_le_mul_of_nonneg_left hD1 hkp.le
       _ = 7.32 * (kp / k) := by ring
-      _ ≤ 7.32 / 400 := by linarith
+      _ ≤ 7.32 / 200 := by linarith
   have hkD0 : 0 ≤ kp * Dc k ξ₁ ζ₁ β := mul_nonneg hkp.le hD0
   have hca : ζ₁ ^ 2 - ξ₁ ^ 2 - β ^ 2 = kp * Dc k ξ₁ ζ₁ β := by unfold Dc; linarith
   have hone : 1 / kp * kp = 1 := div_mul_cancel₀ _ hkp.ne'

@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 1503 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 1820 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -257,8 +257,39 @@ are all strictly below `|r|`. `soft_glue_snapping_crack` adds that it is an exac
 of the irreversibly snapping lattice with `R = latticeResistance`, and
 `soft_glue_all_admissible` (with uniqueness) that *every* steady crack in this range is
 admissible. The threshold `k/1000` is explicit and uniform in the speed; it is not sharp
-(numerically the crack is admissible for all `k_p ≤ k` and beyond; by a rough estimate,
-not checked in Lean, the same proof with retuned constants would reach about `k/500`).
+(numerically the crack is admissible for all `k_p ≤ k` and beyond).
+
+**Threshold raised to `k/200`** (`WienerHopf/SoftMid`, `SoftNorms2`, `SoftAdmissible2`,
+`SoftSign2`): `soft_glue_admissible_sign_200`, `soft_glue_admissible_200`,
+`soft_glue_snapping_crack_200`, `soft_glue_all_admissible_200`, `soft_glue_strain_sign_200`
+and `subdon_speed_limit_soft_200` are the same statements for every `0 < k_p ≤ k/200`
+(so they cover `k_p = 0.003 k`, the value used in the molecular-dynamics runs this project
+compares with; they do not cover `k_p = 0.01 k` or `0.1 k`). What changed: between the near
+zone and `s = ξ² = 39` the kernel term is bounded with the mean value theorem
+(`SoftData.mid_T`, using `0 ≤ Ψ' ≤ 7.693/k`, `SoftData.Psi1_range`) instead of the crude
+tail bound; beyond `s = 39` the chain symbol is small (`Gf0_le_far`, `G ≤ 0.0585 k`);
+this brings the bound for `x ℓ₊(x)` from `24.2 k_p/k` to `13.5 k_p/k`
+(`SoftData.mul_lap_le2`), and the sign argument is used with its full room
+(`WeakStrip.Up_re2`, `15/16 β` instead of `3/4 β`). The first set-up stops near `k/200` because it uses `β² ≤ 1/4`, which only follows from
+`k_p ≤ k/192` when the speed is near the sound speed.
+
+**Threshold raised to `k/100`** (`WienerHopf/SoftG3`, `SoftPsi3`, `SoftEnv3`, `SoftMid3`,
+`SoftInt3`, `SoftNorms3`, `SoftAdmissible3`, `SoftSign3`): `soft_glue_admissible_sign_100`,
+`soft_glue_admissible_100`, `soft_glue_snapping_crack_100`, `soft_glue_all_admissible_100`,
+`soft_glue_strain_sign_100` and `subdon_speed_limit_soft_100` are the same statements for
+every `0 < k_p ≤ k/100` (so they cover `k_p = 0.003 k` and `k_p = 0.01 k`; they do not cover
+`k_p = 0.1 k`, the value of the supersonic runs). What changed: the near-zone estimates are
+extended to `s ≥ -7/20` (`β² ≤ 7/20`, `SoftData3.beta_sq_le`; constant `34/33` in
+`cq_mul_abs_le3`); on `s ≤ 16.81` the kernel denominator has the sharper lower bound
+`Φ₀ ≥ 0.02476 k` (`SoftData3.Phi0_low3`, from `sin 2.05` and `cos 2.05` enclosed by Taylor
+polynomials), which gives `|T| ≤ 0.623/k` there (`SoftData3.near3`) and `D_c ≤ 4.67/k`;
+and the norms of `log E` are integrated on four zones `[0, 4.1]`, `[4.1, 4.5]`,
+`[4.5, 6.25]`, `[6.25, ∞)` (`int_even_four`, `SoftData3.norm_A12` to `norm_B22`). The bound
+for `x ℓ₊(x)` becomes `8.85 k_p/k` (`SoftData3.mul_lap_le2`); the sign argument needs
+`8.85 k_p/k ≤ (15/16) β` and `k_p ≤ 0.925 k β²` (`SoftData3.kp_le_beta2`). The margin left
+is about 10% in the constant, so this set-up does not reach much beyond `k/100`.
+The explicit stretch bound (`soft_glue_stretch`, `biharmonic_crack_exists_explicit`) still
+has the old threshold `k/1000`.
 
 How the proof goes (all on the real axis, no compactness constants in the final bound):
 
@@ -385,7 +416,8 @@ Found with the simulator (`sim/md_explore.py`, below) and then proved.
   `soft_glue_strain_sign` (`k_p ≤ k/1000`: `ε r > 0` for every steady crack, i.e. a crack
   opened by tension emits tensile strain) and `subdon_speed_limit_soft` (tip stretch
   `r > 0`, no bond stretched beyond `d_on`, compressions unrestricted ⇒
-  `k_p r² < (k - m w²) d_on²`). For stiffer glue the sign of `ε` is not derived.
+  `k_p r² < (k - m w²) d_on²`). Both also hold for `k_p ≤ k/100` (`soft_glue_strain_sign_100`,
+  `subdon_speed_limit_soft_100`). For stiffer glue the sign of `ε` is not derived.
 
 Meaning: in the softening bilinear lattice, a crack whose tip-zone bonds stay on the stiff
 branch cannot be faster than this limit, whatever the load. In the simulations the speed
@@ -614,6 +646,121 @@ Limits of this theorem (not proved):
 * Admissibility (glue bonds ahead below `r`) is not proved for this crack, and uniqueness
   is not proved.
 
+### Supersonic crack at saturation: tip solution without wake waves (`WienerHopf/SuperKernel` to `SuperFredholm`; conditional)
+
+This is the supersonic case of the book (Sect. 6.4, softening by 75%, `k_p/k = 0.1`,
+`r_on = 1.124`) when the load is high enough that the wake no longer stays below `d_on`.
+**What the simulation shows** (`sim/sat_book.py`, `sim/sat_book2.py`; evidence, not proof): without
+any damping during fracture the speed is Mach 1.866881 with respect to the soft sound speed,
+the same to seven digits when the load is tripled; the wake is flat at `1.0667 d_on` (ripple
+`0.0008 d_on`); the bonds cross `d_on` exactly once, three bonds behind the tip.
+
+**What is proved so far** (no `sorry`, no added axioms), for `0 < k₁ < m w² < k`:
+
+* `KernelData.super_factorization`, `KernelData.exists_supWH`: the kernel of the supersonic
+  tip problem (stiff glued chain ahead, soft chain behind) is positive on the real axis,
+  tends to 1 and factorizes on a strip. The soft symbol has no real zero except the double
+  zero at the origin: behind the tip no wave can follow the crack.
+* `SupWH.sol_eq`, `SupWH.supP_bdd`, `SupWH.supN_bdd`: an explicit linear solver for the forced
+  tip problem `g_k P + q_{k₁} N = F`, with bounds linear in the forcing. The two real roots
+  of the glued chain are removed by a linear interpolant. For `F = 0` the solution is zero:
+  there is **no free tip solution** in this regime, unlike below the soft sound speed. This
+  is the mathematical form of the load-independent tip state seen in the simulation.
+* `SupWH.pair`, `SupWH.wake`: the solution is a pair of the soft chain with zero viscosity,
+  so the profile behind the tip is a straight line up to an exponentially small error.
+  (For this the viscous pair theory was generalised from `ν > 0` to `ν ≥ 0`.)
+
+* `SupWH.supP_sub`, `SupWH.supN_sub`, `SupWH.tipSolver`, `TipSolver.Y1c_hasDerivAt`
+  (`WienerHopf/SuperLinear`, `GenForcedEq`, `SuperForced`, `GenForcedBounds`, `SuperBounds`): the solver is linear, and for a
+  bounded compactly supported force `f` the function `Y = W + Z` built from it solves
+  `m w² Y'' = k₁ Δ₂Y - k_p Y₊ + (k - k₁) Δ₂Y₊ + f` (soft chain behind, stiff glued chain
+  ahead of the tip) off a finite set. The real-space theory is now stated once for an
+  abstract tip solver (`TipSolver`), of which the supersonic solver is an instance.
+
+* `supersonic_crack_of_self_consistent_force` (`WienerHopf/SuperCrack`): **conditional**
+  existence. If a bounded, compactly supported force `f` reproduces itself, that is
+  `f = corrF (k - k₁) d_on (Re Y_f)` (the force that the bilinear law adds to the reference
+  problem "soft behind the tip, stiff ahead" when the bonds of `Y_f` are evaluated with the
+  true law), then `Re Y_f` is a steady crack of the undamped biharmonic chain
+  `biharmonic k k₁ d_on` at the speed `w`, `k₁ < m w² < k`. The existence of such an `f` is
+  a hypothesis here; it is exactly the open part below.
+
+* `supersonic_crack_of_linear_force`, `corrF_eq_linF` (`WienerHopf/SuperLinF`): fix the bond
+  `ηs ≤ -1` where the strain crosses `d_on`. If the bonds from `ηs` on are below `d_on` and
+  the bonds behind are beyond it, the correction force is affine in the profile (`linF`),
+  supported in `[ηs, 1]`, and sees the profile only on the window `[ηs - 1, 2]`.
+* `winT_compact`, `exists_linear_force` (`WienerHopf/SuperFredholm`): self-consistency is a
+  linear equation `u - T u = w` on the continuous functions on the window. `T` is compact
+  (Arzelà–Ascoli; the forced solution has a bounded derivative), and Mathlib's Fredholm
+  alternative gives: **if the linear problem without offset (`d = 0`) has only the zero
+  solution, then for every `d_on` there is a self-consistent force.** No smallness of the
+  75% stiffness jump is needed.
+* `supersonic_crack_of_uniqueness_and_signs`: under that uniqueness hypothesis there is a
+  force `f` with `f = linF (k - k₁) d_on ηs (Re Y_f)`, and if the bond strains of `Re Y_f`
+  are `≤ d_on` from `ηs` on and `≥ d_on` behind, then `Re Y_f` is a steady undamped crack of
+  `biharmonic k k₁ d_on` with `k₁ < m w² < k`.
+
+  The crossing bond may be anywhere behind the tip (`ηs ≤ 0`), so the statement covers
+  the whole supersonic branch of the table below (`ηs` from `-0.5` at Mach 1.03 to `-4.5`
+  at Mach 1.97).
+
+* `linear_force_unique`: under the same uniqueness hypothesis the self-consistent force,
+  and with it the profile, is determined by the speed, the crossing bond and `d_on` alone.
+  The load does not enter: this is the saturation seen in the simulation.
+
+* `supersonic_crack_wake` (`WienerHopf/SuperWake`): under the same two conditions (a linear
+  self-consistent force and the sign pattern) the crack decays ahead of the tip, its wake is
+  flat with a strain `ε ≥ d_on`, and the energy balance fixes that strain:
+  `k_p r² = (k - k₁) d_on² - (m w² - k₁) ε²` with `r = -U 0`. At the book's parameters
+  (`r/d_on = 0.65`, Mach 1.867) this gives `ε = 1.067 d_on`, the value of the simulation.
+
+**Not proved: existence of the supersonic crack without hypotheses.** Two hypotheses remain
+in `supersonic_crack_of_uniqueness_and_signs`, and neither is proved:
+
+1. *Uniqueness of the linear two-switch problem* (glue ends at the tip, stiffness switches at
+   `ηs`, no offset). An energy identity gives zero wake strain, zero strain at the crossing
+   and zero tip displacement for such a solution, but not yet that it vanishes.
+2. *The sign pattern of the bond strains* of the resulting profile. The simulation shows it
+   (one crossing, three bonds behind the tip, flat wake at `1.0667 d_on`), but a proof needs
+   rigorous numerical enclosures of the profile for one parameter set; this is not available.
+
+The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
+selected by the load-independent tip state; the theorem does not select them.
+
+**Numerical solution of the linear two-switch problem** (`sim/two_switch.py`,
+`sim/two_switch_curve.py`; not part of the proof). The linear problem of the theorem (stiff
+bonds from `ηs` on, soft bonds with the constant offset `(k - k₁) d_on` behind, glue ahead of
+the tip, decay ahead, bounded strain behind) is solved on a grid in `η` (20 or 40 points per
+bond); the non-decaying waves of the glued chain ahead are excluded by taking the solution
+of least weighted norm. The computed profiles satisfy the energy balance
+`k_p r² = (k₁ - m w²) ε² - κ e_s² + 2 κ d_on e_s` to `10⁻⁴`. For each speed the crossing
+point `ηs` is then fixed by `e(ηs) = d_on`. With `k₁ = k/4`, `k_p = 0.1 k`:
+
+| Mach (`v/c₁`) | `ηs` | `r/d_on` | wake strain `/d_on` |
+|------|------|------|------|
+| 1.20 | -0.64 | 2.369 | 1.310 |
+| 1.40 | -0.78 | 2.020 | 1.194 |
+| 1.60 | -0.99 | 1.567 | 1.137 |
+| 1.70 | -1.16 | 1.281 | 1.114 |
+| 1.79 | -1.42 | 0.972 | 1.091 |
+| 1.867 | -1.86 | 0.656 | 1.067 |
+| 1.92 | -2.53 | 0.408 | 1.045 |
+| 1.95 | -3.35 | 0.258 | 1.030 |
+
+Figure: `sim/figures/out/new_supersonic_speed_law` (`sim/figures/speedlaw.py`), speed and
+wake strain against `r_on`, MD points on the curve of the linear problem from Mach 1.06 to
+1.90 with no fitted parameter.
+
+So the speed of the supersonic crack is a function of `r/d_on` alone (it tends to the stiff
+sound speed, Mach 2, as `r/d_on → 0`). The time-domain runs at the book's parameters give
+Mach 1.79, 1.867, 1.92 for `r/d_on = 0.963, 0.650, 0.394` (`r_on = 1.1235, 1.124, 1.125`) and
+a wake at `1.0667 d_on` for the middle one, in agreement with the table. In all computed
+cases the bond strain is strictly decreasing in `η`, from the wake value to zero, and crosses
+`d_on` once with a slope of about `-0.18 d_on` per bond (Mach 1.867), so the sign pattern of
+hypothesis 2 holds with room, and the linear problem is well conditioned (no sign of a
+non-zero solution without offset, hypothesis 1). This is numerical evidence for both
+hypotheses over the whole range of speeds; it is not a proof of either.
+
 ### A crack started from rest reaches a definite speed: strongly damped chain (`Atomistic/OverdampedFront`, proved)
 
 Model (this is NOT the Newtonian chain of the rest of the library): no inertia, a drag on
@@ -677,6 +824,25 @@ Griffith load by the factor `1/λ` (`griffith_le_lattice`), and `λ → 1` as `k
 the Griffith prediction and the bond energy at which fracture actually started, their
 ratio is 0.38, 0.77, 1.03 for `k_p/k = 1, 0.1, 0.01`; `λ` evaluates to 0.38, 0.73, 0.90.
 (That reading of the table is an inference, not something stated in the paper.)
+
+**The same model in the book** (M. J. Buehler, *Atomistic Modeling of Materials Failure*,
+Springer 2008, Sect. 6.4). Equation numbers there: local strain `ε_t/ε₀ = 1/(1+α)` (6.47),
+`g(α) = (1-α)/(1+α)` (6.50), initiation (6.51), `R(α)` (6.52), bilinear law (6.53), chain
+energy with snapping glue (6.65), `R₀ = k_p r̂²/(2a₀)` (6.66), `E = k a₀` (6.67), biharmonic
+potential with `k₀ = k`, `k₁ = (1+β)k` (6.74). The book states that viscous damping
+(`η = 0.3`) is used only while the pre-strained bar is equilibrated with unbreakable glue,
+and that the fracture runs are undamped; `sim/md_explore.py` follows that procedure.
+Its Table 6.2 uses `k_p/k = 10, 1, 0.1, 0.01, 0.003`; the supersonic runs (Figs. 6.20, 6.21)
+use `k_p/k = 0.1`, `σ₀ = 0.1`, `r̂ = 0.001`, `β = -3/4`. Re-run here with those values and
+`r_on = 1.124`: the crack moves at Mach 1.87 with respect to the soft wave speed (the book
+reports Mach 1.85), and the proved bound `k_p r² ≤ (k₀ - m w²) d_on²`
+(`intersonic_speed_limit`) gives Mach 1.96; for `r_on = 1.1235, 1.125` the runs give Mach
+1.79, 1.92 against bounds 1.91, 1.98. The bound is not attained because the glue is stiff
+(`k_p = 0.1 k`): the lattice resistance exceeds `k_p r²/2`. Two differences to keep in
+mind: the book's strain (6.69) is an average over two bonds, the theorems speak of single
+bonds; and existence of the steady crack with bonds beyond `d_on` is proved only for a
+small stiffness jump below the soft wave speed, not for the book's supersonic runs
+(for those only the speed limits are proved).
 
 **Supersonic case (`Fracture/BiharmonicSoftening`).** The paper's case is a potential
 that *softens* with strain (`E_g < E_l`): soft far field, stiff zone at the tip. Proved for
@@ -748,10 +914,11 @@ unless stated.
      (`steady_crack_exists`, Wiener–Hopf construction formalized in full).
    * *Admissibility* (no substrate spring ahead of the tip reaches the stretch `r` before
      the tip arrives). **Proved for soft glue**: for every speed with
-     `k/4 ≤ m w² < k` and every `0 < k_p ≤ k/1000` the crack is admissible
-     (`soft_glue_admissible`, `soft_glue_snapping_crack`, `soft_glue_all_admissible`;
+     `k/4 ≤ m w² < k` and every `0 < k_p ≤ k/100` the crack is admissible
+     (`soft_glue_admissible_100`, `soft_glue_snapping_crack_100`,
+     `soft_glue_all_admissible_100`; first proved for `k_p ≤ k/1000`, then `k/200`;
      the threshold is explicit and uniform in the speed, but not sharp).
-     **Not proved for `k/1000 < k_p`**, in particular not on the whole range `k_p ≤ k`
+     **Not proved for `k/100 < k_p`**, in particular not on the whole range `k_p ≤ k`
      where numerics show admissibility; the method used cannot cover all `k_p`, because
      the sign condition it relies on fails for `k_p/k ≥ 10` near `0.5c` (see below).
      Also proved (`Atomistic/Admissible`): if the steady

@@ -26,7 +26,7 @@ structure MixWH (k b kp c κ s Bt q0 : ℝ) (Lp Lm : ℂ → ℂ) : Prop where
   hk : 0 < k
   hb : 0 < b
   hkp : 0 < kp
-  hc : 0 < c
+  hc : 0 ≤ c
   hκ : 0 ≤ κ
   hs : 0 < s
   hsh : s ≤ 1 / 4
@@ -232,7 +232,7 @@ theorem ViscWH.exists_mix : ∃ (q0 κ₀ A : ℝ), 0 < q0 ∧ 0 < κ₀ ∧ 0 �
     rw [div_mul_eq_mul_div, div_le_one hg0]
     have h1 : κ * (16 * (1 + 4 / σ)) ≤ g0 := by rwa [le_div_iff₀ (by positivity)] at hκ₀
     nlinarith [mul_nonneg hκ h4σ.le]
-  refine ⟨⟨W.vd.hk, W.vd.hb, W.vd.hkp, W.vd.hc, hκ, hs, by linarith, hq0, by linarith,
+  refine ⟨⟨W.vd.hk, W.vd.hb, W.vd.hkp, W.vd.hc.le, hκ, hs, by linarith, hq0, by linarith,
     fun ξ h => (W.Lp_diff ξ (by linarith)).add (hSB.splitP_diff hs h),
     fun ξ h => (W.Lm_diff ξ (by linarith)).add (hSB.splitM_diff hs h),
     fun ξ h => ?_, fun ξ h => ?_, fun ξ h => hq ξ h.le, fun ξ h => ?_⟩, hbP, hbM⟩

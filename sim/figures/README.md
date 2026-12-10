@@ -8,7 +8,7 @@ Reproduce (about 15 min on 4 cores; needs numpy, numba, matplotlib, ffmpeg):
 
     python3 runs.py all          # sweeps -> data/
     python3 runs.py movie_runs   # stiff-glue run for the lattice-wave movie
-    python3 make_figures.py      # out/fig*.pdf, out/fig*.png
+    python3 make_figures.py      # out/fig*.pdf, out/fig*.png (move to out/earlier/)
     python3 movies.py            # movies/*.mp4 (1080 x 1080, 30 fps, H.264)
 
 `mdcore.py` is the numba engine plus the theory curves; `style.py` is the house figure style
@@ -16,7 +16,27 @@ taken from Markus's `Protein-Signature-paper/scripts/common.py` (ORBIT blues, Ar
 metrically identical Liberation Sans, panel letter plus short title, framed legends, boxed
 call-outs, left/bottom spines, every text 5.5 pt as printed, PDF + PNG).
 
-## Figures (out/)
+## Book figures (out/book_fig6_*) — Sec. 6.4 of Atomistic Modeling of Materials Failure (2008)
+
+`python3 bookfigs.py run; python3 bookfigs.py plot; python3 bookfigs.py extra`. Same parameters
+and variables as the book (strain plotted as 1 + ε, x = atom index with the gripped end at 100).
+
+* 6.11 model. 6.14 ε_e/ε0 vs α = v/c0 (kp = 0.1 k, r̂ = 0.008): MD on 1/(1+α) at every speed.
+* 6.15 R(α)/R0 for kp = 2.8573: MD on the proved lattice curve (ζ1/ξ1)², which explains the
+  rise above R0 near c0 that the book reported.
+* 6.16 suddenly stopping crack (σ0 = 0.15, α = 0.90, stop at x = 790).
+* 6.20 supersonic crack, σ0 = 0.1, kp/k = 0.1, r̂ = 0.001, El/Eg = 4: (a) α_g vs r_on, MD
+  0.98, 1.47, 1.79, 1.87, 1.90, 1.92, 1.93 (book 0.98, 1.46, 1.78, 1.86, 1.88, 1.92, 1.92), with the
+  lattice speed limit 2√(1 − kp r̂²/(k d_on²)) (proved; when wake bonds pass r_on it holds under the
+  nearly-flat-wake hypothesis of NearFlatWake). (b) ε_t^(1), ε_t^(2), ε_t vs r_on, case 1 / case 2.
+  Case-2 theory: ε^(1) = ε_on, ε^(2) = (ε0 + ε_on(1 − α_g))/2 (jump conditions; equals the book's
+  printed Eq. 6.61 values), case 1 from the tip balance and one unloading shock.
+* 6.21 strain sequence of the Mach 1.87 crack at r_on = 1.124 (book: Mach 1.85), waves (1), (2).
+* 6.22 particle velocity of waves (1) and (2) vs α_l: u̇1 = −v ε_on, u̇2 = c_g(ε^(2) − ε0).
+* new_wake_wave_amplitude: the wave behind the tip, amplitude from the R(v) theorem, no fit.
+* new_speed_saturation: kp = 0.003 k softening chain saturates at the proved limit 0.8729.
+
+## Earlier figures (out/earlier/, superseded by the book set)
 
 1. `fig1_model` — (a) chain on snapping glue, (b) bilinear bond law (stiffening, harmonic,
    softening), (c) glue law, Γ = kp r²/2.
@@ -53,3 +73,18 @@ call-outs, left/bottom spines, every text 5.5 pt as printed, PDF + PNG).
 * `supersonic.mp4` — softening chain, crack at 0.858 c0 outruns c1 = 0.5 c0.
 * `stiffglue.mp4` — kp = 0.3 k: the tip radiates the lattice wave (alternating bond lengths).
 * `regimes.mp4` — harmonic, supersonic-softening and stiffening space-time maps side by side.
+
+## Supersonic speed law (`speedlaw.py`, `two_switch.py`)
+
+`out/new_supersonic_speed_law` (PDF, PNG). Book parameters of Fig. 6.20 (`k_p = 0.1 k`,
+`r_hat = 0.001`, `E_l/E_g = 4`). **a** Crack speed `alpha_g = v/c_g` against the onset
+distance `r_on`. Points: MD (`data/book_super.npy`), filled when the strain behind the tip
+exceeds the onset strain. Solid line: the linear tip-to-crossing problem of the conditional
+theorem `supersonic_crack_of_uniqueness_and_signs`, solved numerically for each speed with
+the crossing point fixed by `e(eta_s) = d_on`; it gives `r_hat/(r_on - a_0)` as a function
+of the speed alone, with no fitted parameter. Dashed: the proved speed limit. **b** Strain of
+the flat wake behind the tip over the onset strain: MD and the same linear problem.
+Numbers (MD / linear problem): `r_on = 1.123`: Mach 1.474 / 1.47, wake 1.169 / 1.17;
+1.12325: 1.701 / 1.70, 1.113 / 1.113; 1.1235: 1.790 / 1.79, 1.091 / 1.091; 1.124:
+1.867 / 1.867, 1.0667 / 1.0667; 1.1245: 1.902 / 1.903, 1.053 / 1.053.
+The linear problem is a numerical solution, not a proof.
