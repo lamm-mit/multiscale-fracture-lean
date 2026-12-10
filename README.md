@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3282 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3291 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -853,7 +853,10 @@ second remains open:
    every `η`, ahead of the tip too, by `‖tipS‖₁/‖cN‖` times the largest slope of the harmonic
    crack (`WHData.response_tip_le`). `UcFMono` shows that the harmonic profile does not depend
    on the line of its inverse transform, and `TipResponse` states the result for the forced
-   tip solution itself (`WHData.UcG_tip`).
+   tip solution itself (`WHData.UcG_tip`). `AffForceSize` gives the size of the actual deficit
+   force on the lower line (jump `(k - k₁)(e(ηs) - d)` and strain slopes), and `UcFReal` shows
+   that the harmonic crack profile of the glue `k/10` data is real-valued
+   (`SupKData.UcF_im`, from the reflection symmetry `SupKData.LpS_symm` of the plus factor).
    Not yet proved: explicit numbers for these bounds, and with them the bound `δ` for the constructed
    solution, the position of the switch bond, and with them the sign pattern.
 
