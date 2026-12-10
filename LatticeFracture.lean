@@ -224,6 +224,7 @@ import LatticeFracture.Analytic.RefTools
 import LatticeFracture.Analytic.Ref975
 import LatticeFracture.Analytic.Transfer
 import LatticeFracture.Analytic.Normal
+import LatticeFracture.Analytic.CrossingWave
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
