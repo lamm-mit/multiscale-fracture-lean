@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3541 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3544 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -998,6 +998,10 @@ second remains open:
    dispersion function ahead of the tip (`glue_disp_strictMono`), and on
    `0.974 ≤ w/c ≤ 0.976`: `0.90 < β < 0.921` (`Piece975.beta_bounds`), phase of the wave in
    `(0.611, 0.802)` (`Piece975.chi_bounds`).
+   `Analytic/WindowWave`: in window coordinates the wave integral and the mass of the
+   companion of a cubic and the wave integral of the oscillator kernel are explicit in the
+   sines and cosines of the phase, the wave number and the frequency
+   (`window_wave_integral`, `window_mass`, `window_sin_wave`).
    Float check of the complete
    bound system with these inequalities: `sim/bootstrap3c.py`, `sim/bootstrap2s.py` (closes
    at `w/c = 0.934`, `0.95`, `0.975` with margins of 3 to 10 percent; not yet a theorem).
