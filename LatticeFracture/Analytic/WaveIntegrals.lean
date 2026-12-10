@@ -113,4 +113,14 @@ theorem sin_cos_wave (ω a θ ξ p q : ℝ) :
   rw [← h1, ← intervalIntegral.integral_const_mul]
   congr 1; ext t; ring
 
+/-- The mass of the window companion. -/
+theorem compV_integral {k b ω a : ℝ} {ψ ψ1 ψ2 ψ3 : ℝ → ℝ} (hk : k ≠ 0) (hω : ω ≠ 0)
+    (hωb : ω ^ 2 * b = k) (hψ : ∀ x, HasDerivAt ψ (ψ1 x) x) (hψ1 : ∀ x, HasDerivAt ψ1 (ψ2 x) x)
+    (hψ2 : ∀ x, HasDerivAt ψ2 (ψ3 x) x) (hψ3 : ∀ x, HasDerivAt ψ3 0 x) (p q : ℝ) :
+    ω ^ 2 * ∫ t in p..q, compV k b ω a ψ ψ1 ψ2 ψ3 t
+      = (∫ t in p..q, ψ (t + 1))
+        - (compV1 k b ω a ψ ψ1 ψ2 ψ3 q - compV1 k b ω a ψ ψ1 ψ2 ψ3 p) := by
+  have h := compV_cos (a := a) hk hω hωb hψ hψ1 hψ2 hψ3 0 0 p q
+  simpa [waveG] using h
+
 end LatticeFracture
