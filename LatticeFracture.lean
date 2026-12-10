@@ -202,6 +202,8 @@ import LatticeFracture.Fracture.CubicTest
 import LatticeFracture.Fracture.BoundSystem
 import LatticeFracture.Fracture.WindowDirichlet
 import LatticeFracture.Fracture.RestInputs
+import LatticeFracture.Fracture.MomentumLocal
+import LatticeFracture.WienerHopf.HarmMomentum
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope

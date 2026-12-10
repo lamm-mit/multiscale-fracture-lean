@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3478 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3486 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -942,6 +942,14 @@ second remains open:
    `WienerHopf/SlopeUniform` combines this with the explicit wake form into one slope constant
    valid at every position (`SupKData.slope_back_le`, `SupKData.slope_uniform`) and bounds the
    normalization constant from below (`WHData.norm_cN_ge`).
+   `Fracture/MomentumLocal` and `WienerHopf/HarmMomentum` give the momentum balance in local
+   form: the momentum flux through any point right of the crossing bond and of the tip equals
+   `(b - k₁) ε - (k - k₁) d` (`AffSol.momentum_local`), the flux of the harmonic crack is `k_p`
+   (`stiff_momFlux_const`, `LatticeCrackSolution.momFlux_eq`, `WHData.momFlux_harm`), and so
+   the far strain `ε` is fixed by the multiple of the harmonic crack up to a functional of the
+   rest on `[-1, 2]` only (`AffSol.momentum_rest`).  This fixes the sign of `ε`, which the
+   energy ellipse cannot; the float iteration started from the a-priori box alone
+   (`sim/spec6.py`, `EPS=2`) converges only with this relation.
    Float check of the complete
    bound system with these inequalities: `sim/bootstrap3c.py`, `sim/bootstrap2s.py` (closes
    at `w/c = 0.934`, `0.95`, `0.975` with margins of 3 to 10 percent; not yet a theorem).
