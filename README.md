@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3220 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3235 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -820,8 +820,18 @@ second remains open:
    `‖A₃(ξ)‖ ≤ N (1 + (1 + ξ₁²)/8) e^B / (2.592 k (Im ξ + 3))` (`WHData.gqA_rest_le`), where
    `N` bounds `|ξ| |F(ξ)|` in the band `-3 ≤ Im ξ ≤ 0` (it carries the factor
    `e^{3 (ηs + 1)}` of a force that ends at `ηs + 1 ≤ 0`).
-   Not yet proved: the size of that rest in the displacement behind the tip, the response
-   on the crossing bond itself, and with them the sign pattern.
+   Behind the tip the response to any bounded plus function is line plus wave with explicit
+   coefficients plus an integral at height `3` of size `kp C₃/(2.592 k) e^{3η}`
+   (`wake_shift3`, `WHData.wakeQ`, `WHData.PhiQ_line3` in `WienerHopf/WakeShift3`, `WakeQ`);
+   divided differences of a Laplace transform are Laplace transforms of a tail function
+   (`dslope_lap` in `WienerHopf/LapSlope`).
+   A comparison principle for the strain slope (`window_monotone` in
+   `Fracture/WindowMonotone`): the bonds form a truss with moving masses, and on the softened
+   region plus one stiff spacing the slope is a positive average with total weight at most
+   `(3k/4 + k₁/4)/(m w²)`; if that is below one and the slope has one sign on the next
+   spacing, the strain is monotone everywhere behind the switch bond.
+   Not yet proved: the hypotheses of the comparison principle for the constructed solution,
+   the position of the switch bond, and with them the sign pattern.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
 selected by the load-independent tip state; the theorem does not select them.
