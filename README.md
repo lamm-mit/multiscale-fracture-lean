@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3042 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3087 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -778,7 +778,18 @@ second remains open:
    `(m w² - k₁) ε² + (k - k₁) (e(ηs) - d_on)² + k_p U(0)² = (k - k₁) d_on²`, and momentum,
    `(m w² - k₁) ε = (k - k₁) d_on + k_p ∫₀^∞ U`. Together with the tip relation between
    `∫₀^∞ U` and `U(0)` they confine the pair (tip stretch, strain at the crossing) to an
-   ellipse whose leftmost point is the crack.
+   ellipse whose leftmost point is the crack. Further tools, all proved:
+   `hC_ne_zero_strip` and `hC_line3_lower` (`WienerHopf/SymbolStrip`): for
+   `0.81 k ≤ m w² < k` the chain symbol `2k(1 - cos ξ) - m w² ξ²` has no zero with
+   `0 < |Im ξ| ≤ 3`, and `|symbol| ≥ k (6 + 0.28 x²)` on the line `Im ξ = 3`;
+   `WHData.wake_line3` (`WienerHopf/WakeExplicit`): behind the tip the harmonic tip profile
+   equals a straight line plus one wave plus a remainder given by an integral on `Im ξ = 3`
+   (so of size `e^{3η}`), with the same statement for its slope;
+   `ForcedSol.energy_eq` and `AffSol.crossing_close` (`Fracture/EnergyForced`): the energy
+   balance with a force, and from it `(e_a(a) - e_c(a))² ≤ 4 N M (c - a)` for the solutions
+   with crossing bonds `a ≤ c` (`M` bounds the slope difference on `[a, c + 1]`, `N` the
+   distance of the strain of the second solution from `d_on` on `[a, c]`). This is the
+   continuity in the crossing position needed for an intermediate-value argument.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
 selected by the load-independent tip state; the theorem does not select them.
