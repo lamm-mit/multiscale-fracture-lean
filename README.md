@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3490 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3493 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -954,6 +954,10 @@ second remains open:
    part, both linear in the strain ranges (`restFree`, `restConv`, `AffSol.rest_bound`), and
    `Fracture/Closure` replaces an unknown finite a-priori bound by the fixed point of a
    contraction (`affine_closure`).
+   `Fracture/CrossingBounds` turns the two exact window relations into two-sided bounds of
+   the strain of the switch bond and of the tip multiple, with the rest entering through a
+   weight (`greenW`, `AffSol.crossing_bounds`, `AffSol.multiple_bounds_wt`); every coefficient
+   is an integral of explicit functions.
    Float check of the complete
    bound system with these inequalities: `sim/bootstrap3c.py`, `sim/bootstrap2s.py` (closes
    at `w/c = 0.934`, `0.95`, `0.975` with margins of 3 to 10 percent; not yet a theorem).
