@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3470 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3474 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -935,6 +935,10 @@ second remains open:
    smaller than in `aff_right_close35` (float check with every rest term at its Lean
    constant: `sim/spec_conv.py`, margins about 5 percent at both trial positions for
    `w/c = 0.975`).
+   `Fracture/RestInputs` supplies the inputs of that statement from the strain ranges of the
+   wake and of the window (`AffSol.strain_slope_abs_le`, `AffSol.wake_slope_abs_le`,
+   `AffSol.rest_inputs`), and `WienerHopf/SlopeAhead` bounds the slope of the harmonic crack
+   ahead of the tip uniformly in the position (`WHData.U1cF_ahead_uniform`).
    Float check of the complete
    bound system with these inequalities: `sim/bootstrap3c.py`, `sim/bootstrap2s.py` (closes
    at `w/c = 0.934`, `0.95`, `0.975` with margins of 3 to 10 percent; not yet a theorem).
