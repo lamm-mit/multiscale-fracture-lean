@@ -144,6 +144,8 @@ import LatticeFracture.Fracture.EnergyAffine
 import LatticeFracture.Fracture.EnergyForced
 import LatticeFracture.WienerHopf.SuperBalance
 import LatticeFracture.WienerHopf.SymbolStrip
+import LatticeFracture.WienerHopf.SymbolDeep
+import LatticeFracture.WienerHopf.SymbolDeepPieces
 import LatticeFracture.WienerHopf.WakeExplicit
 import LatticeFracture.WienerHopf.SupWake
 import LatticeFracture.WienerHopf.AffForced
