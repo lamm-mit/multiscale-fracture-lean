@@ -213,6 +213,7 @@ import LatticeFracture.Analytic.Piece975
 import LatticeFracture.Analytic.WaveForm
 import LatticeFracture.Analytic.Rho975
 import LatticeFracture.Analytic.Freq975
+import LatticeFracture.Analytic.WaveIntegrals
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope

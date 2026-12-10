@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3519 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3523 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -978,6 +978,9 @@ second remains open:
    `Analytic/Freq975`: the window frequencies `ω² = k/b`, `ν² = 2k/b` with their sines and
    cosines to three digits and the window constant `0.3373` (`Piece975.omega_bounds`,
    `Piece975.nu_bounds`).
+   `Analytic/WaveIntegrals`: two integrations by parts against the wave `cos(θ - ξt)`
+   (`cos_ibp`, `cos_ibp4`); closed forms with the factor `ω² - ξ²` for the window companion
+   (`compV_cos`) and the oscillator kernel (`sin_cos_wave`).
    Float check of the complete
    bound system with these inequalities: `sim/bootstrap3c.py`, `sim/bootstrap2s.py` (closes
    at `w/c = 0.934`, `0.95`, `0.975` with margins of 3 to 10 percent; not yet a theorem).
