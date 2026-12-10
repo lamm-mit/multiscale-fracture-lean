@@ -162,6 +162,10 @@ import LatticeFracture.WienerHopf.WakeShift3
 import LatticeFracture.WienerHopf.WakeQ
 import LatticeFracture.WienerHopf.LapSlope
 import LatticeFracture.WienerHopf.LowShift
+import LatticeFracture.WienerHopf.TipRest
+import LatticeFracture.WienerHopf.ConvRep
+import LatticeFracture.WienerHopf.GqaSharp
+import LatticeFracture.WienerHopf.TipConv
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope

@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3255 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3277 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -845,7 +845,14 @@ second remains open:
    `Fracture/WindowBack` gives the strain of the switch bond exactly from the window equation
    read backwards (`AffSol.crossing_strain`):
    `e(ηs) = U'(ηs + 1) - (1/b) ∫ (s - ηs) (k e(s) - k₁ e(s - 1) - (k - k₁) d) ds`.
-   Not yet proved: the bound `δ` on `[ηs, ηs + 4]` for the constructed
+   The tip part of the force response is a convolution (`WienerHopf/TipRest`, `ConvRep`,
+   `GqaSharp`, `TipConv`): the rest of the plus function is a Laplace transform (`dP_lap`),
+   a Laplace multiplier acts as a convolution (`invT_lap_mul`, by Fubini), and so
+   `WHData.response_tip`: forced response = free response `F/hC` + a multiple of the harmonic
+   crack + `(i/cN) ∫₀^∞ tipS(s) · (harmonic crack)'(η - s) ds`, with the last term bounded for
+   every `η`, ahead of the tip too, by `‖tipS‖₁/‖cN‖` times the largest slope of the harmonic
+   crack (`WHData.response_tip_le`).
+   Not yet proved: explicit numbers for these bounds, and with them the bound `δ` for the constructed
    solution, the position of the switch bond, and with them the sign pattern.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
