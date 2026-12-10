@@ -126,3 +126,4 @@ import LatticeFracture.WienerHopf.SuperCrack
 import LatticeFracture.WienerHopf.SuperLinF
 import LatticeFracture.WienerHopf.SuperFredholm
 import LatticeFracture.WienerHopf.SuperWake
+import LatticeFracture.Period.Supersonic

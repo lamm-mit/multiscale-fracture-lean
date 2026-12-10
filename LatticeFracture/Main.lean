@@ -19,6 +19,7 @@ import LatticeFracture.Fracture.Biharmonic
 import LatticeFracture.Fracture.CohesiveKink
 import LatticeFracture.WienerHopf.Resistance
 import LatticeFracture.WienerHopf.Existence
+import LatticeFracture.Period.Supersonic
 
 namespace LatticeFracture
 
@@ -292,5 +293,31 @@ theorem lattice_crack_exists {k m kp w : ℝ} (hk : 0 < k) (hlo : k / 4 ≤ m * 
         (k - m * w ^ 2) / 2 * ε ^ 2 = latticeResistance k m kp w r) ∧
       (r ≠ 0 → kp / 2 * r ^ 2 < latticeResistance k m kp w r) :=
   ⟨steady_crack_exists_resistance hk hlo hhi hkp r, fun hr => latticeResistance_gt hk hlo hhi hkp hr⟩
+
+/-- **The supersonic crack exists** (computer-assisted, no hypotheses).  The lattice with
+bilinear softening bonds (stiffness `1` up to the stretch `1`, then `1/4`: softening by 75 %),
+mass `1`, glued to a substrate ahead of the tip with stiffness `1/10`, has a steady crack
+`u_n(t) = U(n - w t)` at the speed `w = 19/20`.  This is `1.9` times the sound speed `1/2` of
+the stretched chain behind the tip (and below the sound speed `1` of the unstretched chain).
+Newton's equations hold with the true bilinear bond law at every bond and every time:
+
+* the bond stretch `U(η+1) - U(η)` is at most the onset stretch for `η > ηs` and at least the
+  onset stretch for `η < ηs`, with a single crossing point `ηs ∈ (-2.2118928, -2.2118927)`;
+* the displacement decays geometrically ahead of the tip;
+* the glue bond of the tip atom breaks at the stretch `-U(0) = 0.5041007 ± 10⁻⁷` times the
+  onset stretch (the speed is prescribed here and this breaking stretch is the result).
+
+The parameters are those of the supersonic case of Sect. 6.4 of Buehler, *Atomistic Modeling
+of Materials Failure* (2008).  All numerical work is integer arithmetic checked by the Lean
+kernel; see `LatticeFracture/Period`. -/
+theorem supersonic_crack_exists :
+    ∃ (U U1 U2 : ℝ → ℝ) (ηs : ℝ),
+      SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) (19 / 20) U U1 U2
+      ∧ -22118928 / 10 ^ 7 < ηs ∧ ηs < -22118927 / 10 ^ 7
+      ∧ (∀ η, ηs < η → U (η + 1) - U η ≤ 1)
+      ∧ (∀ η, η < ηs → 1 ≤ U (η + 1) - U η)
+      ∧ (∀ η, |U η| ≤ 250 * (3 / 5 : ℝ) ^ ⌈η⌉)
+      ∧ -5041008 / 10 ^ 7 < U 0 ∧ U 0 < -5041006 / 10 ^ 7 :=
+  Period.supersonic_crack_exists
 
 end LatticeFracture

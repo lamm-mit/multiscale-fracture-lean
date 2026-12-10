@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 1820 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 2211 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -646,7 +646,7 @@ Limits of this theorem (not proved):
 * Admissibility (glue bonds ahead below `r`) is not proved for this crack, and uniqueness
   is not proved.
 
-### Supersonic crack at saturation: tip solution without wake waves (`WienerHopf/SuperKernel` to `SuperFredholm`; conditional)
+### Supersonic crack at saturation: tip solution without wake waves (`WienerHopf/SuperKernel` to `SuperFredholm`; conditional in general)
 
 This is the supersonic case of the book (Sect. 6.4, softening by 75%, `k_p/k = 0.1`,
 `r_on = 1.124`) when the load is high enough that the wake no longer stays below `d_on`.
@@ -714,15 +714,15 @@ the same to seven digits when the load is tripled; the wake is flat at `1.0667 d
   `k_p r² = (k - k₁) d_on² - (m w² - k₁) ε²` with `r = -U 0`. At the book's parameters
   (`r/d_on = 0.65`, Mach 1.867) this gives `ε = 1.067 d_on`, the value of the simulation.
 
-**Not proved: existence of the supersonic crack without hypotheses.** Two hypotheses remain
-in `supersonic_crack_of_uniqueness_and_signs`, and neither is proved:
+**Existence without hypotheses is now proved for one parameter set**, by a different,
+computer-assisted route (next section, `supersonic_crack_exists`). The two hypotheses of
+`supersonic_crack_of_uniqueness_and_signs` are not used there, and in the generality of this
+section (all `0 < k₁ < m w² < k`, all crossing bonds) they remain unproved:
 
 1. *Uniqueness of the linear two-switch problem* (glue ends at the tip, stiffness switches at
    `ηs`, no offset). An energy identity gives zero wake strain, zero strain at the crossing
    and zero tip displacement for such a solution, but not yet that it vanishes.
-2. *The sign pattern of the bond strains* of the resulting profile. The simulation shows it
-   (one crossing, three bonds behind the tip, flat wake at `1.0667 d_on`), but a proof needs
-   rigorous numerical enclosures of the profile for one parameter set; this is not available.
+2. *The sign pattern of the bond strains* of the resulting profile.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
 selected by the load-independent tip state; the theorem does not select them.
@@ -760,6 +760,66 @@ cases the bond strain is strictly decreasing in `η`, from the wake value to zer
 hypothesis 2 holds with room, and the linear problem is well conditioned (no sign of a
 non-zero solution without offset, hypothesis 1). This is numerical evidence for both
 hypotheses over the whole range of speeds; it is not a proof of either.
+
+### The supersonic crack exists: computer-assisted proof (`Period/`, proved, no hypotheses)
+
+`supersonic_crack_exists` (`Main`, proof in `Period/Supersonic`): the lattice with bilinear
+softening bonds (stiffness `1` up to the stretch `d_on = 1`, then `1/4`, softening by 75%),
+mass `1`, glue stiffness `k_p = 1/10` ahead of the tip, has a steady crack
+`u_n(t) = U(n - w t)` at the speed **`w = 19/20`**, that is Mach 1.9 with respect to the sound
+speed `1/2` of the stretched chain behind the tip. The theorem gives functions `U, U', U''`
+and a point `ηs` with:
+
+* `SteadyNonlinearCrack (biharmonic 1 (1/4) 1) 1 (1/10) (19/20) U U' U''`: Newton's equations
+  with the true bilinear bond law at every point, glue acting exactly ahead of the tip;
+* `-2.2118928 < ηs < -2.2118927`, the bond stretch `U(η+1) - U(η)` is `≤ d_on` for `η > ηs`
+  and `≥ d_on` for `η < ηs` (one crossing; a stiff zone of 2.2 bonds behind the tip);
+* `|U(η)| ≤ 250 (3/5)^⌈η⌉` (decay ahead of the tip);
+* `-0.5041008 < U(0) < -0.5041006`: the glue bond of the tip atom breaks at the stretch
+  `r = 0.5041007 d_on`.
+
+These are the material parameters of the supersonic case of the book (Sect. 6.4). The speed
+is prescribed and the breaking stretch of the glue is the result; `r/d_on = 0.504` at Mach
+1.90 lies on the computed speed law above (between the rows Mach 1.867 and 1.92).
+
+How it is proved (time domain, no Wiener–Hopf):
+
+1. *Period map* (`KOp`, `Tab*`, `Flow*`, `Chain*`, `GenSpec`, `ChainThm`): in the frame of
+   the tip one period `T = 1/w` of the lattice with prescribed switching (bond `-2` softens
+   at the time `τ`) followed by a shift by one atom is an affine map on bounded sequences
+   with the weight `(5/3)ⁿ`. Every wave of the glued chain is slower than the crack, so this
+   map contracts: `‖L³²‖ ≤ 0.807` in the weighted maximum norm (`Contract32`), from integer
+   tables (scale `2⁶⁴`, Taylor polynomials with remainder) multiplied and bounded inside the
+   Lean kernel. Hence a unique periodic orbit for every switch time in a bracket (`Orbit`).
+2. *Switch time* (`PointCert`, `Bracket`): an approximate orbit with a certified distance to
+   the true one; the stretch of bond `-2` at the switch is below `d_on` at one end of a
+   bracket of width `4·10⁻¹⁰` and above at the other; intermediate value theorem
+   (`exists_switch_time`).
+3. *Profile* (`Piecewise`, `Trajectory`, `Assemble`): `U(n - w t) := u_n(t)` is twice
+   differentiable across the switch and across periods and solves the lattice equations of
+   the bilinear law provided each bond is on the side of `d_on` that the switching assumed
+   (`crack_of_signs`).
+4. *Signs* (`SwitchPert`, `CertC0`, `LocDefs`, `CertS`, `LocSound`, `LocEncl`, `LocCert`,
+   `SignWindow`, `SignsProof`): the orbit is within `10⁻¹²` of the approximate one for all
+   switch times of the bracket; on 20 substeps of the period the stretches of bonds `-5` to
+   `11`, the stretch rate of bond `-2` and two second differences are enclosed by Taylor
+   expansion in time with integer arithmetic (`Cs_ok`); bond `-2` by monotonicity in time;
+   bonds far ahead by the weight; bonds far behind by a maximum-principle estimate for the
+   soft chain (`wake_strain`: the stretch behind differs from its value four bonds behind
+   the tip by at most `0.014 d_on`, and that value is at least `1.03 d_on`).
+
+Computer assistance: seven large `decide +kernel` certificates (`Cert32`, `Cert32B`, `CertM`,
+`CertP`, `CertC`, `CertC0`, `CertS`), integer arithmetic evaluated by the Lean kernel. No
+`native_decide`, no external solver is trusted: the approximate orbits are literals in
+`V*Data`/`Cert32Data` and only checked. Each certificate takes about a minute and up to
+13 GB of memory. Scripts that produced the literals: `sim/cert/`.
+
+What this does not say: it is one parameter set and one speed (not a family, and not the
+book's `r/d_on = 0.65`, Mach 1.867 point); uniqueness of the steady crack, its stability and
+its emergence from a start at rest are not proved; that the glue bonds ahead of the tip stay
+below their breaking stretch `r` before the tip arrives (admissibility) is not part of the
+statement; the flatness of the wake is proved to `±0.014 d_on` in the stretch, not its limit
+value.
 
 ### A crack started from rest reaches a definite speed: strongly damped chain (`Atomistic/OverdampedFront`, proved)
 
@@ -802,6 +862,9 @@ speed. For the undamped chain convergence from rest remains unproved (below).
   speeds, `G = k_p r²/(2a) + D` with `D > 0`.
 * `lattice_crack_resistance`: the exact resistance of the discrete harmonic lattice,
   `R/Γ = (ζ₁/ξ₁)²`, and the radiated energy (hypotheses as in the section above).
+* `supersonic_crack_exists`: the bilinear softening lattice (`k₁ = k/4`, `k_p = k/10`) has a
+  steady crack at Mach 1.9 with respect to the soft sound speed, with one crossing of the
+  onset stretch 2.2 bonds behind the tip; no hypotheses (computer assisted, section above).
 
 ### Checked against Buehler & Gao (2004), "Atomistic and continuum studies of supersonic fracture in one dimension"
 
@@ -1012,8 +1075,9 @@ unless stated.
    `Fracture/UniformWake` (softening lattice: speed at most
    `max(c₁, c₀ √(1 - k_p r²/(k₀ d_on²)))`). Existence of such a crack is proved only with
    bond viscosity, below both sound speeds and for a small stiffness jump
-   (`bilinear_viscous_crack_exists`); without viscosity, or in the intersonic regime, it is
-   not proved.
+   (`bilinear_viscous_crack_exists`), and without viscosity for the supersonic softening
+   crack at one parameter set (`supersonic_crack_exists`: `k₁ = k₀/4`, `k_p = k₀/10`, Mach
+   1.9, computer assisted). For other parameters without viscosity it is not proved.
    A perturbative treatment (only the bonds near the tip pass `d_on`) has no regime to
    live in: numerically (`sim/tip_stretch.py`, `k_p/k` from 0.01 to 10, speeds 0.5c to
    0.9c) the largest bond stretch of the steady harmonic crack is attained in the wake,
