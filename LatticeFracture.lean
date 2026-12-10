@@ -162,6 +162,7 @@ import LatticeFracture.WienerHopf.WakeShift3
 import LatticeFracture.WienerHopf.WakeQ
 import LatticeFracture.WienerHopf.LapSlope
 import LatticeFracture.Fracture.WindowMonotone
+import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Period.Supersonic
 import LatticeFracture.Range.P0.Point
 import LatticeFracture.Range.B0.Box

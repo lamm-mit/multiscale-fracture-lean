@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3235 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3242 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -830,8 +830,13 @@ second remains open:
    region plus one stiff spacing the slope is a positive average with total weight at most
    `(3k/4 + k₁/4)/(m w²)`; if that is below one and the slope has one sign on the next
    spacing, the strain is monotone everywhere behind the switch bond.
-   Not yet proved: the hypotheses of the comparison principle for the constructed solution,
-   the position of the switch bond, and with them the sign pattern.
+   Applied to the problem with crossing bond `ηs ≤ -2` (`Fracture/AffMonotone`):
+   `AffSol.strain_monotone`, `AffSol.pattern_of_root` (crossing strain exactly `d` and
+   non-increasing strain on `[ηs + 1, ηs + 2]` give strain at least `d` on every bond behind
+   and at most `d` on the first stiff spacing) and `AffSol.crossing_above` (if the bond one
+   spacing ahead of the crossing bond is above `d`, so is the crossing bond).
+   Not yet proved: the slope of the strain on `[ηs + 1, ηs + 2]` for the constructed
+   solution, the position of the switch bond, and with them the sign pattern.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
 selected by the load-independent tip state; the theorem does not select them.
