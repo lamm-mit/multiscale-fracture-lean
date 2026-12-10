@@ -1,11 +1,9 @@
 /-
-Existence of the supersonic crack for every speed of an interval: from `9341150/10^7` to
-`9341220/10^7`, that is from Mach `1.868230` to Mach `1.868244` with respect to the sound speed
-`1/2` of the stretched (soft) chain.  Parameters as in `Period/Supersonic`: bond stiffness `1`
-below the stretch `1` and `1/4` above it, glue stiffness `1/10`, mass and spacing `1`.  The
-interval contains the speed at which the glue bond of the tip atom breaks at the stretch
-`0.65 d_on` (Fig. 6.20 of Buehler, *Atomistic Modeling of Materials Failure*): at the slow
-end the breaking stretch is above `0.65`, at the fast end below.
+Existence of the supersonic crack for every speed `w` whose period `1 / w` lies in the box
+`B0`: from `1070523975757/10^12` to `1070532003757/10^12` (speeds `0.934114997` to `0.934122003`, Mach
+`1.868230` to `1.868244` with respect to the sound speed `1/2` of the soft chain).
+Parameters as in `Period/Supersonic`: bond stiffness `1` below the stretch `1` and `1/4` above
+it, glue stiffness `1/10`, mass and spacing `1`.
 
 The proof is computer assisted; the certificates `CertQA` … `CertB` of this folder are integer
 and rational computations checked by the Lean kernel.
@@ -74,9 +72,10 @@ theorem rσ : ((Bx.Lm.κq + Bx.Lm.κp : ℚ) : ℝ) = 1338000 / 10 ^ 12 := by
   have : Bx.Lm.κq + Bx.Lm.κp = -20173430 / 10 ^ 12 + 21511430 / 10 ^ 12 := rfl
   rw [this]; norm_num
 
-/-- The crack at every speed of the interval, with the parameter `u ∈ [-3, 3]` of its period
-`1070527989757/10¹² + 1338000/10¹² · u`, the switch time and the tip displacement. -/
-theorem core (w : ℝ) (h1 : 9341150 / 10 ^ 7 ≤ w) (h2 : w ≤ 9341220 / 10 ^ 7) :
+/-- The crack at every speed whose period lies in the box, with the parameter `u ∈ [-3, 3]`
+of its period `1070527989757/10¹² + 1338000/10¹² · u`, the switch time and the tip displacement. -/
+theorem core (w : ℝ) (hw : 0 < w) (h1 : (1070523975757 : ℝ) / 10 ^ 12 ≤ 1 / w)
+    (h2 : 1 / w ≤ (1070532003757 : ℝ) / 10 ^ 12) :
     ∃ (u τ : ℝ) (U U1 U2 : ℝ → ℝ), |u| ≤ 3
       ∧ (1070527989757 / 10 ^ 12 : ℝ) + 1338000 / 10 ^ 12 * u = 1 / w
       ∧ (934598025600 / 10 ^ 12 : ℝ) + -20173430 / 10 ^ 12 * u ≤ τ
@@ -87,19 +86,22 @@ theorem core (w : ℝ) (h1 : 9341150 / 10 ^ 7 ≤ w) (h2 : w ≤ 9341220 / 10 ^ 
       ∧ (∀ η, |U η| ≤ 250 * (3 / 5 : ℝ) ^ ⌈η⌉)
       ∧ |U 0 - Lm.xl u 1| ≤ 19 / 10 ^ 7
       ∧ (∀ v : ℝ, |v| ≤ 3 → |Lm.xl u 1 - Lm.xl v 1| ≤ |u - v| * (105 / 10 ^ 7)) := by
-  have hw : 0 < w := by linarith
   have g1 : ((Bx.Lm.τ1 + Bx.Lm.t21 - 3 * (Bx.Lm.κq + Bx.Lm.κp) : ℚ) : ℝ) ≤ 1 / w := by
     have e : ((Bx.Lm.τ1 + Bx.Lm.t21 - 3 * (Bx.Lm.κq + Bx.Lm.κp) : ℚ) : ℝ)
-        = 1070527989757 / 10 ^ 12 - 3 * (1338000 / 10 ^ 12) := by
-      rw [← rTc, ← rσ]; push_cast; ring
-    rw [e, le_div_iff₀ hw]
-    linarith
+        = (1070523975757 : ℝ) / 10 ^ 12 := by
+      have : ((Bx.Lm.τ1 + Bx.Lm.t21 - 3 * (Bx.Lm.κq + Bx.Lm.κp) : ℚ) : ℝ)
+          = 1070527989757 / 10 ^ 12 - 3 * (1338000 / 10 ^ 12) := by
+        rw [← rTc, ← rσ]; push_cast; ring
+      rw [this]; norm_num
+    rw [e]; exact h1
   have g2 : 1 / w ≤ ((Bx.Lm.τ1 + Bx.Lm.t21 + 3 * (Bx.Lm.κq + Bx.Lm.κp) : ℚ) : ℝ) := by
     have e : ((Bx.Lm.τ1 + Bx.Lm.t21 + 3 * (Bx.Lm.κq + Bx.Lm.κp) : ℚ) : ℝ)
-        = 1070527989757 / 10 ^ 12 + 3 * (1338000 / 10 ^ 12) := by
-      rw [← rTc, ← rσ]; push_cast; ring
-    rw [e, div_le_iff₀ hw]
-    linarith
+        = (1070532003757 : ℝ) / 10 ^ 12 := by
+      have : ((Bx.Lm.τ1 + Bx.Lm.t21 + 3 * (Bx.Lm.κq + Bx.Lm.κp) : ℚ) : ℝ)
+          = 1070527989757 / 10 ^ 12 + 3 * (1338000 / 10 ^ 12) := by
+        rw [← rTc, ← rσ]; push_cast; ring
+      rw [this]; norm_num
+    rw [e]; exact h2
   obtain ⟨u, τ, U, U1, U2, hu, eT, t1, t2, cr, s1, s2, dec, tip, lip⟩ :=
     box_crack Bx Lm_Ok Lp_Ok resolvent.1 resolvent.2 S0_ok S1_ok S2_ok S3_ok Bx_okB
       (by decide +kernel) w hw g1 g2
@@ -144,16 +146,11 @@ theorem tip3 : (-65003138 : ℝ) / 10 ^ 8 < Lm.xl 3 1 ∧ Lm.xl 3 1 < (-65003137
   push_cast at this
   exact this
 
-/-- **Existence of the supersonic crack for every speed of an interval.**  For every speed
-`w` from `9341150/10^7` to `9341220/10^7` (Mach `1.868230` to `1.868244` with respect to the sound
-speed of the soft chain behind the tip) the lattice with bilinear softening bonds (stiffness
-`1` up to the stretch `1`, then `1/4`), glued to a substrate ahead of the tip with stiffness
-`1/10`, has a steady crack that runs at the speed `w`.  The bond stretch exceeds the onset
-stretch exactly behind a point `ηs`, the displacement decays geometrically ahead of the tip,
-and the glue bond of the tip atom breaks at a stretch `-U(0)` between `0.64996` and `0.65004`.
-No hypotheses. -/
-theorem supersonic_crack_exists_interval (w : ℝ) (h1 : 9341150 / 10 ^ 7 ≤ w)
-    (h2 : w ≤ 9341220 / 10 ^ 7) :
+/-- **The crack for every speed whose period lies in the box.**  All properties as in the
+point theorems; the glue bond of the tip atom breaks at a stretch `-U(0)` between `0.64996`
+and `0.65004`. -/
+theorem crack_T (w : ℝ) (hw : 0 < w) (h1 : (1070523975757 : ℝ) / 10 ^ 12 ≤ 1 / w)
+    (h2 : 1 / w ≤ (1070532003757 : ℝ) / 10 ^ 12) :
     ∃ (U U1 U2 : ℝ → ℝ) (ηs : ℝ),
       SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) w U U1 U2
       ∧ -18731 / 10 ^ 4 < ηs ∧ ηs < -18729 / 10 ^ 4
@@ -161,14 +158,20 @@ theorem supersonic_crack_exists_interval (w : ℝ) (h1 : 9341150 / 10 ^ 7 ≤ w)
       ∧ (∀ η, η < ηs → 1 ≤ U (η + 1) - U η)
       ∧ (∀ η, |U η| ≤ 250 * (3 / 5 : ℝ) ^ ⌈η⌉)
       ∧ -65004 / 10 ^ 5 < U 0 ∧ U 0 < -64996 / 10 ^ 5 := by
-  obtain ⟨u, τ, U, U1, U2, hu, -, t1, t2, cr, s1, s2, dec, tip, lip⟩ := core w h1 h2
+  obtain ⟨u, τ, U, U1, U2, hu, -, t1, t2, cr, s1, s2, dec, tip, lip⟩ := core w hw h1 h2
   obtain ⟨u1, u2⟩ := abs_le.mp hu
-  have hτlo : (0.9345375 : ℝ) ≤ τ := by linarith only [t1, u2]
-  have hτhi : τ ≤ (0.9346596 : ℝ) := by linarith only [t2, u1]
-  have p1 : (9341150 / 10 ^ 7 : ℝ) * 0.9345375 ≤ w * τ :=
-    mul_le_mul h1 hτlo (by norm_num) (by linarith only [h1])
-  have p2 : w * τ ≤ (9341220 / 10 ^ 7 : ℝ) * 0.9346596 :=
-    mul_le_mul h2 hτhi (by linarith only [hτlo]) (by norm_num)
+  have w1 : (934114997 / 1000000000 : ℝ) ≤ w := by
+    have := (div_le_iff₀ hw).mp h2
+    linarith only [this]
+  have w2 : w ≤ (934122003 / 1000000000 : ℝ) := by
+    have := (le_div_iff₀ hw).mp h1
+    linarith only [this]
+  have hτlo : (74763 / 80000 : ℝ) ≤ τ := by linarith only [t1, u2]
+  have hτhi : τ ≤ (2336649 / 2500000 : ℝ) := by linarith only [t2, u1]
+  have p1 : (934114997 / 1000000000 : ℝ) * (74763 / 80000 : ℝ) ≤ w * τ :=
+    mul_le_mul w1 hτlo (by norm_num) hw.le
+  have p2 : w * τ ≤ (934122003 / 1000000000 : ℝ) * (2336649 / 2500000 : ℝ) :=
+    mul_le_mul w2 hτhi (by linarith only [hτlo]) (by norm_num)
   obtain ⟨d1, d2⟩ := abs_le.mp tip
   refine ⟨U, U1, U2, -1 - w * τ, cr, ?_, ?_, s1, s2, dec, ?_, ?_⟩
   · norm_num at p2 ⊢; linarith only [p2]
@@ -192,9 +195,9 @@ theorem supersonic_crack_exists_interval (w : ℝ) (h1 : 9341150 / 10 ^ 7 ≤ w)
       have l' := (abs_le.mp (le_trans l (mul_le_mul_of_nonneg_right a (by norm_num)))).2
       linarith only [l', d2, tip2.2]
 
-/-- **The breaking stretch crosses `0.65 d_on` inside the interval.**  At the slow end of the
-interval there is a steady crack whose tip glue bond breaks at a stretch above `0.65002`, and at
-the fast end one whose tip glue bond breaks at a stretch below `0.64998`. -/
+/-- **The breaking stretch crosses `0.65 d_on` inside this box.**  At the speed `9341150/10^7`
+there is a steady crack whose tip glue bond breaks at a stretch above `0.65002`, and at the speed
+`9341220/10^7` one whose tip glue bond breaks at a stretch below `0.64998`. -/
 theorem supersonic_breaking_stretch_brackets_065 :
     (∃ U U1 U2 : ℝ → ℝ,
       SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) (9341150 / 10 ^ 7)
@@ -204,7 +207,7 @@ theorem supersonic_breaking_stretch_brackets_065 :
         U U1 U2 ∧ -64998 / 10 ^ 5 < U 0) := by
   constructor
   · obtain ⟨u, τ, U, U1, U2, hu, eT, -, -, cr, -, -, -, tip, lip⟩ :=
-      core (9341150 / 10 ^ 7) le_rfl (by norm_num)
+      core (9341150 / 10 ^ 7) (by norm_num) (by norm_num) (by norm_num)
     refine ⟨U, U1, U2, cr, ?_⟩
     obtain ⟨u1, u2⟩ := abs_le.mp hu
     have hu3 : (299 : ℝ) / 100 ≤ u := by norm_num at eT; linarith only [eT]
@@ -213,7 +216,7 @@ theorem supersonic_breaking_stretch_brackets_065 :
     have l' := (abs_le.mp (le_trans l (mul_le_mul_of_nonneg_right a (by norm_num)))).2
     linarith only [l', (abs_le.mp tip).2, tip3.2]
   · obtain ⟨u, τ, U, U1, U2, hu, eT, -, -, cr, -, -, -, tip, lip⟩ :=
-      core (9341220 / 10 ^ 7) (by norm_num) le_rfl
+      core (9341220 / 10 ^ 7) (by norm_num) (by norm_num) (by norm_num)
     refine ⟨U, U1, U2, cr, ?_⟩
     obtain ⟨u1, u2⟩ := abs_le.mp hu
     have hu3 : u ≤ -(299 : ℝ) / 100 := by norm_num at eT; linarith only [eT]

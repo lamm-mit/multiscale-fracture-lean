@@ -7,10 +7,7 @@ sys.path.insert(0, '/root/work/num/range')
 from fixpt import *
 G = 10**12
 OUTROOT = '/root/work/LatticeFracture/LatticeFracture/Range/'
-BOX = {
-  'B0': dict(Tc=round(Fraction(2000000, 1868237) * G), tstar=934598525600, sigma=1338000,
-             kq=-20173430, delta=500000),
-}
+BOX = json.load(open('/root/work/num/range/boxes.json'))['BOX']
 def nodes(box):
     b = BOX[box]; kp = b['sigma'] - b['kq']; out = []
     for ln, sg in (('m', -1), ('p', 1)):

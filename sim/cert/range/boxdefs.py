@@ -3,14 +3,8 @@ import sys, math
 from fractions import Fraction
 sys.path.insert(0, '/root/work/num/range')
 from boxgen import BOX, nodes, G, OUTROOT
-LIT = {
-  'B0': dict(bx='1', br='2 / 10 ^ 15', be='367815 / 10 ^ 5',
-             mm='1 - 87122 / 10 ^ 12', bsm='25 / 10 ^ 11', mp='1 + 86569 / 10 ^ 12', bsp='25 / 10 ^ 11',
-             c1='104 / 10 ^ 7', c2='71 / 10 ^ 12', c3='14 / 10 ^ 16',
-             b=['2184022827 / 10 ^ 9', '2028254560 / 10 ^ 9', '1656120847 / 10 ^ 9', '1388506916 / 10 ^ 9',
-                '1232640374 / 10 ^ 9', '8763 / 10 ^ 4', '399 / 10 ^ 3'],
-             C0='427', theta='612 / 1000', nu1='154 / 10', nu2='182 / 100', mu='36 / 10 ^ 5'),
-}
+import json
+LIT = json.load(open('/root/work/num/range/boxes.json'))['LIT']
 def fl(t): x = t * 4.37 / 64; return (1 + x + x * x) ** 64
 def defs(box):
     b = BOX[box]; L = LIT[box]; kp = b['sigma'] - b['kq']

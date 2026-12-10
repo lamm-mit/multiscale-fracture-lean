@@ -1,0 +1,198 @@
+/-
+Existence of the supersonic crack for every speed `w` whose period `1 / w` lies in the box
+`Bm2`: from `1070507919757/10^12` to `1070515947757/10^12` (speeds `0.934129007` to `0.934136013`, Mach
+`1.868258` to `1.868272` with respect to the sound speed `1/2` of the soft chain).
+Parameters as in `Period/Supersonic`: bond stiffness `1` below the stretch `1` and `1/4` above
+it, glue stiffness `1/10`, mass and spacing `1`.
+
+The proof is computer assisted; the certificates `CertQA` … `CertB` of this folder are integer
+and rational computations checked by the Lean kernel.
+-/
+import LatticeFracture.Range.Bm2.CertB
+
+namespace LatticeFracture.Range.Bm2
+
+open LatticeFracture.Cert LatticeFracture LatticeFracture.Range
+open LatticeFracture.Period (E)
+
+set_option maxRecDepth 100000 in
+theorem tips :
+    (-64984425 : ℤ) * (Nm0.P.S : ℤ) < 10 ^ 8 * Nm0.V.rsum 1
+    ∧ 10 ^ 8 * Nm0.V.rsum 1 < (-64984424 : ℤ) * (Nm0.P.S : ℤ) ∧ (-64986504 : ℤ) * (Nm1.P.S : ℤ) < 10 ^ 8 * Nm1.V.rsum 1
+    ∧ 10 ^ 8 * Nm1.V.rsum 1 < (-64986503 : ℤ) * (Nm1.P.S : ℤ) ∧ (-64988583 : ℤ) * (Nm2.P.S : ℤ) < 10 ^ 8 * Nm2.V.rsum 1
+    ∧ 10 ^ 8 * Nm2.V.rsum 1 < (-64988582 : ℤ) * (Nm2.P.S : ℤ) ∧ (-64990663 : ℤ) * (Nm3.P.S : ℤ) < 10 ^ 8 * Nm3.V.rsum 1
+    ∧ 10 ^ 8 * Nm3.V.rsum 1 < (-64990662 : ℤ) * (Nm3.P.S : ℤ) := by
+  decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem Lm_okR : Lm.okR = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem Lp_okR : Lp.okR = true := by decide +kernel
+
+theorem Lm_Ok : Lm.Ok := ⟨Nm0_ok, Nm1_ok, Nm2_ok, Nm3_ok, Lm_okV, Lm_okR⟩
+
+theorem Lp_Ok : Lp.Ok := ⟨Np0_ok, Np1_ok, Np2_ok, Np3_ok, Lp_okV, Lp_okR⟩
+
+set_option maxRecDepth 100000 in
+/-- The inverse of `1 - L` at the centre of the lower line is bounded by `C0`. -/
+theorem resolvent :
+    IsUnit (1 - Lτ ((Lm.τ1 : ℝ) + Lm.t21) Lm.τ1)
+    ∧ ∀ y : E, ‖y‖ ≤ ((Bx.C0 : ℚ) : ℝ) * ‖y - Lτ ((Lm.τ1 : ℝ) + Lm.t21) Lm.τ1 y‖ := by
+  have h := resolvent_of_chain Q Q_okA Qb L4 e4 L5 e5 Q_okLo Q_okS Q_okTop rfl rfl rfl Bx.C0
+    (by decide +kernel) (by decide +kernel)
+  have e1 : Q.toRPar.τn = Lm.τ1 := by decide +kernel
+  have e2 : Q.toRPar.t2n = Lm.t21 := by decide +kernel
+  rw [e1, e2] at h
+  exact h
+
+set_option maxRecDepth 100000 in
+theorem eps_le : Bx.Lm.epsL Bx.hb ≤ 19 / 10 ^ 7 := by decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem lip_le : Bx.Lm.X.lip ≤ 105 / 10 ^ 7 := by decide +kernel
+
+theorem rτm : (Bx.Lm.τ1 : ℝ) = 934840150615 / 10 ^ 12 := by
+  have : Bx.Lm.τ1 = 934840150615 / 10 ^ 12 := rfl
+  rw [this]; norm_num
+
+theorem rτp : (Bx.Lp.τ1 : ℝ) = 934841150615 / 10 ^ 12 := by
+  have : Bx.Lp.τ1 = 934841150615 / 10 ^ 12 := rfl
+  rw [this]; norm_num
+
+theorem rκq : (Bx.Lm.κq : ℝ) = -20180812 / 10 ^ 12 := by
+  have : Bx.Lm.κq = -20180812 / 10 ^ 12 := rfl
+  rw [this]; norm_num
+
+theorem rTc : ((Bx.Lm.τ1 + Bx.Lm.t21 : ℚ) : ℝ) = 1070511933757 / 10 ^ 12 := by
+  have : Bx.Lm.τ1 + Bx.Lm.t21 = 934840150615 / 10 ^ 12 + 135671783142 / 10 ^ 12 := rfl
+  rw [this]; norm_num
+
+theorem rσ : ((Bx.Lm.κq + Bx.Lm.κp : ℚ) : ℝ) = 1338000 / 10 ^ 12 := by
+  have : Bx.Lm.κq + Bx.Lm.κp = -20180812 / 10 ^ 12 + 21518812 / 10 ^ 12 := rfl
+  rw [this]; norm_num
+
+/-- The crack at every speed whose period lies in the box, with the parameter `u ∈ [-3, 3]`
+of its period `1070511933757/10¹² + 1338000/10¹² · u`, the switch time and the tip displacement. -/
+theorem core (w : ℝ) (hw : 0 < w) (h1 : (1070507919757 : ℝ) / 10 ^ 12 ≤ 1 / w)
+    (h2 : 1 / w ≤ (1070515947757 : ℝ) / 10 ^ 12) :
+    ∃ (u τ : ℝ) (U U1 U2 : ℝ → ℝ), |u| ≤ 3
+      ∧ (1070511933757 / 10 ^ 12 : ℝ) + 1338000 / 10 ^ 12 * u = 1 / w
+      ∧ (934840150615 / 10 ^ 12 : ℝ) + -20180812 / 10 ^ 12 * u ≤ τ
+      ∧ τ ≤ (934841150615 / 10 ^ 12 : ℝ) + -20180812 / 10 ^ 12 * u
+      ∧ SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) w U U1 U2
+      ∧ (∀ η, -1 - w * τ < η → U (η + 1) - U η ≤ 1)
+      ∧ (∀ η, η < -1 - w * τ → 1 ≤ U (η + 1) - U η)
+      ∧ (∀ η, |U η| ≤ 250 * (3 / 5 : ℝ) ^ ⌈η⌉)
+      ∧ |U 0 - Lm.xl u 1| ≤ 19 / 10 ^ 7
+      ∧ (∀ v : ℝ, |v| ≤ 3 → |Lm.xl u 1 - Lm.xl v 1| ≤ |u - v| * (105 / 10 ^ 7)) := by
+  have g1 : ((Bx.Lm.τ1 + Bx.Lm.t21 - 3 * (Bx.Lm.κq + Bx.Lm.κp) : ℚ) : ℝ) ≤ 1 / w := by
+    have e : ((Bx.Lm.τ1 + Bx.Lm.t21 - 3 * (Bx.Lm.κq + Bx.Lm.κp) : ℚ) : ℝ)
+        = (1070507919757 : ℝ) / 10 ^ 12 := by
+      have : ((Bx.Lm.τ1 + Bx.Lm.t21 - 3 * (Bx.Lm.κq + Bx.Lm.κp) : ℚ) : ℝ)
+          = 1070511933757 / 10 ^ 12 - 3 * (1338000 / 10 ^ 12) := by
+        rw [← rTc, ← rσ]; push_cast; ring
+      rw [this]; norm_num
+    rw [e]; exact h1
+  have g2 : 1 / w ≤ ((Bx.Lm.τ1 + Bx.Lm.t21 + 3 * (Bx.Lm.κq + Bx.Lm.κp) : ℚ) : ℝ) := by
+    have e : ((Bx.Lm.τ1 + Bx.Lm.t21 + 3 * (Bx.Lm.κq + Bx.Lm.κp) : ℚ) : ℝ)
+        = (1070515947757 : ℝ) / 10 ^ 12 := by
+      have : ((Bx.Lm.τ1 + Bx.Lm.t21 + 3 * (Bx.Lm.κq + Bx.Lm.κp) : ℚ) : ℝ)
+          = 1070511933757 / 10 ^ 12 + 3 * (1338000 / 10 ^ 12) := by
+        rw [← rTc, ← rσ]; push_cast; ring
+      rw [this]; norm_num
+    rw [e]; exact h2
+  obtain ⟨u, τ, U, U1, U2, hu, eT, t1, t2, cr, s1, s2, dec, tip, lip⟩ :=
+    box_crack Bx Lm_Ok Lp_Ok resolvent.1 resolvent.2 S0_ok S1_ok S2_ok S3_ok Bx_okB
+      (by decide +kernel) w hw g1 g2
+  rw [rTc, rσ] at eT
+  rw [rτm, rκq] at t1
+  rw [rτp, rκq] at t2
+  have he : ((Bx.Lm.epsL Bx.hb : ℚ) : ℝ) ≤ 19 / 10 ^ 7 := by
+    have := (Rat.cast_le (K := ℝ)).mpr eps_le
+    push_cast at this
+    exact this
+  have hl : ((Bx.Lm.X.lip : ℚ) : ℝ) ≤ 105 / 10 ^ 7 := by
+    have := (Rat.cast_le (K := ℝ)).mpr lip_le
+    push_cast at this
+    exact this
+  refine ⟨u, τ, U, U1, U2, hu, eT, t1, t2, cr, s1, s2, dec, le_trans tip he, fun v hv => ?_⟩
+  exact le_trans (lip v hv) (mul_le_mul_of_nonneg_left hl (abs_nonneg _))
+
+theorem tip0 : (-64984425 : ℝ) / 10 ^ 8 < Lm.xl (-3) 1 ∧ Lm.xl (-3) 1 < (-64984424 : ℝ) / 10 ^ 8 := by
+  rw [Lm.xl_n0]
+  have := node_tip Nm0 Lm.m Lm.bx Lm.br Lm.be Lm.bs Nm0_ok (-64984425) (-64984424) tips.1 tips.2.1
+  push_cast at this
+  exact this
+
+theorem tip1 : (-64986504 : ℝ) / 10 ^ 8 < Lm.xl (-1) 1 ∧ Lm.xl (-1) 1 < (-64986503 : ℝ) / 10 ^ 8 := by
+  rw [Lm.xl_n1]
+  have := node_tip Nm1 Lm.m Lm.bx Lm.br Lm.be Lm.bs Nm1_ok (-64986504) (-64986503) tips.2.2.1
+    tips.2.2.2.1
+  push_cast at this
+  exact this
+
+theorem tip2 : (-64988583 : ℝ) / 10 ^ 8 < Lm.xl 1 1 ∧ Lm.xl 1 1 < (-64988582 : ℝ) / 10 ^ 8 := by
+  rw [Lm.xl_n2]
+  have := node_tip Nm2 Lm.m Lm.bx Lm.br Lm.be Lm.bs Nm2_ok (-64988583) (-64988582) tips.2.2.2.2.1
+    tips.2.2.2.2.2.1
+  push_cast at this
+  exact this
+
+theorem tip3 : (-64990663 : ℝ) / 10 ^ 8 < Lm.xl 3 1 ∧ Lm.xl 3 1 < (-64990662 : ℝ) / 10 ^ 8 := by
+  rw [Lm.xl_n3]
+  have := node_tip Nm3 Lm.m Lm.bx Lm.br Lm.be Lm.bs Nm3_ok (-64990663) (-64990662)
+    tips.2.2.2.2.2.2.1 tips.2.2.2.2.2.2.2
+  push_cast at this
+  exact this
+
+/-- **The crack for every speed whose period lies in the box.**  All properties as in the
+point theorems; the glue bond of the tip atom breaks at a stretch `-U(0)` between `0.64984`
+and `0.64991`. -/
+theorem crack_T (w : ℝ) (hw : 0 < w) (h1 : (1070507919757 : ℝ) / 10 ^ 12 ≤ 1 / w)
+    (h2 : 1 / w ≤ (1070515947757 : ℝ) / 10 ^ 12) :
+    ∃ (U U1 U2 : ℝ → ℝ) (ηs : ℝ),
+      SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) w U U1 U2
+      ∧ -18734 / 10 ^ 4 < ηs ∧ ηs < -18732 / 10 ^ 4
+      ∧ (∀ η, ηs < η → U (η + 1) - U η ≤ 1)
+      ∧ (∀ η, η < ηs → 1 ≤ U (η + 1) - U η)
+      ∧ (∀ η, |U η| ≤ 250 * (3 / 5 : ℝ) ^ ⌈η⌉)
+      ∧ -64991 / 10 ^ 5 < U 0 ∧ U 0 < -64984 / 10 ^ 5 := by
+  obtain ⟨u, τ, U, U1, U2, hu, -, t1, t2, cr, s1, s2, dec, tip, lip⟩ := core w hw h1 h2
+  obtain ⟨u1, u2⟩ := abs_le.mp hu
+  have w1 : (934129007 / 1000000000 : ℝ) ≤ w := by
+    have := (div_le_iff₀ hw).mp h2
+    linarith only [this]
+  have w2 : w ≤ (934136013 / 1000000000 : ℝ) := by
+    have := (le_div_iff₀ hw).mp h1
+    linarith only [this]
+  have hτlo : (2336949 / 2500000 : ℝ) ≤ τ := by linarith only [t1, u2]
+  have hτhi : τ ≤ (9349017 / 10000000 : ℝ) := by linarith only [t2, u1]
+  have p1 : (934129007 / 1000000000 : ℝ) * (2336949 / 2500000 : ℝ) ≤ w * τ :=
+    mul_le_mul w1 hτlo (by norm_num) hw.le
+  have p2 : w * τ ≤ (934136013 / 1000000000 : ℝ) * (9349017 / 10000000 : ℝ) :=
+    mul_le_mul w2 hτhi (by linarith only [hτlo]) (by norm_num)
+  obtain ⟨d1, d2⟩ := abs_le.mp tip
+  refine ⟨U, U1, U2, -1 - w * τ, cr, ?_, ?_, s1, s2, dec, ?_, ?_⟩
+  · norm_num at p2 ⊢; linarith only [p2]
+  · norm_num at p1 ⊢; linarith only [p1]
+  · by_cases hc : u ≤ 0
+    · have l := lip (-1) (by norm_num)
+      have a : |u - (-1)| ≤ 2 := by rw [abs_le]; constructor <;> linarith only [u1, hc]
+      have l' := (abs_le.mp (le_trans l (mul_le_mul_of_nonneg_right a (by norm_num)))).1
+      linarith only [l', d1, tip1.1]
+    · have l := lip 1 (by norm_num)
+      have a : |u - 1| ≤ 2 := by rw [abs_le]; constructor <;> linarith only [u2, hc]
+      have l' := (abs_le.mp (le_trans l (mul_le_mul_of_nonneg_right a (by norm_num)))).1
+      linarith only [l', d1, tip2.1]
+  · by_cases hc : u ≤ 0
+    · have l := lip (-1) (by norm_num)
+      have a : |u - (-1)| ≤ 2 := by rw [abs_le]; constructor <;> linarith only [u1, hc]
+      have l' := (abs_le.mp (le_trans l (mul_le_mul_of_nonneg_right a (by norm_num)))).2
+      linarith only [l', d2, tip1.2]
+    · have l := lip 1 (by norm_num)
+      have a : |u - 1| ≤ 2 := by rw [abs_le]; constructor <;> linarith only [u2, hc]
+      have l' := (abs_le.mp (le_trans l (mul_le_mul_of_nonneg_right a (by norm_num)))).2
+      linarith only [l', d2, tip2.2]
+
+end LatticeFracture.Range.Bm2
