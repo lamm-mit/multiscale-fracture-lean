@@ -146,6 +146,7 @@ import LatticeFracture.WienerHopf.SuperBalance
 import LatticeFracture.WienerHopf.SymbolStrip
 import LatticeFracture.WienerHopf.SymbolDeep
 import LatticeFracture.WienerHopf.SymbolDeepPieces
+import LatticeFracture.WienerHopf.LineDeep
 import LatticeFracture.WienerHopf.WakeExplicit
 import LatticeFracture.WienerHopf.SupWake
 import LatticeFracture.WienerHopf.AffForced
@@ -178,6 +179,8 @@ import LatticeFracture.WienerHopf.HarmWave
 import LatticeFracture.WienerHopf.HarmSlope
 import LatticeFracture.WienerHopf.SupTip
 import LatticeFracture.WienerHopf.AffClose
+import LatticeFracture.WienerHopf.LowDeep
+import LatticeFracture.WienerHopf.AffDeep
 import LatticeFracture.WienerHopf.WaveAmp
 import LatticeFracture.Fracture.WindowOsc
 import LatticeFracture.Fracture.StiffGreen
