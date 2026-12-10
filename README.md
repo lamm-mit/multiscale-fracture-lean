@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3438 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3440 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -904,6 +904,10 @@ second remains open:
    from the tip stretch and the strain of the switch bond (`AffSol.eps_sq`), and
    `AffSol.eps_ge` selects the positive root, so the integral of the profile ahead of the tip
    is not needed (float check `sim/bootstrap4.py`).
+   `WienerHopf/StrainWave` (`SupKData.wake_real`, `SupKData.strain_wave`) writes the harmonic
+   crack behind the tip in real form, a line plus one sine wave of amplitude
+   `2 k_p |U⁺(ξ₁)| / D` and phase `arg U⁺(ξ₁)`, so that the strain of a bond behind the tip
+   depends on its position only through the phase of the wave.
    `Fracture/WindowStrain` gives the difference to the harmonic crack at every point of the
    window (`osc_back_gen`, `AffSol.window_osc`) and, with the slope at the right end
    eliminated by a test function, in terms of the value at the right end, the drive on the

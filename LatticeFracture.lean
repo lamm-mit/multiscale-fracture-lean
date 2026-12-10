@@ -182,6 +182,7 @@ import LatticeFracture.WienerHopf.AffClose
 import LatticeFracture.WienerHopf.LowDeep
 import LatticeFracture.WienerHopf.AffDeep
 import LatticeFracture.WienerHopf.WaveAmp
+import LatticeFracture.WienerHopf.StrainWave
 import LatticeFracture.Fracture.WindowOsc
 import LatticeFracture.Fracture.StiffGreen
 import LatticeFracture.Fracture.WindowMoment
