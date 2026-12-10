@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3242 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3251 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -835,7 +835,12 @@ second remains open:
    non-increasing strain on `[ηs + 1, ηs + 2]` give strain at least `d` on every bond behind
    and at most `d` on the first stiff spacing) and `AffSol.crossing_above` (if the bond one
    spacing ahead of the crossing bond is above `d`, so is the crossing bond).
-   Not yet proved: the slope of the strain on `[ηs + 1, ηs + 2]` for the constructed
+   The slope hypothesis is reduced to a bound on values (`Fracture/StiffSlope`,
+   `AffSol.stiff_slope`): on `[ηs + 1, ηs + 2]` the strain slope of the solution differs from
+   that of a multiple `c H` of a stiff-chain solution by at most `(4k + kp) δ / b`, where `δ`
+   bounds `|U - c H|` on `[ηs, ηs + 4]`. `WienerHopf/LowShift` gives the evanescent bound for
+   the derivative of the free response right of the force (`StepForce.FhC1_line3`).
+   Not yet proved: the bound `δ` on `[ηs, ηs + 4]` for the constructed
    solution, the position of the switch bond, and with them the sign pattern.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
