@@ -205,6 +205,119 @@ theorem StepForce.FhC_line3_sharp {k b M₁ M₂ : ℝ} (hk : 0 < k) (hb : 81 / 
       ≤ (M₂ / 3 + M₁ * (Real.exp (-3) / 3)) / (2.592 * k) * Real.exp (-3 * (η - a - 1)) :=
   lowG_line3 hk hb hb2 (h.sfF_line3_sharp hM1 hM2) η
 
+/-- **Sharp decay constant of the transform of the force on the line `Im ξ = -3`**: only the
+jump at `a`, the value at `a + 1` and the derivatives of the force enter. -/
+theorem StepForce.sfF_line3_decay_sharp {J₀ J₁ D₁ D₂ : ℝ} (hJ0 : |g₁ a - g₂ a| ≤ J₀)
+    (hJ1 : |g₂ (a + 1)| ≤ J₁) (hD1 : ∀ t, t ≤ a → |g₁' t| ≤ D₁)
+    (hD2 : ∀ t, a ≤ t → t ≤ a + 1 → |g₂' t| ≤ D₂) (x : ℝ) :
+    ‖(x : ℂ) + ((-3 : ℝ) : ℂ) * I‖ * ‖sfF a g₁ g₂ ((x : ℂ) + ((-3 : ℝ) : ℂ) * I)‖
+      ≤ (J₀ * Real.exp (-3) + J₁ + D₁ * (Real.exp (-3) / 3) + D₂ / 3)
+        * Real.exp (3 * (a + 1)) := by
+  have hγ := h.hγ
+  set ξ : ℂ := (x : ℂ) + ((-3 : ℝ) : ℂ) * I with hξdef
+  have him : ξ.im = -3 := by simp [hξdef]
+  have hn : ∀ t : ℝ, ‖cexp (I * ξ * t)‖ = Real.exp (3 * t) := by
+    intro t
+    rw [Complex.norm_exp]; congr 1; simp [him]
+  have e4 : Real.exp (3 * a) = Real.exp (-3) * Real.exp (3 * (a + 1)) := by
+    rw [← Real.exp_add]; congr 1; ring
+  have hD1' : 0 ≤ D₁ := (abs_nonneg _).trans (hD1 a le_rfl)
+  have hD2' : 0 ≤ D₂ := (abs_nonneg _).trans (hD2 a le_rfl (by linarith))
+  -- the part behind `a`
+  have hz : -γ < (-ξ).im := by rw [neg_im, him]; linarith
+  have hd := lap_deriv h.f_deriv h.f'_cont h.f_bdd h.f'_bdd hz
+  have hbd' : ExpBdd (fun t : ℝ => -(g₁' (a - t) : ℂ)) D₁ 0 := by
+    intro t ht
+    rw [norm_neg, Complex.norm_real, Real.norm_eq_abs]
+    simpa using hD1 (a - t) (by linarith)
+  have l2 : ‖lap (fun t : ℝ => -(g₁' (a - t) : ℂ)) (-ξ)‖ ≤ D₁ / 3 := by
+    have := lap_norm_le hbd' (ξ := -ξ) (by simp [him])
+    simpa [him] using this
+  -- the window
+  have w2 : ‖∫ t in a..(a + 1), (g₂' t : ℂ) * cexp (I * ξ * t)‖
+      ≤ D₂ / 3 * Real.exp (3 * (a + 1)) := by
+    have hle : (a : ℝ) ≤ a + 1 := by linarith
+    have hpt : ∀ t ∈ Set.Icc a (a + 1), ‖(g₂' t : ℂ) * cexp (I * ξ * t)‖
+        ≤ D₂ * Real.exp (3 * t) := by
+      intro t ht
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, hn]
+      exact mul_le_mul_of_nonneg_right (hD2 t ht.1 ht.2) (Real.exp_nonneg _)
+    have hcont : Continuous fun t : ℝ => D₂ * Real.exp (3 * t) := by fun_prop
+    have h1 := intervalIntegral.norm_integral_le_of_norm_le hle
+      (Filter.Eventually.of_forall fun t ht => hpt t ⟨ht.1.le, ht.2⟩)
+      (hcont.intervalIntegrable (μ := MeasureTheory.volume) a (a + 1))
+    have hprim : ∀ t ∈ Set.uIcc a (a + 1),
+        HasDerivAt (fun t : ℝ => D₂ * (Real.exp (3 * t) / 3)) (D₂ * Real.exp (3 * t)) t := by
+      intro t _
+      have := ((Real.hasDerivAt_exp (3 * t)).comp t
+        ((hasDerivAt_id t).const_mul (3 : ℝ))).div_const 3
+      convert this.const_mul D₂ using 1
+      simp only [Function.comp, id]
+      ring
+    have h2 := intervalIntegral.integral_eq_sub_of_hasDerivAt hprim
+      (hcont.intervalIntegrable (μ := MeasureTheory.volume) a (a + 1))
+    rw [h2] at h1
+    refine h1.trans ?_
+    have : 0 ≤ D₂ * (Real.exp (3 * a) / 3) := by positivity
+    linarith
+  have hparts : I * ξ * ∫ t in a..(a + 1), (g₂ t : ℂ) * cexp (I * ξ * t)
+      = (g₂ (a + 1) : ℂ) * cexp (I * ξ * (a + 1 : ℝ)) - (g₂ a : ℂ) * cexp (I * ξ * a)
+        - ∫ t in a..(a + 1), (g₂' t : ℂ) * cexp (I * ξ * t) := by
+    have hder : ∀ t ∈ Set.uIcc a (a + 1), HasDerivAt
+        (fun t : ℝ => (g₂ t : ℂ) * cexp (I * ξ * t))
+        ((g₂' t : ℂ) * cexp (I * ξ * t) + (g₂ t : ℂ) * (I * ξ * cexp (I * ξ * t))) t :=
+      fun t _ => ((h.d2 t).ofReal_comp).mul (hasDerivAt_cexp_I_mul ξ t)
+    have hc2 := h.c2
+    have hg2 := h.g2_cont
+    have i1 : IntervalIntegrable (fun t : ℝ => (g₂' t : ℂ) * cexp (I * ξ * t)) volume a
+        (a + 1) := (by fun_prop : Continuous fun t : ℝ =>
+          (g₂' t : ℂ) * cexp (I * ξ * t)).intervalIntegrable _ _
+    have i2 : IntervalIntegrable (fun t : ℝ => (g₂ t : ℂ) * (I * ξ * cexp (I * ξ * t))) volume a
+        (a + 1) := (by fun_prop : Continuous fun t : ℝ =>
+          (g₂ t : ℂ) * (I * ξ * cexp (I * ξ * t))).intervalIntegrable _ _
+    have key := intervalIntegral.integral_eq_sub_of_hasDerivAt hder (i1.add i2)
+    rw [intervalIntegral.integral_add i1 i2] at key
+    have e : ∫ t in a..(a + 1), (g₂ t : ℂ) * (I * ξ * cexp (I * ξ * t))
+        = I * ξ * ∫ t in a..(a + 1), (g₂ t : ℂ) * cexp (I * ξ * t) := by
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun t _ => ?_
+      ring
+    rw [e] at key
+    linear_combination key
+  -- the identity for `i ξ F`
+  have hall : I * ξ * sfF a g₁ g₂ ξ
+      = ((g₁ a - g₂ a : ℝ) : ℂ) * cexp (I * ξ * a)
+        + (g₂ (a + 1) : ℂ) * cexp (I * ξ * (a + 1 : ℝ))
+        + cexp (I * ξ * a) * lap (fun t : ℝ => -(g₁' (a - t) : ℂ)) (-ξ)
+        - ∫ t in a..(a + 1), (g₂' t : ℂ) * cexp (I * ξ * t) := by
+    unfold sfF
+    have hd0 : ((g₁ (a - (0 : ℝ)) : ℝ) : ℂ) = (g₁ a : ℂ) := by simp
+    rw [hd0] at hd
+    push_cast at hparts ⊢
+    linear_combination (-cexp (I * ξ * a)) * hd + hparts
+  have e : ‖ξ‖ * ‖sfF a g₁ g₂ ξ‖ = ‖I * ξ * sfF a g₁ g₂ ξ‖ := by
+    rw [norm_mul, norm_mul, Complex.norm_I, one_mul]
+  rw [e, hall]
+  have b1 : ‖((g₁ a - g₂ a : ℝ) : ℂ) * cexp (I * ξ * a)‖
+      ≤ J₀ * Real.exp (-3) * Real.exp (3 * (a + 1)) := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, hn, e4]
+    have := mul_le_mul_of_nonneg_right hJ0
+      (by positivity : (0 : ℝ) ≤ Real.exp (-3) * Real.exp (3 * (a + 1)))
+    linarith
+  have b2 : ‖(g₂ (a + 1) : ℂ) * cexp (I * ξ * (a + 1 : ℝ))‖ ≤ J₁ * Real.exp (3 * (a + 1)) := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, hn]
+    exact mul_le_mul_of_nonneg_right hJ1 (Real.exp_nonneg _)
+  have b3 : ‖cexp (I * ξ * a) * lap (fun t : ℝ => -(g₁' (a - t) : ℂ)) (-ξ)‖
+      ≤ D₁ * (Real.exp (-3) / 3) * Real.exp (3 * (a + 1)) := by
+    rw [norm_mul, hn, e4]
+    have := mul_le_mul_of_nonneg_left l2
+      (by positivity : (0 : ℝ) ≤ Real.exp (-3) * Real.exp (3 * (a + 1)))
+    linarith
+  refine (norm_sub_le _ _).trans ?_
+  refine (add_le_add ((norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans
+    (add_le_add b1 b2)) b3)) w2).trans (le_of_eq ?_)
+  ring
+
 end
 
 end LatticeFracture
