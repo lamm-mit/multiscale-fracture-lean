@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3173 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3178 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -807,8 +807,11 @@ second remains open:
    harmonic crack of the stiff chain plus the response of the stiff chain to the deficit
    force (`AffSol.stiff_split` in `WienerHopf/StiffSplit`, by uniqueness of the steady
    crack; `SupWH.stiff_split` in `WienerHopf/SupSplit` for the constructed solution).
-   Not yet proved: the size of the force response on the crossing bond and ahead of it,
-   and with it the sign pattern itself.
+   Right of the force the part of the response that belongs to the free stiff chain is
+   evanescent with an explicit constant (`StepForce.FhC_shift`, `StepForce.FhC_line3` in
+   `WienerHopf/ForceRight`: at most `M (1/γ + 1) / (2.592 k) · e^{-3 (η - ηs - 1)}`).
+   Not yet proved: the tip part of the force response, its size on the crossing bond
+   itself, and with them the sign pattern.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
 selected by the load-independent tip state; the theorem does not select them.
