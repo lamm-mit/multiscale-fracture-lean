@@ -178,6 +178,10 @@ import LatticeFracture.WienerHopf.SupTip
 import LatticeFracture.WienerHopf.AffClose
 import LatticeFracture.WienerHopf.WaveAmp
 import LatticeFracture.Fracture.WindowOsc
+import LatticeFracture.Fracture.StiffGreen
+import LatticeFracture.Fracture.WindowMoment
+import LatticeFracture.Fracture.WindowCompanion
+import LatticeFracture.Fracture.WindowElim
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope

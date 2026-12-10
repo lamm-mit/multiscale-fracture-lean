@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3317 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3331 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -880,6 +880,13 @@ second remains open:
    the displacement at the switch bond is given exactly by the data one spacing ahead and an
    integral with the positive kernel `sin(ω(s - ηs))` over the stiff bond ahead, the softened
    bond behind and the reference strain (float checks in `sim/above2.py`, `sim/above3.py`).
+   `Fracture/StiffGreen`, `WindowMoment`, `WindowCompanion`, `WindowElim`
+   (`green_interval`, `stiff_green`, `AffSol.window_moment`, `AffSol.window_pair`,
+   `AffSol.window_elim`) give a second exact relation on the window: two test functions right
+   of the window and their explicit window companions tie value and slope of the difference
+   at the right end of the window to the drive; eliminating the slope leaves one relation
+   between the multiple of the harmonic crack (the tip stretch) and the wake strain behind the
+   switch bond (float checks in `sim/l3.py`, `sim/l3p.py`).
    Not yet proved: the bound `δ` for the constructed
    solution, the position of the switch bond, and with them the sign pattern.
 
