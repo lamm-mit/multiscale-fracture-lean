@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 2754 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 2868 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -835,23 +835,23 @@ and six kernel certificates for this speed (`CertA`, `CertB`: 32 periods contrac
 known to `3·10⁻¹²`; `CertS`: window on 20 substeps). Scripts: `sim/cert/range/`. The Mach 1.9
 proof in `Period/` is unchanged.
 
-**An interval of speeds around the `r/d_on = 0.65` point (`Range/Bm4` … `Range/Bp4`,
+**An interval of speeds around the `r/d_on = 0.65` point (`Range/Bm4` … `Range/Bp7`,
 `Range/Interval`, proved, no hypotheses).** `supersonic_crack_exists_interval` (in `Main`;
-proof `Range/Interval.lean`): for EVERY speed `w` with `0.934090 ≤ w ≤ 0.934150` (Mach 1.86818
+proof `Range/Interval.lean`): for EVERY speed `w` with `0.934066 ≤ w ≤ 0.934150` (Mach 1.86813
 to 1.86830 with respect to the soft sound speed) the same lattice has a steady crack at the
 speed `w`, with one crossing of the onset stretch at a point `ηs` with
-`-1.8736 < ηs < -1.8724`, geometric decay ahead of the tip, and breaking stretch `-U(0)` of
-the tip glue bond between `0.64971` and `0.65029`.
+`-1.8736 < ηs < -1.8721`, geometric decay ahead of the tip, and breaking stretch `-U(0)` of
+the tip glue bond between `0.64971` and `0.65048`.
 `supersonic_breaking_stretch_brackets_065`: at the speed `0.9341150` there is such a crack
 with breaking stretch above `0.65002`, at the speed `0.9341220` one with breaking stretch
 below `0.64998`, so the interval straddles the book's value `0.65`.
 `supersonic_breaking_stretch_ends`: at the slow end of the interval there is such a crack
-with breaking stretch above `0.65021`, at the fast end one with breaking stretch below
-`0.64979`. The interval is the union of nine adjacent "boxes" of periods `1/w`
-(`Range/Bm4`, …, `Range/B0`, …, `Range/Bp4`; each has its own certificates and a theorem
+with breaking stretch above `0.65040`, at the fast end one with breaking stretch below
+`0.64979`. The interval is the union of twelve adjacent "boxes" of periods `1/w`
+(`Range/Bm4`, …, `Range/B0`, …, `Range/Bp7`; each has its own certificates and a theorem
 `crack_T` for all periods of the box, with sharper bounds: `ηs` within `3·10⁻⁴` and the
 breaking stretch within `8·10⁻⁵`); `Range/Interval` (`crack_of_period`) joins them. The
-interval is still short (relative width `6.4·10⁻⁵` in the speed); more boxes can be added
+interval is still short (relative width `9·10⁻⁵` in the speed); more boxes can be added
 side by side with the same generators (`sim/cert/range/boxall.py NAME K`, about 20 minutes of
 kernel checks per box).
 How a whole interval is covered: (1) `Contr T τ` is now a bound for the inverse of `1 - L`
@@ -930,11 +930,11 @@ speed. For the undamped chain convergence from rest remains unproved (below).
   the glue breaks at `0.65 d_on` to within `2·10⁻⁷` (the book's Fig. 6.20 point); no
   hypotheses (computer assisted).
 * `supersonic_crack_exists_interval`: the same lattice has a steady crack at EVERY speed from
-  Mach 1.86818 to Mach 1.86830 (speeds 0.934090 to 0.934150), with breaking stretch
-  between `0.64971 d_on` and `0.65029 d_on`; `supersonic_breaking_stretch_brackets_065`: above
+  Mach 1.86813 to Mach 1.86830 (speeds 0.934066 to 0.934150), with breaking stretch
+  between `0.64971 d_on` and `0.65048 d_on`; `supersonic_breaking_stretch_brackets_065`: above
   `0.65002` at the speed 0.9341150, below `0.64998` at the speed 0.9341220;
-  `supersonic_breaking_stretch_ends`: above `0.65021` at the slow end, below `0.64979` at the
-  fast end; no hypotheses (computer assisted, nine boxes of certificates).
+  `supersonic_breaking_stretch_ends`: above `0.65040` at the slow end, below `0.64979` at the
+  fast end; no hypotheses (computer assisted, twelve boxes of certificates).
 
 ### Checked against Buehler & Gao (2004), "Atomistic and continuum studies of supersonic fracture in one dimension"
 
@@ -1149,7 +1149,7 @@ unless stated.
    crack at one parameter set, at Mach 1.9 and on a short interval of speeds
    (`supersonic_crack_exists`: `k₁ = k₀/4`, `k_p = k₀/10`, Mach 1.9;
    `supersonic_crack_exists_r065`: Mach 1.868237, `r/d_on = 0.65`;
-   `supersonic_crack_exists_interval`: every speed from Mach 1.86818 to 1.86830; computer
+   `supersonic_crack_exists_interval`: every speed from Mach 1.86813 to 1.86830; computer
    assisted). For other parameters and speeds without viscosity it is not proved.
    A perturbative treatment (only the bonds near the tip pass `d_on`) has no regime to
    live in: numerically (`sim/tip_stretch.py`, `k_p/k` from 0.01 to 10, speeds 0.5c to

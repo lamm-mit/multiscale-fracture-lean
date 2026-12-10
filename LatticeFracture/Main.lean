@@ -342,33 +342,33 @@ theorem supersonic_crack_exists_r065 :
   Range.P0.supersonic_crack_exists_r065
 
 /-- **A steady supersonic crack exists at every speed of an interval around the
-`r/d_on = 0.65` point.**  For every speed `w` from `0.934090` to `0.934150` (Mach `1.86818` to
+`r/d_on = 0.65` point.**  For every speed `w` from `0.934066` to `0.934150` (Mach `1.86813` to
 `1.86830` with respect to the sound speed `1/2` of the stretched chain), the lattice with the
 softening bilinear bonds (stiffness `1` up to the stretch `1`, then `1/4`), glued to a
 substrate ahead of the tip with stiffness `1/10`, has a steady crack that runs at the speed
-`w`.  The bonds are stiff ahead of a point `ηs` with `-1.8736 < ηs < -1.8724` and soft behind
+`w`.  The bonds are stiff ahead of a point `ηs` with `-1.8736 < ηs < -1.8721` and soft behind
 it, the displacement decays geometrically ahead of the tip, and the glue bond of the tip atom
-breaks at a stretch `-U(0)` between `0.64971` and `0.65029`.  No hypotheses; proof in
-`LatticeFracture/Range` (theory), nine adjacent boxes of periods `Range/Bm4` … `Range/Bp4`
+breaks at a stretch `-U(0)` between `0.64971` and `0.65048`.  No hypotheses; proof in
+`LatticeFracture/Range` (theory), twelve adjacent boxes of periods `Range/Bm4` … `Range/Bp7`
 (certificates) and `Range/Interval` (union). -/
-theorem supersonic_crack_exists_interval (w : ℝ) (h1 : 934090 / 10 ^ 6 ≤ w)
+theorem supersonic_crack_exists_interval (w : ℝ) (h1 : 934066 / 10 ^ 6 ≤ w)
     (h2 : w ≤ 934150 / 10 ^ 6) :
     ∃ (U U1 U2 : ℝ → ℝ) (ηs : ℝ),
       SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) w U U1 U2
-      ∧ -18736 / 10 ^ 4 < ηs ∧ ηs < -18724 / 10 ^ 4
+      ∧ -18736 / 10 ^ 4 < ηs ∧ ηs < -18721 / 10 ^ 4
       ∧ (∀ η, ηs < η → U (η + 1) - U η ≤ 1)
       ∧ (∀ η, η < ηs → 1 ≤ U (η + 1) - U η)
       ∧ (∀ η, |U η| ≤ 250 * (3 / 5 : ℝ) ^ ⌈η⌉)
-      ∧ -65029 / 10 ^ 5 < U 0 ∧ U 0 < -64971 / 10 ^ 5 :=
+      ∧ -65048 / 10 ^ 5 < U 0 ∧ U 0 < -64971 / 10 ^ 5 :=
   Range.supersonic_crack_exists_interval w h1 h2
 
-/-- **The breaking stretch varies across the interval.**  At the slow end `0.934090` there is
-a steady crack whose tip glue bond breaks at a stretch above `0.65021`, and at the fast end
+/-- **The breaking stretch varies across the interval.**  At the slow end `0.934066` there is
+a steady crack whose tip glue bond breaks at a stretch above `0.65040`, and at the fast end
 `0.934150` one whose tip glue bond breaks at a stretch below `0.64979`. -/
 theorem supersonic_breaking_stretch_ends :
     (∃ U U1 U2 : ℝ → ℝ,
-      SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) (934090 / 10 ^ 6)
-        U U1 U2 ∧ U 0 < -65021 / 10 ^ 5)
+      SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) (934066 / 10 ^ 6)
+        U U1 U2 ∧ U 0 < -65040 / 10 ^ 5)
     ∧ (∃ U U1 U2 : ℝ → ℝ,
       SteadyNonlinearCrack (biharmonic 1 (1 / 4) 1 zero_le_one) 1 (1 / 10) (934150 / 10 ^ 6)
         U U1 U2 ∧ -64979 / 10 ^ 5 < U 0) :=

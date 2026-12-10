@@ -2,13 +2,16 @@
 import sys, json
 sys.path.insert(0, '/root/work/num/range')
 from boxthm import bounds, OUTROOT, G, F
-ks = ['Bm4', 'Bm3', 'Bm2', 'Bm1', 'B0', 'Bp1', 'Bp2', 'Bp3', 'Bp4']
+import math
+NM = int(sys.argv[1]) if len(sys.argv) > 1 else 4; NP = int(sys.argv[2]) if len(sys.argv) > 2 else 4
+ks = [f'Bm{k}' for k in range(NM, 0, -1)] + ['B0'] + [f'Bp{k}' for k in range(1, NP + 1)]
+N = len(ks)
 B = [bounds(k) for k in ks]
-for i in range(8): assert B[i]['Ehi'] == B[i + 1]['Elo']
+for i in range(N - 1): assert B[i]['Ehi'] == B[i + 1]['Elo']
 E0 = B[0]['Elo']; E9 = B[-1]['Ehi']
 elo = min(b['e_lo'] for b in B); ehi = max(b['e_hi'] for b in B)
 ulo = min(b['U_lo'] for b in B); uhi = max(b['U_hi'] for b in B)
-WLO, WHI = 934090, 934150          # speeds in units of 10^-6
+WLO = math.ceil(F(G, E9) * 10**6); WHI = math.floor(F(G, E0) * 10**6)   # speeds in units of 10^-6
 assert F(E0, G) <= F(10**6, WHI) and F(10**6, WLO) <= F(E9, G)
 assert B[0]['Elo'] <= F(10**6, WHI) * G <= B[0]['Ehi'] and B[-1]['Elo'] <= F(10**6, WLO) * G <= B[-1]['Ehi']
 concl = f'''∃ (U U1 U2 : ℝ → ℝ) (ηs : ℝ),
@@ -23,7 +26,7 @@ use = '''    exact ⟨U, U1, U2, ηs, cr, by linarith only [a], by linarith only
 cases = ''
 for i, k in enumerate(ks):
     lo = 'h1' if i == 0 else f'c{i}.le'
-    if i < 8:
+    if i < N - 1:
         cases += f'''  by_cases c{i + 1} : 1 / w ≤ ({B[i]['Ehi']} : ℝ) / 10 ^ 12
   · obtain ⟨U, U1, U2, ηs, cr, a, b, s1, s2, d, t1, t2⟩ := {k}.crack_T w hw {lo} c{i + 1}
 {use}
@@ -33,32 +36,25 @@ for i, k in enumerate(ks):
         cases += f'''  obtain ⟨U, U1, U2, ηs, cr, a, b, s1, s2, d, t1, t2⟩ := {k}.crack_T w hw {lo} h2
 {use.replace("    exact", "  exact").replace("      by", "    by")}
 '''
+imports = '\n'.join(f'import LatticeFracture.Range.{k}.Box' for k in ks)
 src = f'''/-
-The supersonic crack for every speed of an interval, from the union of nine adjacent boxes of
-periods (`Range/Bm4` … `Range/Bp4`): periods `1 / w` from `{E0}/10^12` to `{E9}/10^12`,
+The supersonic crack for every speed of an interval, from the union of adjacent boxes of
+periods (`Range/{ks[0]}` … `Range/{ks[-1]}`): periods `1 / w` from `{E0}/10^12` to `{E9}/10^12`,
 which contains all speeds from `{WLO}/10^6` to `{WHI}/10^6`, that is Mach `{WLO*2/1e6:.5f}` to
 `{WHI*2/1e6:.5f}` with respect to the sound speed `1/2` of the stretched (soft) chain.
 -/
-import LatticeFracture.Range.Bm4.Box
-import LatticeFracture.Range.Bm3.Box
-import LatticeFracture.Range.Bm2.Box
-import LatticeFracture.Range.Bm1.Box
-import LatticeFracture.Range.B0.Box
-import LatticeFracture.Range.Bp1.Box
-import LatticeFracture.Range.Bp2.Box
-import LatticeFracture.Range.Bp3.Box
-import LatticeFracture.Range.Bp4.Box
+{imports}
 
 namespace LatticeFracture.Range
 
 open LatticeFracture
 
-/-- The crack for every speed whose period lies in the union of the nine boxes. -/
+/-- The crack for every speed whose period lies in the union of the boxes. -/
 theorem crack_of_period (w : ℝ) (hw : 0 < w) (h1 : ({E0} : ℝ) / 10 ^ 12 ≤ 1 / w)
     (h2 : 1 / w ≤ ({E9} : ℝ) / 10 ^ 12) :
     {concl} := by
 {cases}
-/-- **A steady supersonic crack exists at every speed from `0.934090` to `0.934150`**
+/-- **A steady supersonic crack exists at every speed from `{WLO/1e6:.6f}` to `{WHI/1e6:.6f}`**
 (Mach `{WLO*2/1e6:.5f}` to `{WHI*2/1e6:.5f}`). -/
 theorem supersonic_crack_exists_interval (w : ℝ) (h1 : {WLO} / 10 ^ 6 ≤ w)
     (h2 : w ≤ {WHI} / 10 ^ 6) :
@@ -80,13 +76,13 @@ theorem supersonic_breaking_stretch_ends :
         U U1 U2 ∧ {B[0]['U_lo']} / 10 ^ 5 < U 0) := by
   constructor
   · obtain ⟨U, U1, U2, -, cr, -, -, -, -, -, -, t2⟩ :=
-      Bp4.crack_T ({WLO} / 10 ^ 6) (by norm_num) (by norm_num) (by norm_num)
+      {ks[-1]}.crack_T ({WLO} / 10 ^ 6) (by norm_num) (by norm_num) (by norm_num)
     exact ⟨U, U1, U2, cr, t2⟩
   · obtain ⟨U, U1, U2, -, cr, -, -, -, -, -, t1, -⟩ :=
-      Bm4.crack_T ({WHI} / 10 ^ 6) (by norm_num) (by norm_num) (by norm_num)
+      {ks[0]}.crack_T ({WHI} / 10 ^ 6) (by norm_num) (by norm_num) (by norm_num)
     exact ⟨U, U1, U2, cr, t1⟩
 
 end LatticeFracture.Range
 '''
-open(OUTROOT + 'Interval.lean', 'w').write(src)
-print(E0, E9, elo, ehi, ulo, uhi)
+open(sys.argv[3] if len(sys.argv) > 3 else OUTROOT + 'Interval.lean', 'w').write(src)
+print(E0, E9, elo, ehi, ulo, uhi, WLO, WHI, B[-1]['U_hi'], B[0]['U_lo'])
