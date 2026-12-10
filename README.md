@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3134 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3173 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -799,9 +799,16 @@ second remains open:
    (`WienerHopf/QSolver`, `UndData`: `QWH.sol_eq`, `WHData.qwh`), its profile in real space
    with equation of motion and decay ahead (`WHData.lowPair` in `UndLow`, through
    `UndPair`), and the wake of that profile: straight line plus one wave of wavenumber `ξ₁`
-   plus an exponentially small remainder (`WHData.und_wake` in `UndWake`). Not yet proved:
-   that this profile plus a multiple of the tip profile is the solution of the linear
-   problem, and the size of the force response ahead of the source.
+   plus an exponentially small remainder (`WHData.und_wake` in `UndWake`). The deficit force
+   decays exponentially behind the tip; its transform is of the class the solver accepts
+   and the force is recovered from it in real space (`StepForce.fclass`,
+   `StepForce.LamG_eq` in `WienerHopf/ForceTransform`). With this, the solution of the
+   linear problem for every crossing bond `ηs ≤ -1` is proved to be a multiple of the
+   harmonic crack of the stiff chain plus the response of the stiff chain to the deficit
+   force (`AffSol.stiff_split` in `WienerHopf/StiffSplit`, by uniqueness of the steady
+   crack; `SupWH.stiff_split` in `WienerHopf/SupSplit` for the constructed solution).
+   Not yet proved: the size of the force response on the crossing bond and ahead of it,
+   and with it the sign pattern itself.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
 selected by the load-independent tip state; the theorem does not select them.

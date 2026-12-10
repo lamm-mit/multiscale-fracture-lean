@@ -151,6 +151,9 @@ import LatticeFracture.WienerHopf.QSolver
 import LatticeFracture.WienerHopf.UndData
 import LatticeFracture.WienerHopf.UndLow
 import LatticeFracture.WienerHopf.UndWake
+import LatticeFracture.WienerHopf.ForceTransform
+import LatticeFracture.WienerHopf.StiffSplit
+import LatticeFracture.WienerHopf.SupSplit
 import LatticeFracture.Period.Supersonic
 import LatticeFracture.Range.P0.Point
 import LatticeFracture.Range.B0.Box
