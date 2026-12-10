@@ -145,6 +145,12 @@ import LatticeFracture.Fracture.EnergyForced
 import LatticeFracture.WienerHopf.SuperBalance
 import LatticeFracture.WienerHopf.SymbolStrip
 import LatticeFracture.WienerHopf.WakeExplicit
+import LatticeFracture.WienerHopf.SupWake
+import LatticeFracture.WienerHopf.AffForced
+import LatticeFracture.WienerHopf.QSolver
+import LatticeFracture.WienerHopf.UndData
+import LatticeFracture.WienerHopf.UndLow
+import LatticeFracture.WienerHopf.UndWake
 import LatticeFracture.Period.Supersonic
 import LatticeFracture.Range.P0.Point
 import LatticeFracture.Range.B0.Box

@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3087 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3134 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -790,6 +790,18 @@ second remains open:
    with crossing bonds `a ≤ c` (`M` bounds the slope difference on `[a, c + 1]`, `N` the
    distance of the strain of the second solution from `d_on` on `[a, c]`). This is the
    continuity in the crossing position needed for an intermediate-value argument.
+   For glue stiffness `k/10` the wake of the tip profile has explicit constants
+   (`SupKData.wake_explicit` in `WienerHopf/SupWake`: remainder at most
+   `(k_p/k) β e^{0.158} / (2.592 (3 + β)) · e^{3η}`). The solution of the linear problem with
+   crossing bond `ηs ≤ -1` is a crack of the stiff chain with a force behind the tip, the
+   deficit of the soft bonds (`AffSol.forcedCrack` in `WienerHopf/AffForced`). For the stiff
+   chain with a force there is now a linear solver on the transform side
+   (`WienerHopf/QSolver`, `UndData`: `QWH.sol_eq`, `WHData.qwh`), its profile in real space
+   with equation of motion and decay ahead (`WHData.lowPair` in `UndLow`, through
+   `UndPair`), and the wake of that profile: straight line plus one wave of wavenumber `ξ₁`
+   plus an exponentially small remainder (`WHData.und_wake` in `UndWake`). Not yet proved:
+   that this profile plus a multiple of the tip profile is the solution of the linear
+   problem, and the size of the force response ahead of the source.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
 selected by the load-independent tip state; the theorem does not select them.
