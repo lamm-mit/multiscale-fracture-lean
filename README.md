@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3306 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3314 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -867,8 +867,14 @@ second remains open:
    (the wave behind the tip with coefficients `k_p U⁺(±ξ₁)/(2bξ₁ - 2k sin ξ₁)`,
    `SupKData.wake_wave`) and `HarmSlope` (real form of the slope, `SupKData.slope_real`;
    `U⁺(ξ₁) = iβ/(ξ₁ + iβ)` up to 18.3%, `SupKData.Up_xi_close`; strain slope of a bond behind
-   the tip, `SupKData.strain_slope_model`). Checks against the solver: `sim/hslope.py`,
-   `sim/hwave.py`.
+   the tip, `SupKData.strain_slope_model`). `WaveAmp` gives the wave coefficient exactly in
+   modulus, `|U⁺(ξ₁)|² · 2(k-b)ζ₁²ξ₁ = (2bξ₁ - 2k sin ξ₁)(ζ₁² - ξ₁²)` (`SupKData.Up_xi_normSq`,
+   from `plus_re`: the plus part of a real even function has real part `ℓ/2` on the real
+   axis), and its phase up to `0.079` (`SupKData.Up_xi_polar`). `SupTip`
+   (`SupWH.tip_split`) writes the constructed solution of the linear problem in the form of
+   `AffSol.tip_split`, and `AffClose` (`aff_right_close`) bounds its distance to one real
+   multiple of the harmonic crack right of the window. Checks against the solver:
+   `sim/hslope.py`, `sim/hwave.py`.
    Not yet proved: the bound `δ` for the constructed
    solution, the position of the switch bond, and with them the sign pattern.
 
