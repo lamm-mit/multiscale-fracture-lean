@@ -1,0 +1,65 @@
+"""A-priori bound system, version 3 (Lean-shaped crude wake bound AffSol.wake_strain_le/_ge): force size kappa*sup|e-d| on the
+window, edge value D(a+1) signed in the crossing strain.  usage: w Cline lam a1 a2 ..."""
+import numpy as np, sys
+sys.path.insert(0,'/root/work/num')
+import fp
+fp.K1=0.25; kp=0.1; k1=0.25; d=1.0; k=1.0; kap=k-k1
+w=float(sys.argv[1]); Cline=float(sys.argv[2]); lam=float(sys.argv[3]); b=w*w; om=np.sqrt(k/b); L=3.0
+s0=fp.solve(-28.0,w=w,nsub=80); eta=s0['eta']; Hh=s0['U']
+Hf=lambda x: np.interp(x,eta,Hh); H0=Hf(0.0)
+eH=lambda t: -(Hf(t+1)-Hf(t))/H0
+mu=np.trapezoid(Hh[eta>=0],eta[eta>=0])/H0
+N=401; x=np.linspace(0,1,N)
+def vsol(p):
+    v=np.array([np.trapezoid(np.sin(om*(xx-x[:i+1]))/om*p(x[:i+1]),x[:i+1]) if i>0 else 0.0 for i,xx in enumerate(x)])
+    v1=np.array([np.trapezoid(np.cos(om*(xx-x[:i+1]))*p(x[:i+1]),x[:i+1]) if i>0 else 0.0 for i,xx in enumerate(x)])
+    return v,v1
+p0=lambda y:(1-y/L)**2; p1=lambda y:y*(1-y/L)**2
+v0,v0d=vsol(p0); v1,v1d=vsol(p1)
+be0=k*v0[-1]-b; be1=k*v1[-1]
+K=be1*v0-be0*v1; Kd=be1*v0d-be0*v1d; mass=np.trapezoid(K,x)
+Psi=lambda y: be1*p0(y)-be0*p1(y); dPsi0=be1*(-2/L)-be0*1.0
+yy=np.linspace(0,L+1,int(400*(L+1))+1)
+def Wabs(p,pdd,a):
+    P=lambda z: p(z)
+    W=np.zeros_like(yy)
+    m=(yy<=L); W[m]+=-(k-b)*pdd(yy[m])
+    m=(yy<=1); W[m]+=k*P(yy[m]-1)
+    m=(yy>=L-1)&(yy<=L); W[m]+=k*P(yy[m]+1)
+    m=(yy>L); W[m]+=-k*P(yy[m]-1)
+    m=(yy<=L)&(a+1+yy>0); W[m]+=kp*P(yy[m])
+    return np.trapezoid(abs(W)*np.exp(-lam*yy),yy)
+el=np.exp(-lam*x)
+def run(a):
+    q=fp.solve(a,w=w,nsub=80); U=lambda t: np.interp(t,q['eta'],q['U'])
+    rt=-U(0); gt=U(a+x)-U(a-1+x)-d; ht=U(a+1+x)-U(a+x)-d
+    eb=eH(a-1+x); ew=eH(a+x)
+    meanE=np.trapezoid(K*eb,x)/mass
+    R0c=Wabs(p0,lambda z:2/L**2+0*z,a); RPc=Wabs(Psi,lambda z:be1*2/L**2-be0*(-4/L+6*z/L**2),a)
+    # r relation: r*meanE*mass = d*mass + (k1/k) int K g - int K D + [b A (b Psi'(0) - k K'(1)) + b R_Psi]/k^2
+    ampr=(np.trapezoid(K*el,x)+(b*abs(b*dPsi0-k*Kd[-1])+b*RPc)/k**2)/mass     # per unit F0
+    sg=np.sin(om*(1-x))/om
+    Ah=np.array([ew[i]+sg[i]*k*k*np.trapezoid(v0*eb,x)/(b*be0)-om*np.trapezoid(np.sin(om*(x[i:]-x[i]))*eb[i:],x[i:]) for i in range(N)])
+    Ch=1+sg*k*k*np.trapezoid(v0,x)/(b*be0)-(1-np.cos(om*(1-x)))
+    # g kernel (nonneg): k1[(1/(b om)) sin(om(y-x)) 1_{y>x} - sg k v0(y)/(b be0)]
+    Gm=np.array([k1*(np.trapezoid(np.sin(om*(x[i:]-x[i])),x[i:])/(b*om)-sg[i]*k*np.trapezoid(v0,x)/(b*be0)) for i in range(N)])
+    sm=np.array([el[i]+abs(np.cos(om*(1-x[i])))+sg[i]/(b*abs(be0))*(k*k*np.trapezoid(v0*el,x)+b*abs(k*v0d[-1]+2*b/L)+b*R0c)
+                 +om*np.trapezoid(np.sin(om*(x[i:]-x[i]))*el[i:],x[i:]) for i in range(N)])
+    sm[0]=abs(1-np.cos(om)-sg[0]*(k*v0d[-1]+2*b/L)/abs(be0))+sg[0]/(b*abs(be0))*(k*k*np.trapezoid(v0*el,x)+b*R0c)+om*np.trapezoid(np.sin(om*x)*el,x)
+    rL,rU,GL,GU=0.2,3.0,-1.0,1.0
+    HM=1.0
+    for it in range(400):
+        F0=Cline*kap*HM
+        hL=np.minimum(rL*Ah,rU*Ah)-d*Ch+Gm*GL-sm*F0
+        hU=np.maximum(rL*Ah,rU*Ah)-d*Ch+Gm*GU+sm*F0
+        dm=kp*F0/lam*2
+        cL=(k-b)*d+kp*min(-mu*rL,-mu*rU)-dm; cU=(k-b)*d+kp*max(-mu*rL,-mu*rU)+dm
+        PU=k*hU.max(); PL=k*hL.min()
+        GUn=max(cU/(b-k1),(cU+PU/2)/(b-k1/2)); GLn=min(cL/(b-k1),(cL+PL/2)/(b-k1/2))
+        rLn=(d+(k1/k)*GLn-ampr*F0)/meanE; rUn=(d+(k1/k)*GUn+ampr*F0)/meanE
+        HM=max(abs(hL).max(),abs(hU).max())
+        if max(abs(GLn-GL),abs(GUn-GU),abs(rLn-rL),abs(rUn-rU))<1e-10: break
+        rL,rU,GL,GU=rLn,rUn,GLn,GUn
+        if not np.isfinite(rL) or abs(GU)>50: break
+    print('a %.2f it %d F0 %.4f ampr %.1f sm(0) %.2f | r %.4f in [%.4f, %.4f] | g [%.3f, %.3f] in [%.3f, %.3f] | h [%.3f,%.3f] in [%.3f,%.3f] | phi %.4f in [%.4f, %.4f] | Ah(0) %.3f Ch(0) %.3f Gm(0) %.3f'%(a,it,F0,ampr,sm[0],rt,rL,rU,gt.min(),gt.max(),GL,GU,ht.min(),ht.max(),hL.min(),hU.max(),ht[0],hL[0],hU[0],Ah[0],Ch[0],Gm[0]))
+for a in [float(z) for z in sys.argv[4:]]: run(a)
