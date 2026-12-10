@@ -195,6 +195,7 @@ import LatticeFracture.Fracture.WakeBound
 import LatticeFracture.Fracture.WakeEnergy
 import LatticeFracture.Fracture.WindowStrain
 import LatticeFracture.Fracture.CubicTest
+import LatticeFracture.Fracture.BoundSystem
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
