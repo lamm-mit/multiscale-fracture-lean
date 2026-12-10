@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 2868 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 2977 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -310,6 +310,38 @@ How the proof goes (all on the real axis, no compactness constants in the final 
 * `SoftAdmissible`: `|ℓ₊(x)| ≤ 1/4` and `|x ℓ₊(x)| ≤ 24.2 k_p/k ≤ (3/4)β` on the real axis
   (using `k_p ≤ 0.875 k β²`), hence `Re U⁺ ≥ 0` (`WeakStrip.Up_re'`) and admissibility by
   the positive-definiteness criterion.
+
+### Glue `k/10`, fast cracks: admissibility without a smallness condition (`WienerHopf/SoftGen`, `Sup*`)
+
+`glue_tenth_admissible_sign`: for `k_p = k/10` (the glue of the supersonic runs in the book)
+and every speed with `0.81 k ≤ m w² ≤ 0.98 k` (0.90 to 0.99 of the sound speed of the chain;
+Mach 1.8 to 1.98 against a wake that is four times softer), and every `r ≠ 0`, the harmonic
+chain has a steady crack with tip stretch `|r|` whose springs ahead of the tip are all strictly
+below `|r|`, with `ε r > 0`. No interval arithmetic and no certificates: the proof is the
+soft-glue proof with all constants redone for a glue that is not small.
+
+* `SoftGen`: the divided-difference bounds of `SoftG3`/`SoftPsi3` on a general range.
+* `SupKernel`, `SupTail` (`SupKData`): roots (`β ≤ 1`, `ξ₁² ≤ 16`, `ζ₁² ≤ 5.07`), the reduced
+  kernel `E = 1 - k_p T` with `|k_p T| ≤ 0.045` on the whole axis and its tail.
+* `SupNorms`, `SupWeight`: `∫|ℓ| ≤ 0.41`, `∫ℓ'² ≤ 0.00615`, `∫(tℓ)² ≤ 0.1208`,
+  `∫(ℓ + tℓ')² ≤ 0.1906` for `ℓ = log E` (these bounds are crude: the true values are about
+  ten times smaller).
+* `SupFactor`: the logarithm of the kernel on a strip without a smallness condition
+  (`SupKData.strip`, from the general `KernelData.kernel_strip`), the Wiener–Hopf data
+  (`SupKData.whData_le`) and the explicit bound `|ℓ₊| ≤ 0.079` on the closed upper half plane
+  (`SupKData.lap_le`).
+* `SupFar`: the far-field expansion of the kernel with the hypotheses it really uses
+  (`far_T_gen`), the identity `ζ₁² - ξ₁² - β² = k_p Ψ[ζ₁², -β²]` (`SupKData.p_eq`) and the
+  decay of `ξ (log E + a/(ξ²+1))` on the strip (`SupKData.strip2`).
+* `SupAhead`: `|x ℓ₊(x)| ≤ 0.288 ≤ (15/16) β` (`SupKData.mul_lap_le`, `beta_ge`), hence
+  `Re U⁺ ≥ 0` and admissibility.
+
+This is the tip of the supersonic crack treated analytically; it is a building block for a
+proof of the supersonic crack on a whole range of speeds without certificate boxes, which is
+**not finished** (the stiff-to-soft junction behind the tip is open). For that proof the
+library also has `Fracture/StrainIntegral` (momentum and strain integral identities of a
+steady crack for any pair potential) and `Fracture/TentContraction` (the wake is fixed by the
+strain on one lattice spacing, `strain_stable`; monotonicity is inherited, `wake_monotone`).
 
 ### Closing the 1D gaps: several waves, explicit R(v), biharmonic lattice
 
@@ -1051,7 +1083,9 @@ unless stated.
      (`soft_glue_admissible_100`, `soft_glue_snapping_crack_100`,
      `soft_glue_all_admissible_100`; first proved for `k_p ≤ k/1000`, then `k/200`;
      the threshold is explicit and uniform in the speed, but not sharp).
-     **Not proved for `k/100 < k_p`**, in particular not on the whole range `k_p ≤ k`
+     Also proved at `k_p = k/10` for the fast cracks `0.81 k ≤ m w² ≤ 0.98 k`
+     (`glue_tenth_admissible_sign`).
+     **Not proved for other `k_p > k/100`**, in particular not on the whole range `k_p ≤ k`
      where numerics show admissibility; the method used cannot cover all `k_p`, because
      the sign condition it relies on fails for `k_p/k ≥ 10` near `0.5c` (see below).
      Also proved (`Atomistic/Admissible`): if the steady

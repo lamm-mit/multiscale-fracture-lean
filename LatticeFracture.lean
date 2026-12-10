@@ -29,6 +29,8 @@ import LatticeFracture.WienerHopf.General
 import LatticeFracture.WienerHopf.GeneralResistance
 import LatticeFracture.WienerHopf.Roots
 import LatticeFracture.Fracture.BiharmonicLattice
+import LatticeFracture.Fracture.StrainIntegral
+import LatticeFracture.Fracture.TentContraction
 import LatticeFracture.WienerHopf.Contour
 import LatticeFracture.WienerHopf.Kernel
 import LatticeFracture.WienerHopf.Inversion
@@ -111,6 +113,14 @@ import LatticeFracture.WienerHopf.SoftMid3
 import LatticeFracture.WienerHopf.SoftInt3
 import LatticeFracture.WienerHopf.SoftNorms3
 import LatticeFracture.WienerHopf.SoftAdmissible3
+import LatticeFracture.WienerHopf.SoftGen
+import LatticeFracture.WienerHopf.SupKernel
+import LatticeFracture.WienerHopf.SupTail
+import LatticeFracture.WienerHopf.SupNorms
+import LatticeFracture.WienerHopf.SupFactor
+import LatticeFracture.WienerHopf.SupFar
+import LatticeFracture.WienerHopf.SupWeight
+import LatticeFracture.WienerHopf.SupAhead
 import LatticeFracture.WienerHopf.SoftSign3
 import LatticeFracture.WienerHopf.UndPair
 import LatticeFracture.WienerHopf.UndPairTransform
