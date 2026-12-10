@@ -176,6 +176,7 @@ import LatticeFracture.WienerHopf.UcFReal
 import LatticeFracture.WienerHopf.AffTip
 import LatticeFracture.WienerHopf.AheadBound
 import LatticeFracture.WienerHopf.SlopeAhead
+import LatticeFracture.WienerHopf.SlopeUniform
 import LatticeFracture.WienerHopf.HarmWave
 import LatticeFracture.WienerHopf.HarmSlope
 import LatticeFracture.WienerHopf.SupTip
