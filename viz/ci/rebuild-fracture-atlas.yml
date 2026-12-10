@@ -1,0 +1,40 @@
+# Draft: copy into .github/workflows only when ready.
+name: Rebuild fracture atlas and movie
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target Lean module
+        required: true
+        default: LatticeFracture.Range.Interval
+      potential:
+        description: Atomistic potential Lean module
+        required: true
+        default: LatticeFracture.Atomistic.Potential
+  push:
+    paths:
+      - '**/*.lean'
+      - 'viz/**'
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y inkscape ffmpeg fonts-liberation2
+      - run: python -m pip install -r viz/requirements.txt
+      - name: Rebuild from this commit
+        env:
+          TARGET: ${{ inputs.target || 'LatticeFracture.Range.Interval' }}
+          POTENTIAL: ${{ inputs.potential || 'LatticeFracture.Atomistic.Potential' }}
+        run: |
+          python viz/atlas.py --repo "$GITHUB_WORKSPACE" --target "$TARGET" --potential "$POTENTIAL" --out "$RUNNER_TEMP/fracture-atlas" --layout all --animate --require-clean
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fracture-atlas-${{ github.sha }}
+          path: ${{ runner.temp }}/fracture-atlas
+          retention-days: 7
