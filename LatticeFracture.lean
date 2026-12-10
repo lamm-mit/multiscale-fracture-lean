@@ -210,6 +210,7 @@ import LatticeFracture.Fracture.CrossingBounds
 import LatticeFracture.Fracture.WindowBounds
 import LatticeFracture.Analytic.RootBounds
 import LatticeFracture.Analytic.Piece975
+import LatticeFracture.Analytic.WaveForm
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
