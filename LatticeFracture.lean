@@ -191,6 +191,7 @@ import LatticeFracture.Fracture.GreenRemBound
 import LatticeFracture.Fracture.TipMultiple
 import LatticeFracture.Fracture.StrainTent
 import LatticeFracture.Fracture.WakeBound
+import LatticeFracture.Fracture.WakeEnergy
 import LatticeFracture.Fracture.WindowStrain
 import LatticeFracture.Fracture.CubicTest
 import LatticeFracture.Fracture.WindowMonotone

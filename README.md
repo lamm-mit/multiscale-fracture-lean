@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3434 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3438 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -899,6 +899,11 @@ second remains open:
    `tent_le_split`), so the wake strain is bounded above and below by the window force
    through a contraction with factor `k₁ / (m w²) < 1` (`wake_upper`, `wake_lower`,
    `AffSol.wake_strain_le`, `AffSol.wake_strain_ge`).
+   `Fracture/WakeEnergy` states them with the far-wake strain `ε` alone
+   (`AffSol.wake_strain_le_eps`, `AffSol.wake_strain_ge_eps`); the energy balance gives `ε²`
+   from the tip stretch and the strain of the switch bond (`AffSol.eps_sq`), and
+   `AffSol.eps_ge` selects the positive root, so the integral of the profile ahead of the tip
+   is not needed (float check `sim/bootstrap4.py`).
    `Fracture/WindowStrain` gives the difference to the harmonic crack at every point of the
    window (`osc_back_gen`, `AffSol.window_osc`) and, with the slope at the right end
    eliminated by a test function, in terms of the value at the right end, the drive on the
