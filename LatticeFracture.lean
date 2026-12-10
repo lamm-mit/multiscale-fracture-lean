@@ -182,6 +182,8 @@ import LatticeFracture.Fracture.StiffGreen
 import LatticeFracture.Fracture.WindowMoment
 import LatticeFracture.Fracture.WindowCompanion
 import LatticeFracture.Fracture.WindowElim
+import LatticeFracture.Fracture.GreenRemBound
+import LatticeFracture.Fracture.TipMultiple
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
