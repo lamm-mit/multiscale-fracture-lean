@@ -1,0 +1,33 @@
+import LatticeFracture.Analytic.RootBounds
+import LatticeFracture.Fracture.CubicTest
+import LatticeFracture.WienerHopf.SoftG3
+
+namespace LatticeFracture
+open Real
+
+theorem ref_va_end {k a : ℝ} (hk : 0 < k) :
+    |compV k (k / (10256 / 10000) ^ 2) (10256 / 10000) a (cubT 10 1 0 (a + 1))
+        (cubT1 10 1 0 (a + 1)) (cubT2 10 1 0 (a + 1)) (cubT3 10 0) (a + 1) - 42683 / 100000|
+      ≤ 1 / 10000 := by
+  have c1 := cos_le_octic (x := 10256 / 10000) (by norm_num)
+  have c2 := cos_ge_sextic (x := 10256 / 10000) (by norm_num)
+  have s1 := sin_le_nonic (x := 10256 / 10000) (by norm_num)
+  have s2 := sin_ge_septic (x := 10256 / 10000) (by norm_num)
+  have e : compV k (k / (10256 / 10000) ^ 2) (10256 / 10000) a (cubT 10 1 0 (a + 1))
+        (cubT1 10 1 0 (a + 1)) (cubT2 10 1 0 (a + 1)) (cubT3 10 0) (a + 1)
+      = (1 / (10256 / 10000 : ℝ) ^ 2) * (81 / 100) - (1 / (10256 / 10000 : ℝ) ^ 2) ^ 2 * (2 / 100)
+        - ((1 / (10256 / 10000 : ℝ) ^ 2) * 1 - (1 / (10256 / 10000 : ℝ) ^ 2) ^ 2 * (2 / 100))
+            * cos (10256 / 10000)
+        - ((1 / (10256 / 10000 : ℝ) ^ 2) * (-(2 / 10))) * (sin (10256 / 10000) / (10256 / 10000)) := by
+    unfold compV compP cubT cubT1 cubT2 cubT3
+    have hk' := hk.ne'
+    have h1 : a + 1 + 1 - (a + 1) = 1 := by ring
+    have h2 : a + 1 - (a + 1) = 0 := by ring
+    have h3 : (10256 / 10000 : ℝ) * (a + 1 - a) = 10256 / 10000 := by ring
+    rw [h1, h2, h3]
+    field_simp
+    ring
+  rw [e, abs_le]
+  norm_num at c1 c2 s1 s2 ⊢
+  constructor <;> nlinarith
+end LatticeFracture

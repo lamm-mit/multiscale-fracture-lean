@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3540 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3541 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -983,7 +983,8 @@ second remains open:
    (`compV_cos`) and the oscillator kernel (`sin_cos_wave`).
    `Analytic/WaveKernel`: a kernel on a bond behind the tip against the strain of the
    harmonic crack is the drift times `∫K - ρ∫K cos(χ - ξ₁(t - 1/2))` up to the evanescent
-   rest (`SupKData.kernel_strain_wave`); mass of the companion (`compV_integral`).
+   rest (`SupKData.kernel_strain_wave`); mass of the companion (`compV_integral`,
+   `cubT_shift_integral`).
    `Analytic/Lipschitz`: dependence on the parameters, for evaluation at reference values:
    the wave integral is Lipschitz in phase and wave number (`wave_lipschitz`), a driven
    oscillator at rest is bounded by the response to a constant drive (`osc_abs_le`), and the

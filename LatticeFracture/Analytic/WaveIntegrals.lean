@@ -123,4 +123,28 @@ theorem compV_integral {k b ω a : ℝ} {ψ ψ1 ψ2 ψ3 : ℝ → ℝ} (hk : k �
   have h := compV_cos (a := a) hk hω hωb hψ hψ1 hψ2 hψ3 0 0 p q
   simpa [waveG] using h
 
+/-- The mass of the shifted cubic test function over the window. -/
+theorem cubT_shift_integral (L α β a : ℝ) (hL : L ≠ 0) :
+    ∫ t in a..(a + 1), cubT L α β (a + 1) (t + 1)
+      = α * (1 - 1 / L + 1 / (3 * L ^ 2)) + β * (1 / 2 - 2 / (3 * L) + 1 / (4 * L ^ 2)) := by
+  have hd : ∀ t : ℝ, HasDerivAt (fun t : ℝ =>
+      α * ((t - a) - (t - a) ^ 2 / L + (t - a) ^ 3 / (3 * L ^ 2))
+        + β * ((t - a) ^ 2 / 2 - 2 * (t - a) ^ 3 / (3 * L) + (t - a) ^ 4 / (4 * L ^ 2)))
+      (cubT L α β (a + 1) (t + 1)) t := fun t => by
+    have h0 : HasDerivAt (fun t : ℝ => t - a) 1 t := (hasDerivAt_id t).sub_const a
+    have h2 := h0.pow 2
+    have h3 := h0.pow 3
+    have h4 := h0.pow 4
+    have h := (((h0.sub (h2.div_const L)).add (h3.div_const (3 * L ^ 2))).const_mul α).add
+      ((((h2.div_const 2).sub ((h3.const_mul 2).div_const (3 * L))).add
+        (h4.div_const (4 * L ^ 2))).const_mul β)
+    refine h.congr_deriv ?_
+    unfold cubT
+    field_simp
+    ring
+  rw [integral_eq_sub_of_hasDerivAt (fun t _ => hd t)
+    ((cubT_continuous.comp (by fun_prop : Continuous fun t : ℝ => t + 1)).intervalIntegrable _ _)]
+  field_simp
+  ring
+
 end LatticeFracture
