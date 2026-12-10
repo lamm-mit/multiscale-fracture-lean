@@ -181,6 +181,8 @@ import LatticeFracture.WienerHopf.SupTip
 import LatticeFracture.WienerHopf.AffClose
 import LatticeFracture.WienerHopf.LowDeep
 import LatticeFracture.WienerHopf.AffDeep
+import LatticeFracture.WienerHopf.TipDeep
+import LatticeFracture.WienerHopf.AffDeepTip
 import LatticeFracture.WienerHopf.WaveAmp
 import LatticeFracture.WienerHopf.StrainWave
 import LatticeFracture.Fracture.WindowOsc

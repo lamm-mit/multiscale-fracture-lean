@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3456 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3470 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -927,6 +927,14 @@ second remains open:
    vertex values built from the strain of the switch bond, the strain of the bond at the
    right end of the window and the range of the drive (`AffSol.window_dirichlet_le`,
    `AffSol.window_strain_le`, `AffSol.window_strain_ge`; float check `sim/spec_bvp.py`).
+   `WienerHopf/TipDeep` and `AffDeepTip` put the tip part of the force response on the line
+   `Im ξ = -7/2` as well: the function carrying it is bounded there with the piecewise symbol
+   bound (`WHData.scaled_invT35`, `StepForce.sfF_line35_decay_sharp`, `affForce_line35`,
+   `affConv_le35`), and `aff_right_close35c` states the closeness to the harmonic crack right
+   of the window with both rests on the deeper line; the convolution rest is about six times
+   smaller than in `aff_right_close35` (float check with every rest term at its Lean
+   constant: `sim/spec_conv.py`, margins about 5 percent at both trial positions for
+   `w/c = 0.975`).
    Float check of the complete
    bound system with these inequalities: `sim/bootstrap3c.py`, `sim/bootstrap2s.py` (closes
    at `w/c = 0.934`, `0.95`, `0.975` with margins of 3 to 10 percent; not yet a theorem).
