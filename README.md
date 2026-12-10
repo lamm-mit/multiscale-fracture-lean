@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 2977 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3027 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -748,13 +748,30 @@ the same to seven digits when the load is tripled; the wake is flat at `1.0667 d
 
 **Existence without hypotheses is now proved for one parameter set**, by a different,
 computer-assisted route (next section, `supersonic_crack_exists`). The two hypotheses of
-`supersonic_crack_of_uniqueness_and_signs` are not used there, and in the generality of this
-section (all `0 < k₁ < m w² < k`, all crossing bonds) they remain unproved:
+`supersonic_crack_of_uniqueness_and_signs` are not used there. In the generality of this
+section (all `0 < k₁ < m w² < k`, all crossing bonds) the first is now proved and the
+second remains open:
 
 1. *Uniqueness of the linear two-switch problem* (glue ends at the tip, stiffness switches at
-   `ηs`, no offset). An energy identity gives zero wake strain, zero strain at the crossing
-   and zero tip displacement for such a solution, but not yet that it vanishes.
-2. *The sign pattern of the bond strains* of the resulting profile.
+   `ηs`, no offset): **proved**, `FixedSol.eq_zero` (`Fracture/EnergyUnique`) and
+   `SupWH.linear_unique` (`WienerHopf/SuperUnique`), for every `k₁ < k`, every `k_p > 0`,
+   every crossing bond and every speed with `k₁ < m w²`. No smallness and no kernel bound
+   enters. The proof: the energy balance of such a solution reads
+   `(m w² - k₁) ε² + (k - k₁) e(ηs)² + k_p U(0)² = 0` (`FixedSol.energy_eq`; wake, softening
+   bond and glue are three sinks of one sign), so the wake strain, the strain at the
+   crossing and the tip displacement vanish. Then the acceleration has no jump, so the
+   derivative of the solution is again a solution of the same problem
+   (`FixedSol.deriv_sol`) and the balance applies to it, and so on: every derivative
+   vanishes at the tip. Since `U'' = (lattice operator) U / (m w²)`, the even derivatives
+   are bounded by `Mⁿ sup |U|`, and Taylor's formula gives `U ≡ 0`.
+   Consequence, `supersonic_crack_of_signs`: for every crossing bond `ηs ≤ 0` and every
+   `d_on` the linear problem has exactly one solution, and it is a steady supersonic crack
+   as soon as its bond strains have the sign pattern.
+2. *The sign pattern of the bond strains* of the resulting profile (open in this generality;
+   this is the target of the analytic proof over a speed range). First tools for it:
+   `lap_symbol_forcedOff` (`WienerHopf/Forced`) and `ForcedCrack.wienerHopf_equation`
+   (`WienerHopf/ForcedCrack`), the Wiener–Hopf equation of the stiff crack with the
+   softening written as a force behind the tip.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
 selected by the load-independent tip state; the theorem does not select them.
