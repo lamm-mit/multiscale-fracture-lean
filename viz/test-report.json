@@ -1,0 +1,68 @@
+{
+  "full_fixture": {
+    "type": "Synthetic Lean text recreated from prior source inventory; not actual checkout",
+    "modules": 445,
+    "imports": 631,
+    "source_declarations": 1085,
+    "styles_generated": 32,
+    "all_named_element_counts_and_label_assertions_passed": true
+  },
+  "future_fixture": {
+    "type": "Independent small source graph Target\u2192Middle\u2192Potential",
+    "modules": 3,
+    "imports": 2,
+    "source_declarations": 3,
+    "adaptive_styles_generated": 32,
+    "all_named_element_counts_and_label_assertions_passed": true
+  },
+  "progressive_animation": {
+    "validated_445_module_tailored_svg": true,
+    "validated_445_module_generic_svg": true,
+    "actual_5_second_mp4_from_small_fixture": true,
+    "dependency_order_validation": true
+  },
+  "source_tests": {
+    "nested_comments_and_declaration_parser": true,
+    "arbitrary_target_potential_closure": true,
+    "clean_git_fixture_commit_metadata": true,
+    "dirty_git_fixture_rejected": true
+  },
+  "limitations": "Actual Lean files read remotely and blob equality checked against current main; real local Git checkout not available in cloud. Render and movie tests use the reconstructed current-source inventory fixture and independent small Git fixtures. No Lean kernel build, timing/performance claim, or scientific proof validation.",
+  "current_source_read": {
+    "read_commit": "014235b98b0caf4462888cb68480c870f5f91fb7",
+    "comparison_main_commit": "335bf146c586be7e7c23f41979d46882c58c940a",
+    "method": "Read all target-closure Lean file contents via authorized GitHub connector at the pinned commit, parse equivalent comment-aware inventory, independently compare Python parser on eight complete real Lean files, then reconstruct text fixture from exact extracted import/declaration inventory. All closure blob SHAs matched comparison main tree.",
+    "closure_modules": 445,
+    "local_imports": 631,
+    "named_source_declarations": 1098,
+    "source_fetch_errors": 0,
+    "missing_local_imports": 0,
+    "comparison_tree_blob_differences": 0,
+    "python_real_file_cross_checks": 8,
+    "fresh_inventory_svg_variants": 32,
+    "exact_graph_membership_validation": "passed for every variant",
+    "all_four_movie_modes_structural_validation": "passed",
+    "selected_import_path_modules": 33
+  },
+  "movie_smoke": {
+    "fixture": "independent three-module graph",
+    "modes": [
+      "portrait",
+      "landscape",
+      "cinematic",
+      "zoom"
+    ],
+    "outputs_verified_by_ffprobe": 4,
+    "duration_seconds": 5,
+    "codec": "H.264"
+  },
+  "static_export_smoke": {
+    "fixture": "independent three-module graph",
+    "formats": [
+      "png",
+      "svg",
+      "pdf"
+    ],
+    "status": "passed"
+  }
+}

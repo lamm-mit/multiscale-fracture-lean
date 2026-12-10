@@ -1,0 +1,166 @@
+"""Astra's two original atlas layouts. Run python design.py; then render using Inkscape."""
+import json, math, re, hashlib, collections, functools, sys, random
+from pathlib import Path
+from xml.sax.saxutils import escape
+import numpy as np
+from scipy.interpolate import CubicSpline
+HERE=Path(__file__).parent
+D=json.loads((HERE/'modules_full.json').read_text()); DECL=json.loads((HERE/'declarations.json').read_text())
+P='LatticeFracture.'; root=P+'Range.Interval'; pot=P+'Atomistic.Potential'; S=set()
+def visit(a):
+ if a in S:return
+ S.add(a)
+ for b in D[a]:
+  if b in D:visit(b)
+visit(root)
+edges=[(a,b) for a in sorted(S) for b in D[a] if b in S]
+@functools.lru_cache(None)
+def depth(a):return 1+max((depth(b) for b in D[a] if b in S),default=-1)
+@functools.lru_cache(None)
+def path(a):
+ if a==pot:return [a]
+ paths=[path(b) for b in D[a] if b in S];paths=[t for t in paths if t];return ([a]+max(paths,key=len)) if paths else []
+chain=path(root); trace=set(zip(chain,chain[1:]))
+def noise(tag):return int.from_bytes(hashlib.sha256(str(tag).encode()).digest()[:5],'big')/2**40
+def vec(x,y):return np.array([x,y],float)
+def unit(p):return p/max(np.linalg.norm(p),1.e-10)
+def norm(t):return vec(-t[1],t[0])
+def fam(n):
+ s=n.split('.');return s[2] if len(s)==4 and s[1]=='Range' else None
+families=[fam(n) for n in D[root]]; fidx={f:i for i,f in enumerate(families)}; ctags=[a.split('.')[-1] for a in chain if fam(a)]
+def rgb(h):return np.array([int(h[i:i+2],16) for i in (0,2,4)])
+def col(a,b,t):return '#'+''.join('%02x'%int(x) for x in np.clip(rgb(a.lstrip('#'))*(1-t)+rgb(b.lstrip('#'))*t,0,255))
+def xy(p):return '%.2f,%.2f'%tuple(p)
+def smooth(points):return CubicSpline(np.linspace(0,1,len(points)),np.array(points),bc_type='natural',axis=0)
+def cubic(a,b,c,d,t):
+ t=np.asarray(t)[:,None];return (1-t)**3*a+3*t*(1-t)**2*b+3*t*t*(1-t)*c+t**3*d
+def ck(a,b,c,d):return 'M%s C%s %s %s'%(xy(a),xy(b),xy(c),xy(d))
+def line(points):return 'M'+' L'.join(xy(z) for z in points)
+def side_points(xs,rs):
+ tan=np.gradient(xs,axis=0);perp=np.stack([-tan[:,1],tan[:,0]],axis=1);perp/=np.maximum(.00001,np.linalg.norm(perp,axis=1)[:,None]);offs=perp*rs[:,None];return line(np.concatenate([xs+offs,(xs-offs)[::-1]]))+' Z'
+def portrait(geometry, theme):
+ name=geometry+'-'+theme; nervous=geometry=='dendrite'; W,H=1130,1560
+ palettes={
+ 'aurora':('#07121a','#f4f2eb','#fff0bc','44c8ab 7edfb3 b8da6f eccb66 f0a75b e28163 ec8aab ba8cdb 899fe9 5bc5e6 3ae5da 9ad9ae','#80d6c7','#77bbdc'),
+ 'chromatin':('#111018','#f4edf7','#ffe6a4','83a0df 9789d2 b78ad4 d985c7 e18aa9 eb8e7f e9a96e f5cd8d bbd7ad 76c9c1 6cb8dc 79a7dc','#d389df','#7cb9d9'),
+ 'solar':('#090909','#f4f1ea','#f9f6ec','d28a4c e4b866 e0ca8d f3d87d da9154 e77359 dc7c86 ebb3ae a0d8b9 77cbc6 79bacf 99d5d9','#ce9571','#91bfbe'),
+ 'mineral':('#ffffff','#243d40','#603316','276763 45845a 769037 a58b29 b07121 ab4f30 bc6173 885a8e 5e5b9c 4c7494 246d86 287877','#307877','#4d7587'),
+ 'orchid':('#fffdfa','#393047','#7d244b','396e92 4b67a9 746ca9 9468a6 b2659d ba5d87 bb6956 b58245 9d8d48 5a8a70 30827a 377b9b','#885580','#4f7e95')
+ }
+ bg,fg,white,colorstr,stem,secondary=palettes[theme]; colors=colorstr.split();light=theme in ('mineral','orchid')
+ N={};T={};C={};guides={};phase={}
+ rpos=vec(566,204) if nervous else vec(565,192)
+ low=lambda t:vec(556+34*math.sin(t*8+.7)+18*math.sin(t*16+1.7),1400-715*t) if nervous else vec(563+81*math.sin(t*10.2+.7)+27*math.sin(t*22+.7),1395-715*t)
+ N[root]=rpos;T[root]=vec(0,1);C[root]=white
+ # Construct smoothly undulating fibers with asymmetry and true separate certificate chains.
+ for g,i in fidx.items():
+  # assign first chain near center, then alternate left/right outwards
+  xi=[5,0,9,1,10,2,11,3,8,4,7,6][i]
+  u=(xi-5.5)/5.5;a=noise(g)*2*math.pi
+  def fiber(t):
+   t=np.asarray(t);fade=np.sin(np.pi*t)**.5; mid=np.sin(np.pi*t*.92)**.60
+   if nervous:
+    x=rpos[0]+u*(65*t+302*mid)+19*np.sin(t*14+a)*fade+13*np.sin(t*28+a*2)*fade+5*np.sin(t*57+a*.7)*fade
+    y=rpos[1]+500*t+35*abs(u)*np.sin(np.pi*t)+8*np.sin(t*13+a)*fade
+   else:
+    x=rpos[0]+u*(63*t+278*mid)+(.5+.5*abs(u))*73*np.sin(t*11+a)*fade+25*np.sin(t*22+a)*fade
+    y=rpos[1]+510*t+36*np.sin(t*12+a)*fade+11*np.sin(t*24+a)*fade
+   return np.stack([x,y],axis=-1)
+  tp=np.linspace(0,1,200);guides[g]=CubicSpline(tp,fiber(tp),axis=0)
+  for j,tag in enumerate(ctags):
+   n=P+'Range.'+g+'.'+tag;t=.065+.935*j/(len(ctags)-1);N[n]=guides[g](t);T[n]=unit(guides[g](t,1));C[n]='#'+colors[xi];phase[n]=t
+  data=[z for z in sorted(S) if fam(z)==g and z.split('.')[-1] not in ctags]
+  base=N[P+'Range.'+g+'.Defs']
+  for j,n in enumerate(data):
+   # Distribute the supporting modules between the major fibers and the middle ganglia.
+   t=.47+.38*j/(len(data)-1);b=guides[g](t);jj=(j%3)-1
+   if nervous:
+    N[n]=vec(.7*b[0]+.3*base[0]+jj*17+u*30,690+105*noise(n)+j*10+30*math.sin(a+j*.5))
+   else:
+    N[n]=vec(580+(.70*(b[0]-580))+95*math.sin(a+j*.41),640+180*noise(n)+j*6)
+   T[n]=unit(vec(1.5*math.sin(j*.57+a),1)); C[n]=col(colors[xi],stem,.14)
+ # Scatter lower branches by import-depth and family; highlight the selected backbone.
+ levels=collections.defaultdict(list)
+ for n in sorted(S):
+  if n not in N:levels[depth(n)].append(n)
+ for dep,nodes in levels.items():
+  t=max(0,min(1,(dep-1)/29));b=low(t);remain=[n for n in nodes if n not in chain]
+  for n in nodes:
+   family=n.split('.')[1];h=noise(n);k=noise(n+'?')
+   if n in chain:N[n]=b+vec(0,(h-.5)*6)
+   else:
+    idx=remain.index(n);u=(idx+.5)/max(1,len(remain));sign=(-1 if idx%2 else 1)
+    slot=(.40+u*.6) if len(remain)>1 else .7
+    avail=(75+187*np.sin(np.pi*(.17+t*.84))**2)
+    if family=='Period' and sign==1:color=secondary
+    else:color=stem
+    x=(sign*avail*slot)+(h-.5)*38
+    if not nervous:x+=40*math.sin(t*9+idx*1.63)
+    N[n]=b+vec(x,(k-.5)*30)
+   if n in chain:C[n]=white
+   else:C[n]=col(stem,secondary,.25+.68*h)
+   T[n]=unit(vec(0,-1)+vec((k-.5)*1.8,0))
+ N[pot]=vec(560,1404);C[pot]=white
+ def svgpath(d,fill,stroke,w,opacity,ti=''):
+  return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{w:.2f}" opacity="{opacity:.3f}" stroke-linecap="round" stroke-linejoin="round">'+(f'<title>{escape(ti)}</title>' if ti else '')+'</path>'
+ def circ(p,r,c,op=1,ti=''):
+  return f'<circle cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="{r:.2f}" fill="{c}" opacity="{op:.2f}">'+(f'<title>{escape(ti)}</title>' if ti else '')+'</circle>'
+ svg=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><title>Supersonic Fracture</title><rect width="{W}" height="{H}" fill="{bg}"/>']
+ # Edge curves get deliberately distinct bundling controls, with no added connections.
+ records=[]
+ for a,b in edges:
+  p,q=N[a],N[b];dv=q-p;l=np.linalg.norm(dv);ga,gb=fam(a),fam(b);s=noise(a+b);hi=(a,b) in trace
+  if a==root and gb or (ga==gb and ga and a in phase and b in phase):
+   t1,t2=phase.get(a,0),phase[b];ps=guides[ga or gb](np.linspace(t1,t2,40));color=C[b];w=3.4+2.1*s
+  else:
+   if ga and gb and ga==gb:
+    direction=unit(dv);turn=(-1 if s>.5 else 1)
+    c=p+.27*dv+turn*.30*norm(dv)
+    d=q-.25*dv+turn*.22*norm(dv)
+   elif hi:
+    c=p+vec((q[0]-p[0])*.12+(.18*l)*math.sin(s*12),.57*(q[1]-p[1]));d=q-vec((q[0]-p[0])*.18+(.14*l)*math.sin(s*12),.37*(q[1]-p[1]))
+   elif ga and not gb:
+    # Organic channel to the lower mathematical operator modules
+    sign=np.sign(dv[0]) or 1
+    c=p+vec(sign*(40+30*s),l*.27)
+    d=q-vec(sign*(44+45*s),l*.24)
+   else:
+    turn=(-1 if s>.53 else 1);v=norm(dv)
+    c=p+.25*dv+v*turn*(.32+.17*s)
+    d=q-.27*dv+v*turn*(.20+.24*s)
+   ps=cubic(p,c,d,q,np.linspace(0,1,max(28,min(64,int(l/4)))));color=C[a];w=(1.65+1.95*s) if ga else (1.6+2*s)
+  if hi:color=white;w+=2
+  records.append((a,b,ps,color,w,hi,s))
+ # Dim glows accumulate around exact edge paths and variable thickness renders organic fibers.
+ for a,b,ps,color,w,hi,s in records:
+  svg.append(svgpath(line(ps),'none',color,w*(4.2 if nervous else 4.6),(.028 if light else .042) if not hi else (.035 if light else .08)))
+ for a,b,ps,color,w,hi,s in sorted(records,key=lambda x:(x[5],len(x[2]))):
+  t=np.linspace(0,1,len(ps));rad=w*(.39+.18*np.cos(t*2*math.pi+s*2)+.25*np.sin(t*math.pi)**2);cc=col(color,bg,.14) if light else col(color,'#ffffff',.16 if nervous else .10)
+  svg.append(svgpath(side_points(ps,rad),color,'none',0,.79 if not hi else .96,a+' imports '+b))
+  if hi or w>2.3:svg.append(svgpath(line(ps),'none',cc,w*.25,.83 if hi else .51))
+ # One declaration branch per source declaration, smoothly curved and independently identifiable.
+ for n in sorted(S):
+  p=N[n];tan=unit(T[n]);norm_=norm(tan);dec=DECL.get(n,[])
+  for j,th in enumerate(dec):
+   s=noise(n+th);h=noise(th+n);sign=(-1 if j%2==0 else 1)
+   le=(10+23*s+min(12,len(dec))*.65)
+   theta=unit(sign*norm_*(.65+.5*s)+tan*(.2+.85*h));q=p+le*theta
+   d=q-.34*le*theta+.04*le*norm_;c=p+.31*le*tan+.07*le*norm_*sign
+   color=col(C[n],fg,.10+.16*h) if light else col(C[n],'#f4ecd6',.14+.38*h);svg.append(svgpath(ck(p,c,d,q),'none',color,.62+1.12*h,.88,n+' contains '+th));svg.append(circ(q,.8+h*.76,color,.92))
+ # Nodes including endpoint circles, each grounded in a module.
+ for n in sorted(S,key=lambda x:x in chain):
+  p=N[n];r=2.5+.32*min(5,math.sqrt(len(DECL.get(n,[]))))+(.4 if n in chain else 0)
+  if n in (root,pot):r=6
+  svg.append(circ(p,r+.7,bg,.9));svg.append(circ(p,r,C[n],.98,n));svg.append(circ(p-vec(.2,.31)*r,r*.34,white,.72))
+ # Use color for concise labels and keep gutters quiet. No secondary headings or subtitle.
+ title='SUPERSONIC FRACTURE';svg.append(f'<text x="{W/2}" y="115" text-anchor="middle" fill="{fg}" font-family="Helvetica,Arial,Liberation Sans,sans-serif" font-size="44" font-weight="600" letter-spacing="1.4">{title}</text>')
+ specs=[('Range.Interval','Macroscopic scale',150,True),('Range.Bp4.Box','Interval certificates',255,False),('Range.Stable','Perturbation bounds',654,True),('Range.Resolvent','Resolvent theory',610,False),('Period.Assemble','Nonlinear dynamics',791,True),('Period.SignWindow','Admissibility',778,False),('Range.Contract','Contraction theory',1100,True),('Period.FixedPt','Fixed-point theory',1190,False),('Period.ExpTail','Operator exponential',1285,True),('Period.KOp','Bounded operators',1358,False),('Atomistic.Potential','Atomistic scale',1470,True)]
+ for n,label,y,left in specs:
+  n=P+n;a=N[n];x=68 if left else W-68;edge=vec((220 if left else W-220),y+9);c1=a+vec((edge[0]-a[0])*.51,0);c2=edge-vec((edge[0]-a[0])*.23,0);color=white if n in (root,pot) else col(C[n],fg,.18)
+  svg.append(svgpath(ck(a,c1,c2,edge),'none',color,.95,.66));svg.append(circ(edge,1.8,color,.81))
+  svg.append(f'<text x="{x}" y="{y}" text-anchor="{"start" if left else "end"}" fill="{color}" font-family="Helvetica,Arial,Liberation Sans,sans-serif" font-size="18" font-weight="500">{label}</text>')
+ for n in (root,pot):
+  a=N[n];svg.append(f'<circle cx="{a[0]:.1f}" cy="{a[1]:.1f}" r="11" fill="none" stroke="{white}" stroke-width="1.2"/>')
+ svg.append('</svg>');(HERE/(name+'.svg')).write_text(''.join(svg))
+for n in ('dendrite','protein-fibers'):
+ for theme in ('aurora','chromatin','solar','mineral','orchid'):portrait(n,theme)
