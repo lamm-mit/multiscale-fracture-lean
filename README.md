@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3544 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3562 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -1002,6 +1002,12 @@ second remains open:
    companion of a cubic and the wave integral of the oscillator kernel are explicit in the
    sines and cosines of the phase, the wave number and the frequency
    (`window_wave_integral`, `window_mass`, `window_sin_wave`).
+   `Analytic/Taylor12` (Taylor bounds of cosine and sine to degree 13), `Analytic/RefTools`
+   (`compV_end`, `compV1_end`, `mul_enclosure`) and the generated `Analytic/Ref975`
+   (`sim/gen/gen_ref.py`): reference values of the piece around `w/c = 0.975` (sines and
+   cosines at the reference points to `1e-7`, end values of the two basis companions to
+   `1e-6`).  By Markus's decision the last numeric step is done on speed pieces of width
+   `0.001` as internal cases of one general proof.
    Float check of the complete
    bound system with these inequalities: `sim/bootstrap3c.py`, `sim/bootstrap2s.py` (closes
    at `w/c = 0.934`, `0.95`, `0.975` with margins of 3 to 10 percent; not yet a theorem).

@@ -219,6 +219,9 @@ import LatticeFracture.Analytic.Lipschitz
 import LatticeFracture.Analytic.Phase
 import LatticeFracture.Analytic.Beta975
 import LatticeFracture.Analytic.WindowWave
+import LatticeFracture.Analytic.Taylor12
+import LatticeFracture.Analytic.RefTools
+import LatticeFracture.Analytic.Ref975
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
