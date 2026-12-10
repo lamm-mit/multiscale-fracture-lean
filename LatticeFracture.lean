@@ -207,6 +207,7 @@ import LatticeFracture.WienerHopf.HarmMomentum
 import LatticeFracture.Fracture.RestBound
 import LatticeFracture.Fracture.Closure
 import LatticeFracture.Fracture.CrossingBounds
+import LatticeFracture.Fracture.WindowBounds
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
