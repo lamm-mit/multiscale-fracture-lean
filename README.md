@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3511 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3516 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -971,6 +971,10 @@ second remains open:
    `Analytic/WaveForm`: the strain of the harmonic crack behind the tip as drift times
    `1 - ρ cos(χ - ξ₁(s + 1/2))` (`SupKData.strain_wave_cos`) with the exact relative amplitude
    `ρ² k (2bξ₁ - 2k sin ξ₁) ζ₁² = 2bξ₁ (k - b)(ζ₁² - ξ₁²)` (`SupKData.waveRho_sq`).
+   `Analytic/Rho975`: with the dispersion relation the amplitude formula has no small
+   difference of parameters left (`SupKData.waveRho_sq_xi`); on `0.974 ≤ w/c ≤ 0.976`:
+   `0.7415 ≤ ρ ≤ 0.7718` (`Piece975.rho_bounds`) and tip value between `0.4286` and `0.4715`
+   times the drift (`Piece975.tip_bounds`).
    Float check of the complete
    bound system with these inequalities: `sim/bootstrap3c.py`, `sim/bootstrap2s.py` (closes
    at `w/c = 0.934`, `0.95`, `0.975` with margins of 3 to 10 percent; not yet a theorem).
