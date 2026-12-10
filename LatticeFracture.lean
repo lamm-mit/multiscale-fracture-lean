@@ -140,6 +140,8 @@ import LatticeFracture.WienerHopf.Forced
 import LatticeFracture.WienerHopf.ForcedCrack
 import LatticeFracture.Fracture.EnergyUnique
 import LatticeFracture.WienerHopf.SuperUnique
+import LatticeFracture.Fracture.EnergyAffine
+import LatticeFracture.WienerHopf.SuperBalance
 import LatticeFracture.Period.Supersonic
 import LatticeFracture.Range.P0.Point
 import LatticeFracture.Range.B0.Box

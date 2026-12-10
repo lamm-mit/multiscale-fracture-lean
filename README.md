@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3027 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3042 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -771,7 +771,14 @@ second remains open:
    this is the target of the analytic proof over a speed range). First tools for it:
    `lap_symbol_forcedOff` (`WienerHopf/Forced`) and `ForcedCrack.wienerHopf_equation`
    (`WienerHopf/ForcedCrack`), the Wiener–Hopf equation of the stiff crack with the
-   softening written as a force behind the tip.
+   softening written as a force behind the tip. Two exact balances that hold for *every*
+   crossing bond, also when the strain there is not `d_on` (`AffSol.energy_eq`,
+   `AffSol.momentum_eq` in `Fracture/EnergyAffine`; for the solution of the theorem
+   `SupWH.balances` in `WienerHopf/SuperBalance`): energy,
+   `(m w² - k₁) ε² + (k - k₁) (e(ηs) - d_on)² + k_p U(0)² = (k - k₁) d_on²`, and momentum,
+   `(m w² - k₁) ε = (k - k₁) d_on + k_p ∫₀^∞ U`. Together with the tip relation between
+   `∫₀^∞ U` and `U(0)` they confine the pair (tip stretch, strain at the crossing) to an
+   ellipse whose leftmost point is the crack.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
 selected by the load-independent tip state; the theorem does not select them.
