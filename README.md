@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3294 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3306 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -861,7 +861,15 @@ second remains open:
    (`AffSol.tip_split`): `U = c · Re UcF + Re(cTip · UcF)` + free response of the deficit force
    + convolution term, with `affFree_le` (free response right of the window, decaying like
    `e^{-3(η - ηs - 1)}`) and `affConv_le` (convolution term, every `η`).
-   Not yet proved: explicit numbers for these bounds, and with them the bound `δ` for the constructed
+   Explicit constants of the harmonic crack itself: `AheadBound` (the profile ahead of the tip
+   is largest at the tip, `WHData.re_UcF_ahead_le`; the tip value from the exact resistance,
+   `WHData.tip_value_sq`; the slope ahead of the tip, `WHData.U1cF_ahead_le`), `HarmWave`
+   (the wave behind the tip with coefficients `k_p U⁺(±ξ₁)/(2bξ₁ - 2k sin ξ₁)`,
+   `SupKData.wake_wave`) and `HarmSlope` (real form of the slope, `SupKData.slope_real`;
+   `U⁺(ξ₁) = iβ/(ξ₁ + iβ)` up to 18.3%, `SupKData.Up_xi_close`; strain slope of a bond behind
+   the tip, `SupKData.strain_slope_model`). Checks against the solver: `sim/hslope.py`,
+   `sim/hwave.py`.
+   Not yet proved: the bound `δ` for the constructed
    solution, the position of the switch bond, and with them the sign pattern.
 
 The speed `w` and the crossing bond `ηs` are parameters here. In the simulation they are
