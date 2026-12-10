@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3291 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3294 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -857,6 +857,10 @@ second remains open:
    force on the lower line (jump `(k - k₁)(e(ηs) - d)` and strain slopes), and `UcFReal` shows
    that the harmonic crack profile of the glue `k/10` data is real-valued
    (`SupKData.UcF_im`, from the reflection symmetry `SupKData.LpS_symm` of the plus factor).
+   `AffTip` puts these together for a solution with crossing bond `ηs ≤ -1`
+   (`AffSol.tip_split`): `U = c · Re UcF + Re(cTip · UcF)` + free response of the deficit force
+   + convolution term, with `affFree_le` (free response right of the window, decaying like
+   `e^{-3(η - ηs - 1)}`) and `affConv_le` (convolution term, every `η`).
    Not yet proved: explicit numbers for these bounds, and with them the bound `δ` for the constructed
    solution, the position of the switch bond, and with them the sign pattern.
 
