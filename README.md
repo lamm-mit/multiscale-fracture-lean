@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3336 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3341 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -891,6 +891,9 @@ second remains open:
    a cubic test function (`greenRem_cubic`, `greenRem_abs_le`), the matched one-function form
    (`AffSol.window_single`) and a two-sided bound of the multiple from one-sided bounds of
    the wake strain (`AffSol.multiple_bounds`).
+   `Fracture/StrainTent` (`tent_hasDerivAt`, `AffSol.strain_tent`, `AffSol.strain_tent_m`)
+   integrates the slope formula from far behind: behind the tip the strain times `m w²` is the
+   tent average of the bond forces plus `k_p ∫₀^∞ U` (float check `sim/wakeform.py`).
    Not yet proved: the bound `δ` for the constructed
    solution, the position of the switch bond, and with them the sign pattern.
 
