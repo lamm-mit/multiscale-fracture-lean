@@ -5,7 +5,7 @@ pair potential to crack initiation and crack speed, for the harmonic and the bih
 potential.
 
 * Lean `v4.36.0`, Mathlib `v4.36.0`.
-* 3486 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
+* 3490 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
 * Build: `lake build`.
@@ -950,6 +950,10 @@ second remains open:
    rest on `[-1, 2]` only (`AffSol.momentum_rest`).  This fixes the sign of `ε`, which the
    energy ellipse cannot; the float iteration started from the a-priori box alone
    (`sim/spec6.py`, `EPS=2`) converges only with this relation.
+   `Fracture/RestBound` packages the rest right of the window as a decaying part plus a uniform
+   part, both linear in the strain ranges (`restFree`, `restConv`, `AffSol.rest_bound`), and
+   `Fracture/Closure` replaces an unknown finite a-priori bound by the fixed point of a
+   contraction (`affine_closure`).
    Float check of the complete
    bound system with these inequalities: `sim/bootstrap3c.py`, `sim/bootstrap2s.py` (closes
    at `w/c = 0.934`, `0.95`, `0.975` with margins of 3 to 10 percent; not yet a theorem).

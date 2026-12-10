@@ -312,4 +312,25 @@ theorem stiff_momFlux_eq_of_tendsto {k kp b : ℝ} (hb : b ≠ 0) {H H1 : ℝ �
   have := tendsto_nhds_unique (tendsto_const_nhds.congr' hev.symm) lim
   linarith
 
+/-- The same with a uniform bound `δ` of the rest on `[-1, 2]`. -/
+theorem AffSol.momentum_rest_const {k k₁ kp b ηs d ε : ℝ} {E : Set ℝ} {U U1 : ℝ → ℝ}
+    (h : AffSol k k₁ kp b ηs d ε E U U1) (hb : 0 < b) (hk : 0 ≤ k)
+    (hkp : 0 ≤ kp) (hηs : ηs ≤ -1) {H H1 : ℝ → ℝ} (hH : ∀ x, HasDerivAt H (H1 x) x)
+    (hH1 : Continuous H1) {μ c δ : ℝ}
+    (hμ : ∀ x, 0 ≤ x → x ≤ 1 → momFlux k kp b H H1 x = μ)
+    (hD : ∀ t, -1 ≤ t → t ≤ 2 → |U t - c * H t| ≤ δ) :
+    |(b - k₁) * ε - (k - k₁) * d - c * μ| ≤ δ * (2 * b + 2 * k + kp / 2) := by
+  have key := h.momentum_rest hb hk hkp hηs hH hH1 (wt := fun _ => (1 : ℝ)) continuous_const hμ
+    (fun t h1 h2 => by simpa using hD t h1 h2)
+  have e1 : ∫ x in (0 : ℝ)..1, ∫ _t in (x - 1)..(x + 1), (1 : ℝ) = 2 := by
+    simp only [intervalIntegral.integral_const, smul_eq_mul, mul_one]
+    norm_num
+  have e2 : ∫ x in (0 : ℝ)..1, ∫ _t in (0 : ℝ)..x, (1 : ℝ) = 1 / 2 := by
+    simp only [intervalIntegral.integral_const, smul_eq_mul, mul_one, sub_zero]
+    rw [integral_id]
+    norm_num
+  rw [e1, e2] at key
+  refine key.trans (le_of_eq ?_)
+  ring
+
 end LatticeFracture
