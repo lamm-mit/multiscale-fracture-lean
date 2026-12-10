@@ -43,7 +43,7 @@ theorem trig_dmx : |cos (3751 / 10000 : ℝ) - (93047099 / 100000000 : ℝ)| ≤
 
 theorem compV_a {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b = k) :
     |compV k b (641 / 625 : ℝ) a (cubT 10 1 0 (a + 1)) (cubT1 10 1 0 (a + 1))
-        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) (a + 1) - (21343099 / 50000000 : ℝ)| ≤ (1 / 1000000 : ℝ) := by
+        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) (a + 1) - (21343099 / 50000000 : ℝ)| ≤ (4 / 10000000 : ℝ) := by
   have hb : b ≠ 0 := by rintro rfl; exact hk (by rw [← hωb]; ring)
   have hq : b / k = 1 / (641 / 625 : ℝ) ^ 2 := by
     rw [← hωb]; field_simp
@@ -56,7 +56,7 @@ theorem compV_a {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b =
 
 theorem compV1_a {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b = k) :
     |compV1 k b (641 / 625 : ℝ) a (cubT 10 1 0 (a + 1)) (cubT1 10 1 0 (a + 1))
-        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) (a + 1) - (74530939 / 100000000 : ℝ)| ≤ (1 / 1000000 : ℝ) := by
+        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) (a + 1) - (74530939 / 100000000 : ℝ)| ≤ (4 / 10000000 : ℝ) := by
   have hb : b ≠ 0 := by rintro rfl; exact hk (by rw [← hωb]; ring)
   have hq : b / k = 1 / (641 / 625 : ℝ) ^ 2 := by
     rw [← hωb]; field_simp
@@ -69,7 +69,7 @@ theorem compV1_a {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b 
 
 theorem compV_b {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b = k) :
     |compV k b (641 / 625 : ℝ) a (cubT 10 0 1 (a + 1)) (cubT1 10 0 1 (a + 1))
-        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) (a + 1) - (7125603 / 50000000 : ℝ)| ≤ (1 / 1000000 : ℝ) := by
+        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) (a + 1) - (7125603 / 50000000 : ℝ)| ≤ (4 / 10000000 : ℝ) := by
   have hb : b ≠ 0 := by rintro rfl; exact hk (by rw [← hωb]; ring)
   have hq : b / k = 1 / (641 / 625 : ℝ) ^ 2 := by
     rw [← hωb]; field_simp
@@ -82,7 +82,7 @@ theorem compV_b {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b =
 
 theorem compV1_b {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b = k) :
     |compV1 k b (641 / 625 : ℝ) a (cubT 10 0 1 (a + 1)) (cubT1 10 0 1 (a + 1))
-        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) (a + 1) - (19842389 / 50000000 : ℝ)| ≤ (1 / 1000000 : ℝ) := by
+        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) (a + 1) - (19842389 / 50000000 : ℝ)| ≤ (4 / 10000000 : ℝ) := by
   have hb : b ≠ 0 := by rintro rfl; exact hk (by rw [← hωb]; ring)
   have hq : b / k = 1 / (641 / 625 : ℝ) ^ 2 := by
     rw [← hωb]; field_simp
@@ -92,5 +92,201 @@ theorem compV1_b {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b 
   unfold cubT cubT1 cubT2 cubT3
   norm_num
   constructor <;> linarith [hc.1, hc.2, hs.1, hs.2]
+
+theorem mass_a {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b = k) :
+    |(∫ t in a..(a + 1), compV k b (641 / 625 : ℝ) a (cubT 10 1 0 (a + 1)) (cubT1 10 1 0 (a + 1))
+        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) t) - (15023353 / 100000000 : ℝ)| ≤ (1 / 1000000 : ℝ) := by
+  have h := window_mass (a := a) (L := 10) (α := 1) (β := 0) hk (by norm_num) hωb (by norm_num)
+  have hv := compV1_a (a := a) hk hωb
+  rw [abs_le] at hv ⊢
+  norm_num at h hv ⊢
+  constructor <;> linarith [hv.1, hv.2]
+
+theorem wave_a_p {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b = k) :
+    |(∫ t in a..(a + 1), compV k b (641 / 625 : ℝ) a (cubT 10 1 0 (a + 1)) (cubT1 10 1 0 (a + 1))
+        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) t
+        * cos (π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ) * (a + 1) - (311 / 400 : ℝ) * t)) - (-10380293 / 100000000 : ℝ)| ≤ (5 / 1000000 : ℝ) := by
+  have hW := window_wave_integral (a := a) (L := 10) (α := 1) (β := 0) hk (by norm_num) hωb
+    (311 / 400 : ℝ) (π + (5973 / 10000 : ℝ))
+  have e1 : cos (π + (5973 / 10000 : ℝ)) = -cos (5973 / 10000 : ℝ) := by rw [add_comm, cos_add_pi]
+  have e2 : sin (π + (5973 / 10000 : ℝ)) = -sin (5973 / 10000 : ℝ) := by rw [add_comm, sin_add_pi]
+  have e3 : cos (π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ)) = -cos (3437 / 2500 : ℝ) := by
+    rw [show π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ) = (3437 / 2500 : ℝ) + π by ring, cos_add_pi]
+  have e4 : sin (π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ)) = -sin (3437 / 2500 : ℝ) := by
+    rw [show π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ) = (3437 / 2500 : ℝ) + π by ring, sin_add_pi]
+  rw [e1, e2, e3, e4] at hW
+  have hV := compV_a (a := a) hk hωb
+  have hV1 := compV1_a (a := a) hk hωb
+  obtain ⟨hc1, hs1⟩ := trig_dp
+  obtain ⟨hc2, hs2⟩ := trig_dpx
+  obtain ⟨V, hVd⟩ : ∃ V : ℝ, V = compV k b (641 / 625 : ℝ) a (cubT 10 1 0 (a + 1)) (cubT1 10 1 0 (a + 1))
+        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) (a + 1) := ⟨_, rfl⟩
+  obtain ⟨V1, hV1d⟩ : ∃ V1 : ℝ, V1 = compV1 k b (641 / 625 : ℝ) a (cubT 10 1 0 (a + 1)) (cubT1 10 1 0 (a + 1))
+        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) (a + 1) := ⟨_, rfl⟩
+  obtain ⟨I, hId⟩ : ∃ I : ℝ, I = ∫ t in a..(a + 1), compV k b (641 / 625 : ℝ) a (cubT 10 1 0 (a + 1)) (cubT1 10 1 0 (a + 1))
+        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) t
+        * cos (π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ) * (a + 1) - (311 / 400 : ℝ) * t) := ⟨_, rfl⟩
+  rw [← hVd] at hW hV
+  rw [← hV1d] at hW hV1
+  rw [← hId] at hW ⊢
+  have hP1 := mul_enclosure hV1 hc1
+  have hP2 := mul_enclosure hV hs1
+  unfold cubT cubT1 cubT2 cubT3 at hW
+  rw [abs_le] at hP1 hP2 hc1 hs1 hc2 hs2 ⊢
+  norm_num at hW hP1 hP2 hc1 hs1 hc2 hs2 ⊢
+  constructor <;> linarith [hP1.1, hP1.2, hP2.1, hP2.2, hc1.1, hc1.2, hs1.1, hs1.2, hc2.1, hc2.2, hs2.1, hs2.2]
+
+theorem wave_a_m {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b = k) :
+    |(∫ t in a..(a + 1), compV k b (641 / 625 : ℝ) a (cubT 10 1 0 (a + 1)) (cubT1 10 1 0 (a + 1))
+        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) t
+        * cos (π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ) * (a + 1) - (311 / 400 : ℝ) * t)) - (-4299879 / 50000000 : ℝ)| ≤ (5 / 1000000 : ℝ) := by
+  have hW := window_wave_integral (a := a) (L := 10) (α := 1) (β := 0) hk (by norm_num) hωb
+    (311 / 400 : ℝ) (π - (5763 / 5000 : ℝ))
+  have e1 : cos (π - (5763 / 5000 : ℝ)) = -cos (5763 / 5000 : ℝ) := cos_pi_sub _
+  have e2 : sin (π - (5763 / 5000 : ℝ)) = sin (5763 / 5000 : ℝ) := sin_pi_sub _
+  have e3 : cos (π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ)) = -cos (3751 / 10000 : ℝ) := by
+    rw [show π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ) = π - (3751 / 10000 : ℝ) by ring, cos_pi_sub]
+  have e4 : sin (π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ)) = sin (3751 / 10000 : ℝ) := by
+    rw [show π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ) = π - (3751 / 10000 : ℝ) by ring, sin_pi_sub]
+  rw [e1, e2, e3, e4] at hW
+  have hV := compV_a (a := a) hk hωb
+  have hV1 := compV1_a (a := a) hk hωb
+  obtain ⟨hc1, hs1⟩ := trig_dm
+  obtain ⟨hc2, hs2⟩ := trig_dmx
+  obtain ⟨V, hVd⟩ : ∃ V : ℝ, V = compV k b (641 / 625 : ℝ) a (cubT 10 1 0 (a + 1)) (cubT1 10 1 0 (a + 1))
+        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) (a + 1) := ⟨_, rfl⟩
+  obtain ⟨V1, hV1d⟩ : ∃ V1 : ℝ, V1 = compV1 k b (641 / 625 : ℝ) a (cubT 10 1 0 (a + 1)) (cubT1 10 1 0 (a + 1))
+        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) (a + 1) := ⟨_, rfl⟩
+  obtain ⟨I, hId⟩ : ∃ I : ℝ, I = ∫ t in a..(a + 1), compV k b (641 / 625 : ℝ) a (cubT 10 1 0 (a + 1)) (cubT1 10 1 0 (a + 1))
+        (cubT2 10 1 0 (a + 1)) (cubT3 10 0) t
+        * cos (π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ) * (a + 1) - (311 / 400 : ℝ) * t) := ⟨_, rfl⟩
+  rw [← hVd] at hW hV
+  rw [← hV1d] at hW hV1
+  rw [← hId] at hW ⊢
+  have hP1 := mul_enclosure hV1 hc1
+  have hP2 := mul_enclosure hV hs1
+  unfold cubT cubT1 cubT2 cubT3 at hW
+  rw [abs_le] at hP1 hP2 hc1 hs1 hc2 hs2 ⊢
+  norm_num at hW hP1 hP2 hc1 hs1 hc2 hs2 ⊢
+  constructor <;> linarith [hP1.1, hP1.2, hP2.1, hP2.2, hc1.1, hc1.2, hs1.1, hs1.2, hc2.1, hc2.2, hs2.1, hs2.2]
+
+theorem mass_b {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b = k) :
+    |(∫ t in a..(a + 1), compV k b (641 / 625 : ℝ) a (cubT 10 0 1 (a + 1)) (cubT1 10 0 1 (a + 1))
+        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) t) - (92659 / 2500000 : ℝ)| ≤ (1 / 1000000 : ℝ) := by
+  have h := window_mass (a := a) (L := 10) (α := 0) (β := 1) hk (by norm_num) hωb (by norm_num)
+  have hv := compV1_b (a := a) hk hωb
+  rw [abs_le] at hv ⊢
+  norm_num at h hv ⊢
+  constructor <;> linarith [hv.1, hv.2]
+
+theorem wave_b_p {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b = k) :
+    |(∫ t in a..(a + 1), compV k b (641 / 625 : ℝ) a (cubT 10 0 1 (a + 1)) (cubT1 10 0 1 (a + 1))
+        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) t
+        * cos (π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ) * (a + 1) - (311 / 400 : ℝ) * t)) - (-668459 / 25000000 : ℝ)| ≤ (5 / 1000000 : ℝ) := by
+  have hW := window_wave_integral (a := a) (L := 10) (α := 0) (β := 1) hk (by norm_num) hωb
+    (311 / 400 : ℝ) (π + (5973 / 10000 : ℝ))
+  have e1 : cos (π + (5973 / 10000 : ℝ)) = -cos (5973 / 10000 : ℝ) := by rw [add_comm, cos_add_pi]
+  have e2 : sin (π + (5973 / 10000 : ℝ)) = -sin (5973 / 10000 : ℝ) := by rw [add_comm, sin_add_pi]
+  have e3 : cos (π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ)) = -cos (3437 / 2500 : ℝ) := by
+    rw [show π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ) = (3437 / 2500 : ℝ) + π by ring, cos_add_pi]
+  have e4 : sin (π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ)) = -sin (3437 / 2500 : ℝ) := by
+    rw [show π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ) = (3437 / 2500 : ℝ) + π by ring, sin_add_pi]
+  rw [e1, e2, e3, e4] at hW
+  have hV := compV_b (a := a) hk hωb
+  have hV1 := compV1_b (a := a) hk hωb
+  obtain ⟨hc1, hs1⟩ := trig_dp
+  obtain ⟨hc2, hs2⟩ := trig_dpx
+  obtain ⟨V, hVd⟩ : ∃ V : ℝ, V = compV k b (641 / 625 : ℝ) a (cubT 10 0 1 (a + 1)) (cubT1 10 0 1 (a + 1))
+        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) (a + 1) := ⟨_, rfl⟩
+  obtain ⟨V1, hV1d⟩ : ∃ V1 : ℝ, V1 = compV1 k b (641 / 625 : ℝ) a (cubT 10 0 1 (a + 1)) (cubT1 10 0 1 (a + 1))
+        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) (a + 1) := ⟨_, rfl⟩
+  obtain ⟨I, hId⟩ : ∃ I : ℝ, I = ∫ t in a..(a + 1), compV k b (641 / 625 : ℝ) a (cubT 10 0 1 (a + 1)) (cubT1 10 0 1 (a + 1))
+        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) t
+        * cos (π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ) * (a + 1) - (311 / 400 : ℝ) * t) := ⟨_, rfl⟩
+  rw [← hVd] at hW hV
+  rw [← hV1d] at hW hV1
+  rw [← hId] at hW ⊢
+  have hP1 := mul_enclosure hV1 hc1
+  have hP2 := mul_enclosure hV hs1
+  unfold cubT cubT1 cubT2 cubT3 at hW
+  rw [abs_le] at hP1 hP2 hc1 hs1 hc2 hs2 ⊢
+  norm_num at hW hP1 hP2 hc1 hs1 hc2 hs2 ⊢
+  constructor <;> linarith [hP1.1, hP1.2, hP2.1, hP2.2, hc1.1, hc1.2, hs1.1, hs1.2, hc2.1, hc2.2, hs2.1, hs2.2]
+
+theorem wave_b_m {k b a : ℝ} (hk : k ≠ 0) (hωb : (641 / 625 : ℝ) ^ 2 * b = k) :
+    |(∫ t in a..(a + 1), compV k b (641 / 625 : ℝ) a (cubT 10 0 1 (a + 1)) (cubT1 10 0 1 (a + 1))
+        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) t
+        * cos (π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ) * (a + 1) - (311 / 400 : ℝ) * t)) - (-2005611 / 100000000 : ℝ)| ≤ (5 / 1000000 : ℝ) := by
+  have hW := window_wave_integral (a := a) (L := 10) (α := 0) (β := 1) hk (by norm_num) hωb
+    (311 / 400 : ℝ) (π - (5763 / 5000 : ℝ))
+  have e1 : cos (π - (5763 / 5000 : ℝ)) = -cos (5763 / 5000 : ℝ) := cos_pi_sub _
+  have e2 : sin (π - (5763 / 5000 : ℝ)) = sin (5763 / 5000 : ℝ) := sin_pi_sub _
+  have e3 : cos (π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ)) = -cos (3751 / 10000 : ℝ) := by
+    rw [show π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ) = π - (3751 / 10000 : ℝ) by ring, cos_pi_sub]
+  have e4 : sin (π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ)) = sin (3751 / 10000 : ℝ) := by
+    rw [show π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ) = π - (3751 / 10000 : ℝ) by ring, sin_pi_sub]
+  rw [e1, e2, e3, e4] at hW
+  have hV := compV_b (a := a) hk hωb
+  have hV1 := compV1_b (a := a) hk hωb
+  obtain ⟨hc1, hs1⟩ := trig_dm
+  obtain ⟨hc2, hs2⟩ := trig_dmx
+  obtain ⟨V, hVd⟩ : ∃ V : ℝ, V = compV k b (641 / 625 : ℝ) a (cubT 10 0 1 (a + 1)) (cubT1 10 0 1 (a + 1))
+        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) (a + 1) := ⟨_, rfl⟩
+  obtain ⟨V1, hV1d⟩ : ∃ V1 : ℝ, V1 = compV1 k b (641 / 625 : ℝ) a (cubT 10 0 1 (a + 1)) (cubT1 10 0 1 (a + 1))
+        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) (a + 1) := ⟨_, rfl⟩
+  obtain ⟨I, hId⟩ : ∃ I : ℝ, I = ∫ t in a..(a + 1), compV k b (641 / 625 : ℝ) a (cubT 10 0 1 (a + 1)) (cubT1 10 0 1 (a + 1))
+        (cubT2 10 0 1 (a + 1)) (cubT3 10 1) t
+        * cos (π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ) * (a + 1) - (311 / 400 : ℝ) * t) := ⟨_, rfl⟩
+  rw [← hVd] at hW hV
+  rw [← hV1d] at hW hV1
+  rw [← hId] at hW ⊢
+  have hP1 := mul_enclosure hV1 hc1
+  have hP2 := mul_enclosure hV hs1
+  unfold cubT cubT1 cubT2 cubT3 at hW
+  rw [abs_le] at hP1 hP2 hc1 hs1 hc2 hs2 ⊢
+  norm_num at hW hP1 hP2 hc1 hs1 hc2 hs2 ⊢
+  constructor <;> linarith [hP1.1, hP1.2, hP2.1, hP2.2, hc1.1, hc1.2, hs1.1, hs1.2, hc2.1, hc2.2, hs2.1, hs2.2]
+
+theorem wave_s_p (a : ℝ) :
+    |(∫ t in a..(a + 1), sin ((641 / 625 : ℝ) * (t - a))
+        * cos (π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ) * (a + 1) - (311 / 400 : ℝ) * t)) - (-373973 / 1250000 : ℝ)| ≤ (5 / 1000000 : ℝ) := by
+  have hW := window_sin_wave (641 / 625 : ℝ) a (311 / 400 : ℝ) (π + (5973 / 10000 : ℝ))
+  have e1 : cos (π + (5973 / 10000 : ℝ)) = -cos (5973 / 10000 : ℝ) := by rw [add_comm, cos_add_pi]
+  have e2 : sin (π + (5973 / 10000 : ℝ)) = -sin (5973 / 10000 : ℝ) := by rw [add_comm, sin_add_pi]
+  have e3 : cos (π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ)) = -cos (3437 / 2500 : ℝ) := by
+    rw [show π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ) = (3437 / 2500 : ℝ) + π by ring, cos_add_pi]
+  rw [e1, e2, e3] at hW
+  obtain ⟨hc0, hs0⟩ := trig_om
+  obtain ⟨hc1, hs1⟩ := trig_dp
+  obtain ⟨hc2, hs2⟩ := trig_dpx
+  obtain ⟨I, hId⟩ : ∃ I : ℝ, I = ∫ t in a..(a + 1), sin ((641 / 625 : ℝ) * (t - a))
+        * cos (π + (5973 / 10000 : ℝ) + (311 / 400 : ℝ) * (a + 1) - (311 / 400 : ℝ) * t) := ⟨_, rfl⟩
+  rw [← hId] at hW ⊢
+  have hP1 := mul_enclosure hc0 hc1
+  have hP2 := mul_enclosure hs0 hs1
+  rw [abs_le] at hP1 hP2 hc2 ⊢
+  norm_num at hW hP1 hP2 hc2 ⊢
+  constructor <;> linarith [hP1.1, hP1.2, hP2.1, hP2.2, hc2.1, hc2.2]
+
+theorem wave_s_m (a : ℝ) :
+    |(∫ t in a..(a + 1), sin ((641 / 625 : ℝ) * (t - a))
+        * cos (π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ) * (a + 1) - (311 / 400 : ℝ) * t)) - (-14619657 / 50000000 : ℝ)| ≤ (5 / 1000000 : ℝ) := by
+  have hW := window_sin_wave (641 / 625 : ℝ) a (311 / 400 : ℝ) (π - (5763 / 5000 : ℝ))
+  have e1 : cos (π - (5763 / 5000 : ℝ)) = -cos (5763 / 5000 : ℝ) := cos_pi_sub _
+  have e2 : sin (π - (5763 / 5000 : ℝ)) = sin (5763 / 5000 : ℝ) := sin_pi_sub _
+  have e3 : cos (π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ)) = -cos (3751 / 10000 : ℝ) := by
+    rw [show π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ) = π - (3751 / 10000 : ℝ) by ring, cos_pi_sub]
+  rw [e1, e2, e3] at hW
+  obtain ⟨hc0, hs0⟩ := trig_om
+  obtain ⟨hc1, hs1⟩ := trig_dm
+  obtain ⟨hc2, hs2⟩ := trig_dmx
+  obtain ⟨I, hId⟩ : ∃ I : ℝ, I = ∫ t in a..(a + 1), sin ((641 / 625 : ℝ) * (t - a))
+        * cos (π - (5763 / 5000 : ℝ) + (311 / 400 : ℝ) * (a + 1) - (311 / 400 : ℝ) * t) := ⟨_, rfl⟩
+  rw [← hId] at hW ⊢
+  have hP1 := mul_enclosure hc0 hc1
+  have hP2 := mul_enclosure hs0 hs1
+  rw [abs_le] at hP1 hP2 hc2 ⊢
+  norm_num at hW hP1 hP2 hc2 ⊢
+  constructor <;> linarith [hP1.1, hP1.2, hP2.1, hP2.2, hc2.1, hc2.2]
 
 end LatticeFracture.Ref975

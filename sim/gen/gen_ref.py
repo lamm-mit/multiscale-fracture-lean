@@ -40,7 +40,7 @@ def cub(al,be):
     P=lambda x:b*c0(x)-b*b*c2(x); P1=lambda x:b*c1(x)-b*b*c3
     v=P(1)-P(0)*cos(w)-P1(0)*sin(w)/w; v1=P1(1)+P(0)*w*sin(w)-P1(0)*cos(w)
     return v,v1
-E6='(1 / 1000000 : ℝ)'
+E6='(4 / 10000000 : ℝ)'
 for nm,(al,be) in {'a':(1,0),'b':(0,1)}.items():
     v,v1=cub(al,be)
     for fn,end,val in (('compV','compV_end',v),('compV1','compV1_end',v1)):
@@ -58,5 +58,108 @@ for nm,(al,be) in {'a':(1,0),'b':(0,1)}.items():
   constructor <;> linarith [hc.1, hc.2, hs.1, hs.2]
 
 '''
+
+# masses and wave integrals (window coordinates x = t - a)
+import numpy as np
+xi=float(X)
+xs=np.linspace(0,1,400001)
+def kern(al,be):
+    c0=lambda y:(1-y/L)**2*(al+be*y); c1=lambda y:-(2/L)*(1-y/L)*(al+be*y)+be*(1-y/L)**2
+    c2=lambda y:2/L**2*(al+be*y)-4*be/L*(1-y/L); c3=6*be/L**2
+    P=lambda x:b*c0(x)-b*b*c2(x); P1=lambda x:b*c1(x)-b*b*c3
+    return P(xs)-P(0)*np.cos(w*xs)-P1(0)*np.sin(w*xs)/w
+EM='(1 / 1000000 : ℝ)'; EC='(5 / 1000000 : ℝ)'
+CUB='(cubT {L} {al} {be} (a + 1)) (cubT1 {L} {al} {be} (a + 1))\n        (cubT2 {L} {al} {be} (a + 1)) (cubT3 {L} {be})'
+phases={'p':('π + '+q(DP),float(DP),'dp','dpx',DP,DP+X,+1),'m':('π - '+q(DM),float(DM),'dm','dmx',DM,DM-X,-1)}
+for nm,(al,be) in {'a':(1,0),'b':(0,1)}.items():
+    K=kern(al,be); cub=CUB.format(L=L,al=al,be=be)
+    Mv=np.trapezoid(K,xs)
+    out+=f"""theorem mass_{nm} {{k b a : ℝ}} (hk : k ≠ 0) (hωb : {q(W)} ^ 2 * b = k) :
+    |(∫ t in a..(a + 1), compV k b {q(W)} a {cub} t) - {q(rnd(Mv,8))}| ≤ {EM} := by
+  have h := window_mass (a := a) (L := {L}) (α := {al}) (β := {be}) hk (by norm_num) hωb (by norm_num)
+  have hv := compV1_{nm} (a := a) hk hωb
+  rw [abs_le] at hv ⊢
+  norm_num at h hv ⊢
+  constructor <;> linarith [hv.1, hv.2]
+
+"""
+    for ph,(ptxt,dl,t1,t2,d1,d2,sg) in phases.items():
+        psi=np.pi+sg*dl
+        Cv=np.trapezoid(K*np.cos(psi+xi*(1-xs)),xs)
+        if sg>0:
+            rew=f"""  have e1 : cos ({ptxt}) = -cos {q(d1)} := by rw [add_comm, cos_add_pi]
+  have e2 : sin ({ptxt}) = -sin {q(d1)} := by rw [add_comm, sin_add_pi]
+  have e3 : cos ({ptxt} + {q(X)}) = -cos {q(d2)} := by
+    rw [show {ptxt} + {q(X)} = {q(d2)} + π by ring, cos_add_pi]
+  have e4 : sin ({ptxt} + {q(X)}) = -sin {q(d2)} := by
+    rw [show {ptxt} + {q(X)} = {q(d2)} + π by ring, sin_add_pi]
+"""
+        else:
+            rew=f"""  have e1 : cos ({ptxt}) = -cos {q(d1)} := cos_pi_sub _
+  have e2 : sin ({ptxt}) = sin {q(d1)} := sin_pi_sub _
+  have e3 : cos ({ptxt} + {q(X)}) = -cos {q(d2)} := by
+    rw [show {ptxt} + {q(X)} = π - {q(d2)} by ring, cos_pi_sub]
+  have e4 : sin ({ptxt} + {q(X)}) = sin {q(d2)} := by
+    rw [show {ptxt} + {q(X)} = π - {q(d2)} by ring, sin_pi_sub]
+"""
+        out+=f"""theorem wave_{nm}_{ph} {{k b a : ℝ}} (hk : k ≠ 0) (hωb : {q(W)} ^ 2 * b = k) :
+    |(∫ t in a..(a + 1), compV k b {q(W)} a {cub} t
+        * cos ({ptxt} + {q(X)} * (a + 1) - {q(X)} * t)) - {q(rnd(Cv,8))}| ≤ {EC} := by
+  have hW := window_wave_integral (a := a) (L := {L}) (α := {al}) (β := {be}) hk (by norm_num) hωb
+    {q(X)} ({ptxt})
+{rew}  rw [e1, e2, e3, e4] at hW
+  have hV := compV_{nm} (a := a) hk hωb
+  have hV1 := compV1_{nm} (a := a) hk hωb
+  obtain ⟨hc1, hs1⟩ := trig_{t1}
+  obtain ⟨hc2, hs2⟩ := trig_{t2}
+  obtain ⟨V, hVd⟩ : ∃ V : ℝ, V = compV k b {q(W)} a {cub} (a + 1) := ⟨_, rfl⟩
+  obtain ⟨V1, hV1d⟩ : ∃ V1 : ℝ, V1 = compV1 k b {q(W)} a {cub} (a + 1) := ⟨_, rfl⟩
+  obtain ⟨I, hId⟩ : ∃ I : ℝ, I = ∫ t in a..(a + 1), compV k b {q(W)} a {cub} t
+        * cos ({ptxt} + {q(X)} * (a + 1) - {q(X)} * t) := ⟨_, rfl⟩
+  rw [← hVd] at hW hV
+  rw [← hV1d] at hW hV1
+  rw [← hId] at hW ⊢
+  have hP1 := mul_enclosure hV1 hc1
+  have hP2 := mul_enclosure hV hs1
+  unfold cubT cubT1 cubT2 cubT3 at hW
+  rw [abs_le] at hP1 hP2 hc1 hs1 hc2 hs2 ⊢
+  norm_num at hW hP1 hP2 hc1 hs1 hc2 hs2 ⊢
+  constructor <;> linarith [hP1.1, hP1.2, hP2.1, hP2.2, hc1.1, hc1.2, hs1.1, hs1.2, hc2.1, hc2.2, hs2.1, hs2.2]
+
+"""
+
+for ph,(ptxt,dl,t1,t2,d1,d2,sg) in phases.items():
+    psi=np.pi+sg*dl
+    Cs=np.trapezoid(np.sin(w*xs)*np.cos(psi+xi*(1-xs)),xs)
+    if sg>0:
+        rew=f"""  have e1 : cos ({ptxt}) = -cos {q(d1)} := by rw [add_comm, cos_add_pi]
+  have e2 : sin ({ptxt}) = -sin {q(d1)} := by rw [add_comm, sin_add_pi]
+  have e3 : cos ({ptxt} + {q(X)}) = -cos {q(d2)} := by
+    rw [show {ptxt} + {q(X)} = {q(d2)} + π by ring, cos_add_pi]
+"""
+    else:
+        rew=f"""  have e1 : cos ({ptxt}) = -cos {q(d1)} := cos_pi_sub _
+  have e2 : sin ({ptxt}) = sin {q(d1)} := sin_pi_sub _
+  have e3 : cos ({ptxt} + {q(X)}) = -cos {q(d2)} := by
+    rw [show {ptxt} + {q(X)} = π - {q(d2)} by ring, cos_pi_sub]
+"""
+    out+=f"""theorem wave_s_{ph} (a : ℝ) :
+    |(∫ t in a..(a + 1), sin ({q(W)} * (t - a))
+        * cos ({ptxt} + {q(X)} * (a + 1) - {q(X)} * t)) - {q(rnd(Cs,8))}| ≤ {EC} := by
+  have hW := window_sin_wave {q(W)} a {q(X)} ({ptxt})
+{rew}  rw [e1, e2, e3] at hW
+  obtain ⟨hc0, hs0⟩ := trig_om
+  obtain ⟨hc1, hs1⟩ := trig_{t1}
+  obtain ⟨hc2, hs2⟩ := trig_{t2}
+  obtain ⟨I, hId⟩ : ∃ I : ℝ, I = ∫ t in a..(a + 1), sin ({q(W)} * (t - a))
+        * cos ({ptxt} + {q(X)} * (a + 1) - {q(X)} * t) := ⟨_, rfl⟩
+  rw [← hId] at hW ⊢
+  have hP1 := mul_enclosure hc0 hc1
+  have hP2 := mul_enclosure hs0 hs1
+  rw [abs_le] at hP1 hP2 hc2 ⊢
+  norm_num at hW hP1 hP2 hc2 ⊢
+  constructor <;> linarith [hP1.1, hP1.2, hP2.1, hP2.2, hc2.1, hc2.2]
+
+"""
 out+=f'end LatticeFracture.Ref{tag}\n'
 open(f'/root/work/LatticeFracture/LatticeFracture/Analytic/Ref{tag}.lean','w').write(out)
