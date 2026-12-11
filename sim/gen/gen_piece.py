@@ -30,9 +30,9 @@ def q(x):
 
 # roots
 xl = last_true(lambda x: bu*x*x < 2*(1 - cosU(x)), Fr(1, 2), S)
-xu = last_true(lambda x: 2*(1 - cosL(x)) < bl*x*x, Fr(1), -S)
+xu = last_true(lambda x: 2*(1 - cosL(x)) < bl*x*x, Fr(17, 10), -S)
 zl = last_true(lambda x: bu*x*x < Fr(1, 10) + 2*(1 - cosU(x)), Fr(1), S)
-zu = last_true(lambda x: Fr(1, 10) + 2*(1 - cosL(x)) < bl*x*x, Fr(3, 2), -S)
+zu = last_true(lambda x: Fr(1, 10) + 2*(1 - cosL(x)) < bl*x*x, Fr(21, 10), -S)
 be_l = last_true(lambda x: 2*(x**2/2 + x**4/24 + x**6/360) - bl*x*x < Fr(1, 10), Fr(1, 2), S)
 be_u = last_true(lambda x: Fr(1, 10) < 2*(x**2/2 + x**4/24) - bu*x*x, Fr(999, 1000), -S)
 # frequencies
@@ -40,7 +40,7 @@ S5 = Fr(1, 100000)
 oA = last_true(lambda A: bu*A*A <= 1, Fr(1), S5)
 oB = last_true(lambda B: 1 <= bl*B*B, Fr(11, 10), -S5)
 nA = last_true(lambda A: bu*A*A <= 2, Fr(14, 10), S5)
-nB = last_true(lambda B: 2 <= bl*B*B, Fr(15, 10), -S5)
+nB = last_true(lambda B: 2 <= bl*B*B, Fr(16, 10), -S5)
 S6 = Fr(1, 1000000)
 def dn(x, s=S6): return (x // s) * s
 def up(x, s=S6): return -((-x) // s) * s
