@@ -212,4 +212,93 @@ theorem SupKData.harm_bond_phase (S : SupKData k b kp ξ₁ ζ₁ β) {σ B : �
   · linarith [key.1]
   · linarith [key.2]
 
+/-- **Crude bound of the strain of any bond with left end behind the tip.** -/
+theorem SupKData.harm_bond_crude (S : SupKData k b kp ξ₁ ζ₁ β) {σ B : ℝ} {Lm : ℂ → ℂ}
+    (W : WHData k b kp ξ₁ ζ₁ σ B (LpS k b kp ξ₁ ζ₁ β) Lm) (hπ : ξ₁ ≤ Real.pi)
+    {s tu hr : ℝ} (hs : s ≤ 0)
+    (htu : (UcF k b kp σ (LpS k b kp ξ₁ ζ₁ β) 0).re ≤ tu * (kp / (k - b)))
+    (hhr : harmR k kp β ≤ hr * (kp / (k - b))) :
+    (-waveRho k b kp ξ₁ ζ₁ β - 2 * hr) * (kp / (k - b))
+        ≤ -((UcF k b kp σ (LpS k b kp ξ₁ ζ₁ β) (s + 1)).re
+          - (UcF k b kp σ (LpS k b kp ξ₁ ζ₁ β) s).re)
+    ∧ -((UcF k b kp σ (LpS k b kp ξ₁ ζ₁ β) (s + 1)).re
+          - (UcF k b kp σ (LpS k b kp ξ₁ ζ₁ β) s).re)
+        ≤ (2 * tu + 1 + waveRho k b kp ξ₁ ζ₁ β + 2 * hr) * (kp / (k - b)) := by
+  have hξ := S.kd.hξ
+  have hp : 0 < kp / (k - b) := div_pos S.kd.hkp (by linarith [S.kd.hbk])
+  have hρ := S.waveRho_nonneg hπ
+  have hR := S.harmR_nonneg
+  have hH0 : 0 ≤ (UcF k b kp σ (LpS k b kp ξ₁ ζ₁ β) 0).re :=
+    (abs_nonneg _).trans (W.re_UcF_ahead_le S.hβ (fun x => (S.Up_re' x).1)
+      (fun x => (S.Up_re' x).2) le_rfl)
+  have htu0 : 0 ≤ tu * (kp / (k - b)) := hH0.trans htu
+  have hpρ : 0 ≤ kp / (k - b) * waveRho k b kp ξ₁ ζ₁ β := mul_nonneg hp.le hρ
+  have x2 : Real.exp (3 * s) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+  rcases le_total (s + 1) 0 with c | c
+  · have key := abs_le.mp (S.harm_bond W c)
+    have x1 : Real.exp (3 * (s + 1)) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+    have hRb : harmR k kp β * (Real.exp (3 * (s + 1)) + Real.exp (3 * s))
+        ≤ 2 * hr * (kp / (k - b)) := by
+      have := mul_le_mul_of_nonneg_left (by linarith : Real.exp (3 * (s + 1)) + Real.exp (3 * s)
+        ≤ 2) hR
+      linarith
+    have c1 := Real.neg_one_le_cos (waveChi k b kp ξ₁ ζ₁ β - ξ₁ * (s + 1 / 2))
+    have c2 := Real.cos_le_one (waveChi k b kp ξ₁ ζ₁ β - ξ₁ * (s + 1 / 2))
+    have a1 := mul_le_mul_of_nonneg_left c1 hpρ
+    have a2 := mul_le_mul_of_nonneg_left c2 hpρ
+    have k1 := key.1
+    have k2 := key.2
+    constructor
+    · linarith
+    · linarith
+  · have key := abs_le.mp (S.harm_wake_anchored W hπ hs)
+    have hrest : harmR k kp β * (1 + Real.exp (3 * s)) ≤ 2 * hr * (kp / (k - b)) := by
+      have := mul_le_mul_of_nonneg_left (by linarith : 1 + Real.exp (3 * s) ≤ 2) hR
+      linarith
+    have hup := abs_le.mp (W.re_UcF_ahead_le S.hβ (fun x => (S.Up_re' x).1)
+      (fun x => (S.Up_re' x).2) c)
+    obtain ⟨u, hu⟩ : ∃ u : ℝ, u = -s := ⟨_, rfl⟩
+    have hu0 : 0 ≤ u := by rw [hu]; linarith
+    have hu1 : u ≤ 1 := by rw [hu]; linarith
+    have hD : 0 < Real.sin (ξ₁ / 2) :=
+      Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [Real.pi_pos])
+    have hsn0 : 0 ≤ Real.sin (ξ₁ * u / 2) :=
+      Real.sin_nonneg_of_nonneg_of_le_pi (by positivity)
+        (by nlinarith [Real.pi_pos, mul_nonneg hξ.le hu0])
+    have hsn1 : Real.sin (ξ₁ * u / 2) ≤ Real.sin (ξ₁ / 2) :=
+      Real.sin_le_sin_of_le_of_le_pi_div_two (by nlinarith [Real.pi_pos, mul_nonneg hξ.le hu0])
+        (by linarith) (by nlinarith)
+    obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = Real.cos (waveChi k b kp ξ₁ ζ₁ β + ξ₁ * u / 2)
+        * Real.sin (ξ₁ * u / 2) / Real.sin (ξ₁ / 2) := ⟨_, rfl⟩
+    have hQabs : |Q| ≤ 1 := by
+      rw [hQ, abs_div, abs_mul, abs_of_pos hD, abs_of_nonneg hsn0, div_le_one hD]
+      have := Real.abs_cos_le_one (waveChi k b kp ξ₁ ζ₁ β + ξ₁ * u / 2)
+      nlinarith [abs_nonneg (Real.cos (waveChi k b kp ξ₁ ζ₁ β + ξ₁ * u / 2))]
+    obtain ⟨q1, q2⟩ := abs_le.mp hQabs
+    have etrig : kp / (k - b) * waveRho k b kp ξ₁ ζ₁ β / (2 * Real.sin (ξ₁ / 2))
+        * (Real.sin (waveChi k b kp ξ₁ ζ₁ β - ξ₁ * s) - Real.sin (waveChi k b kp ξ₁ ζ₁ β))
+        = kp / (k - b) * waveRho k b kp ξ₁ ζ₁ β * Q := by
+      rw [Real.sin_sub_sin, hQ]
+      have e1 : (waveChi k b kp ξ₁ ζ₁ β - ξ₁ * s - waveChi k b kp ξ₁ ζ₁ β) / 2 = ξ₁ * u / 2 := by
+        rw [hu]; ring
+      have e2 : (waveChi k b kp ξ₁ ζ₁ β - ξ₁ * s + waveChi k b kp ξ₁ ζ₁ β) / 2
+          = waveChi k b kp ξ₁ ζ₁ β + ξ₁ * u / 2 := by rw [hu]; ring
+      rw [e1, e2]
+      have := hD.ne'
+      field_simp
+    rw [etrig] at key
+    have es : kp / (k - b) * s = -(kp / (k - b) * u) := by rw [hu]; ring
+    rw [es] at key
+    have a1 := mul_le_mul_of_nonneg_left q1 hpρ
+    have a2 := mul_le_mul_of_nonneg_left q2 hpρ
+    have g1 := mul_nonneg hp.le hu0
+    have g2 := mul_le_mul_of_nonneg_left hu1 hp.le
+    have k1 := key.1
+    have k2 := key.2
+    have h1 := hup.1
+    have h2 := hup.2
+    constructor
+    · linarith
+    · linarith
+
 end LatticeFracture
