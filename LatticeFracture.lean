@@ -249,6 +249,8 @@ import LatticeFracture.Analytic.C9750Below
 import LatticeFracture.Analytic.ExpPoly
 import LatticeFracture.Analytic.GreenBounds
 import LatticeFracture.Analytic.Green9750
+import LatticeFracture.Analytic.RestCoef
+import LatticeFracture.Analytic.R9750
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
