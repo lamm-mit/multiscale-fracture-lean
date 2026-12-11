@@ -264,6 +264,7 @@ import LatticeFracture.Analytic.HarmAhead
 import LatticeFracture.Analytic.E9750Below
 import LatticeFracture.Analytic.Pass9750Below
 import LatticeFracture.Analytic.S9750Below
+import LatticeFracture.Fracture.RootSlope
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
