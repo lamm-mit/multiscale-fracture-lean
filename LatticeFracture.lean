@@ -405,6 +405,8 @@ import LatticeFracture.Analytic.D9750KG
 import LatticeFracture.Analytic.K9750KG
 import LatticeFracture.Analytic.Crack9750
 import LatticeFracture.Analytic.Crack9760
+import LatticeFracture.Analytic.Crack9770
+import LatticeFracture.Analytic.Range974
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope

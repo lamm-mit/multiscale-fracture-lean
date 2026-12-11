@@ -1,7 +1,7 @@
 #!/bin/bash
 # piece2.sh tag : second stage of a speed piece (after piece1.sh): a-priori bound, root files, profile ahead of
 # the tip, straddling bonds, plan of the phase sub-ranges, their generated files, assembly.
-set -e
+set -e -o pipefail
 tag=$1
 python3 gen_A.py $tag | tail -1
 python3 gen_dev.py $tag 1/20 > /dev/null

@@ -30,7 +30,9 @@ def q(x):
     return s if x >= 0 else f"(-{s})"
 bl, bu, beu = E["bl"], E["bu"], E["beu"]
 oA = E["oA"]; ocl = Fr(PJ["oc"][0])
-Au = Fr(418589551, 250000000)
+CJ = json.load(open(f"coef{tag}Below.json"))["exact"]
+Au, AuR = Fr(CJ["eA"][0]), Fr(CJ["eA"][1])
+alC, alR = Fr(CJ["eal"][0]), Fr(CJ["eal"][1])
 B, KP, K1 = "(b' * k)", "(1 / 10 * k)", "(1 / 4 * k)"
 LP = f"(LpS k {B} {KP} ξ₁ ζ₁ β)"
 H = f"(UcF k {B} {KP} σ {LP}"
@@ -107,7 +109,7 @@ theorem rootData{End} {{k b' ξ₁ ζ₁ β σ ηs d ε γ M c ω ν : ℝ}} {{E
   have hal0 := alphaM_nonneg hk hω0 hωπ hω hN
   have hmatch := sysN_matched hN.ne'
   have hA0 : 0 ≤ sysA k {B} ω ηs 10 1 0 := by linarith [(abs_le.mp eA).1]
-  have hAu : sysA k {B} ω ηs 10 1 0 ≤ {q(Au)} + (1094799 / 200000000 : ℝ) := by linarith [(abs_le.mp eA).2]
+  have hAu : sysA k {B} ω ηs 10 1 0 ≤ {q(Au)} + {q(AuR)} := by linarith [(abs_le.mp eA).2]
   have hR0 := P.S.harmR_nonneg
   have hh : harmR k {KP} β / {p} ≤ {hu} := harmR_div_le hk hkp hkb P.S.hβ hb1 bt.2.le
   have hMs : sMs ω ηs ≤ (1 - {q(ocl)}) / {q(oA)} :=
@@ -126,7 +128,7 @@ theorem rootData{End} {{k b' ξ₁ ζ₁ β σ ηs d ε γ M c ω ν : ℝ}} {{E
     hν hνπ hνb hn.2.2.2.2.2.2 (by norm_num) (by linarith [hη.2]) (by norm_num) hal0 hmatch hN hS hdec
     hψ hE' he1e hH0e
   have S1 := S0.normalize' (mC' := 2 * b' + 2 + 1 / 20) hk hd (by ring)
-  have hal1 : |alphaM k {B} ω ηs 10| ≤ (54418501 / 200000000 : ℝ) + (1220549 / 1000000000 : ℝ) := by
+  have hal1 : |alphaM k {B} ω ηs 10| ≤ {q(alC)} + {q(alR)} := by
     rw [abs_of_nonneg hal0]; linarith [(abs_le.mp eal).2]
   have e11 := (he1 e1 he1e).1
   have e12 := (he1 e1 he1e).2
@@ -137,7 +139,7 @@ theorem rootData{End} {{k b' ξ₁ ζ₁ β σ ηs d ε γ M c ω ν : ℝ}} {{E
   have ecF2 : cFree2 k {K1} = 3 / 4 * (Real.exp (-(7 / 2)) / (7 / 2)) * 0.1718 := by
     unfold cFree2; field_simp; ring
   have h1 : (|alphaM k {B} ω ηs 10| + |(1 : ℝ)|) / 6 * {Wu}
-      ≤ ((54418501 / 200000000 : ℝ) + (1220549 / 1000000000 : ℝ) + 1) / 6 * {Wu} := by
+      ≤ ({q(alC)} + {q(alR)} + 1) / 6 * {Wu} := by
     rw [abs_one]; linarith
   have hφ0 : (U (ηs + 1) - U ηs - d) / d = 0 := by rw [hroot, sub_self, zero_div]
   obtain ⟨a1, a2, a3, a4, a5, a6, a7⟩ := RootPass{tag}{End} S1 (hb1 := by linarith) (hb2 := by linarith)

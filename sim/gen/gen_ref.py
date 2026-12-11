@@ -24,7 +24,10 @@ open Real
 pts={'om':W,'dp':DP,'dpx':DP+X,'dm':DM,'dmx':DM-X}
 E7='(1 / 10000000 : ℝ)'
 for nm,x in pts.items():
-    c=rnd(cos(float(x))); s=rnd(sin(float(x)))
+    cl=1-x**2/2+x**4/24-x**6/720+x**8/40320-x**10/3628800; cu=cl+x**12/479001600
+    sl=x-x**3/6+x**5/120-x**7/5040+x**9/362880-x**11/39916800; su=sl+x**13/6227020800
+    c=rnd(float((cl+cu)/2)); s=rnd(float((sl+su)/2))
+    assert max(cu-c, c-cl, su-s, s-sl) <= Fr(1,10**7), nm
     out+=f'''theorem trig_{nm} : |cos {q(x)} - {q(c)}| ≤ {E7} ∧ |sin {q(x)} - {q(s)}| ≤ {E7} := by
   have h := trig_taylor12 (x := {q(x)}) (by norm_num)
   norm_num at h
