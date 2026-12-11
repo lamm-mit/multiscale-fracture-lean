@@ -30,3 +30,15 @@ Optional automatic rebuild: `ci/rebuild-fracture-atlas.yml` is a **draft**, not 
 Testing: `python test_source.py`. See `test-report.json` for parser, graph, format, animation, source-commit and dirty-check tests. Every target-closure Lean file was read at a pinned GitHub commit; all source blob identities matched the subsequently observed main tree. The extracted current inventory was reconstructed as Lean text fixtures to test all static and four movie renderers. This is not a local full source checkout or Lean kernel build. The code's own checkout extraction is tested on independent clean Git fixtures and rejects a dirty checkout under --require-clean.
 
 The four titleless movies can also be run directly from fresh SVG/JSON. See `animation/README.md`. The generator validates exact node, import and named-declaration identity multisets for every SVG, not only counts. No generated images, movies, source inventories, or proof changes belong in the code directory.
+
+## True 3D movies and interactive atlas
+
+The source-only 3D extension in [`3d/`](3d/README.md) uses the same current-source renderer, whole-library defaults and concept callouts. Regenerate both rotating 3D MP4s and the standalone, offline Three.js website from your current checkout:
+
+```bash
+python -m pip install -r viz/3d/requirements.txt
+npm --prefix viz/3d/explorer ci
+python viz/3d/rebuild_3d.py --repo . --out ../fracture-3d --explorer --movies --require-clean
+```
+
+Run these commands from the repository root. The explorer has matching Dendrite and Protein Fibers geometry, orbit/pan/zoom, interactive dependency playback and source search. No deployment or workflow is activated. The output includes private source names; review before publishing.
