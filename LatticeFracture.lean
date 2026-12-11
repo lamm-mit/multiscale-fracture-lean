@@ -360,6 +360,8 @@ import LatticeFracture.WienerHopf.SupNear
 import LatticeFracture.WienerHopf.SupTailSharp
 import LatticeFracture.WienerHopf.SupNormsSharp
 import LatticeFracture.WienerHopf.SupFactorSharp
+import LatticeFracture.WienerHopf.AheadSharp
+import LatticeFracture.Analytic.PhaseSharp
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
