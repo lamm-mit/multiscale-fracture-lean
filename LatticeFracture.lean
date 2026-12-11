@@ -240,6 +240,8 @@ import LatticeFracture.Analytic.SysHarm
 import LatticeFracture.Analytic.SysMatched
 import LatticeFracture.Analytic.HarmWindow
 import LatticeFracture.Analytic.PieceGen
+import LatticeFracture.Analytic.PieceAmp
+import LatticeFracture.Analytic.P9750
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
