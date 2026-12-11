@@ -13,7 +13,7 @@ ET.register_namespace('',NS)
 BASE=Path(__file__).resolve().parent
 # These are editorial preferences, never claims about absent source. Every
 # selected heading, example declaration and each geometric focus is checked.
-PREFERRED=[('atomistic scale',['biharmonicForce_monotone','biharmonicEnergy_hasDerivAt']),
+PREFERRED=[('a priori bound closure',[]),('half-line transforms',[]),('wiener–hopf equation',[]),('liouville theorem',[]),('cohesive resistance',[]),('atomistic scale',['biharmonicForce_monotone','biharmonicEnergy_hasDerivAt']),
  ('contraction theory',['Rnorm_pow_le','RN_sound']),('operator exponential',['norm_exp_sub_partial_le']),('fixed-point theory',['isUnit_one_sub_of_pow','apost_bound']),
  ('nonlinear dynamics',['crack_of_signs','profile_newton']),('resolvent theory',['resolvent_of_chain']),
  ('interval certificates',['resolvent']),('macroscopic scale',['supersonic_crack_exists_interval'])]
@@ -74,15 +74,18 @@ def graph(svg,imports,target,pot):
   if k in table:
    n,s,c=table[k];cues.append(cue(n,'Atomistic potential' if n==pot and pot.endswith('Atomistic.Potential') else s,c,options))
  if not any(z['module']==pot for z in cues):cues.append(cue(pot,'Atomistic scale','#ece8e2',[]))
- if not any(z['module']==target for z in cues):cues.append(cue(target,'Macroscopic scale','#eeeae2',[]))
+ if not any(z['module']==target for z in cues) and not (target=='LatticeFracture' and 'macroscopic scale' in table):
+  heading=next(((s,c) for n,s,c in table.values() if n==target),('Complete development' if target=='LatticeFracture' else 'Macroscopic scale','#eeeae2'));cues.append(cue(target,*heading,[]))
  if len(cues)<4:
   for n,s,c in table.values():
    if not any(z['module']==n for z in cues):cues.append(cue(n,s,c,[]))
  # If labels coincide in dependency depth, retain one focal stop for clarity.
  cues=[z for z in cues if z['level']>=dep[pot]]
- cues.sort(key=lambda z:(z['level'],z['module']!=target));sel=[]
+ cues.sort(key=lambda z:(z['level'],z['module']!=pot,z['module']!=target,z['module']));sel=[]
  for z in cues:
-  if not sel or z['level']!=sel[-1]['level']:sel.append(z)
+  if target=='LatticeFracture':
+   if not any(v['module']==z['module'] for v in sel):sel.append(z)
+  elif not sel or z['level']!=sel[-1]['level']:sel.append(z)
   elif z['module'] in (target,pot):sel[-1]=z
  cloud=np.array(cloud);lo=cloud.min(0)-14;hi=cloud.max(0)+14
  return art,vs,nodes,dep,decl,spine,sel,(lo,hi),(.60+.13*np.sqrt(edges)+.07*np.sqrt(branches)),es
