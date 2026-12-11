@@ -229,6 +229,8 @@ import LatticeFracture.Analytic.Enclose
 import LatticeFracture.Analytic.Basis
 import LatticeFracture.WienerHopf.AheadExp
 import LatticeFracture.Analytic.BoundSys
+import LatticeFracture.Analytic.Pass975Below
+import LatticeFracture.Analytic.Pass975Above
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
