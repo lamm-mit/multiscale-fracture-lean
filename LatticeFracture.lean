@@ -257,6 +257,9 @@ import LatticeFracture.Analytic.ConvCoef
 import LatticeFracture.Analytic.V9750
 import LatticeFracture.Analytic.TrialEnd
 import LatticeFracture.Analytic.E9750Above
+import LatticeFracture.Analytic.Assemble
+import LatticeFracture.Analytic.Pass9750Above
+import LatticeFracture.Analytic.S9750Above
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
