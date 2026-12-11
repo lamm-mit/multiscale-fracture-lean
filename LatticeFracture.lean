@@ -277,6 +277,9 @@ import LatticeFracture.Analytic.PhaseTools
 import LatticeFracture.Analytic.E9750R30
 import LatticeFracture.Analytic.RootPass9750R30
 import LatticeFracture.Fracture.RootPoint
+import LatticeFracture.Analytic.D9750R30
+import LatticeFracture.Analytic.RootWave
+import LatticeFracture.Analytic.L9750R30
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
