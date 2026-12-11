@@ -236,6 +236,8 @@ import LatticeFracture.Analytic.SysFields
 import LatticeFracture.Analytic.SysRest
 import LatticeFracture.Analytic.SysCross
 import LatticeFracture.Analytic.SysInstance
+import LatticeFracture.Analytic.SysHarm
+import LatticeFracture.Analytic.SysMatched
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope

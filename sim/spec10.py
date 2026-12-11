@@ -20,6 +20,7 @@ def coeffs(w,psi,a0):
     while a>a0+np.pi/xi1: a-=2*np.pi/xi1
     while a<a0-np.pi/xi1: a+=2*np.pi/xi1
     sc=phat if NORM else 1.0
+    ar=a+float(os.environ.get('ASH10',os.environ.get('ASHIFT','0')))
     eH=lambda t: (phat-Abar*np.cos(chi-xi1*(t+0.5)))/sc
     mu=np.trapezoid(Hh[eta>=0],eta[eta>=0])/H0/sc
     N=401; x=np.linspace(0,1,N)
@@ -39,7 +40,7 @@ def coeffs(w,psi,a0):
         m=(yy<=1); W[m]+=k*p(yy[m]-1)
         m=(yy>=L-1)&(yy<=L); W[m]+=k*p(yy[m]+1)
         m=(yy>L); W[m]+=-k*p(yy[m]-1)
-        m=(yy<=L)&(a+1+yy>0); W[m]+=kp*p(yy[m])
+        m=(yy<=L)&(ar+1+yy>0); W[m]+=kp*p(yy[m])
         return np.trapezoid(abs(W)*wt,yy)
     el=np.exp(-lam*x); ely=np.exp(-lam*yy); one=np.ones_like(yy)
     eb=eH(a-1+x); ew0=eH(a)
@@ -56,13 +57,14 @@ def coeffs(w,psi,a0):
     C['smu']=abs(1-np.cos(om)-sg0*(k*v0d[-1]+2*b/L)/abs(be0))+sg0/(b*abs(be0))*(k*k*np.trapezoid(v0,x)+b*Wabs(p0,pdd0,one))+om*np.trapezoid(np.sin(om*x),x)
     er=eH(a+1+x); C['e1']=eH(a+1); C['emn']=er.min(); C['emx']=er.max()
     if os.environ.get('AHEAD'):
-        ss=a+1+x; lo_=er.copy(); hi_=er.copy(); m=(ss+1>0)
+        ss=a+1+x; lo_=er.copy(); hi_=er.copy(); m=(ss+1+(ar-a)>0)
         Hn=Hf(ss)/H0
         ca=float(os.environ.get('AHEAD'))
         if ca>=1: lo_[m]=-(1-Hn[m])/sc; hi_[m]=(1+Hn[m])/sc
         else:
             bet=so.brentq(lambda z:2*(np.cosh(z)-1)-b*z*z-kp,0.3,3.0)
-            xx=ss[m]+1; up=np.minimum(1.082*(np.exp(-bet*xx)+ca),1.0); dn=np.maximum(0.924*(np.exp(-bet*xx)-ca),-1.0)
+            xx=np.maximum(ss[m]+1,0); up=np.minimum(1.082*(np.exp(-bet*xx)+ca),1.0); dn=np.maximum(0.924*(np.exp(-bet*xx)-ca),-1.0)
+            if os.environ.get('AHEADLO'): up=np.ones_like(xx); dn=float(os.environ['AHEADLO'])*np.ones_like(xx)
             lo_[m]=-(up-Hn[m])/sc; hi_[m]=-(dn-Hn[m])/sc
         C['emn']=lo_.min(); C['emx']=hi_.max(); C['emx_true']=er.max(); C['emn_true']=er.min()
     nu=np.sqrt(2*k/b); C['cm']=(np.sin(nu*(1-x))/np.sin(nu)+np.sin(nu*x)/np.sin(nu)).max()-1
@@ -70,11 +72,11 @@ def coeffs(w,psi,a0):
     zeta1=so.brentq(lambda z:2*(1-np.cos(z))-b*z*z+kp,0.3,3.0); Bc=0.158
     UcF0=np.sqrt(kp/(k-b))*xi1/zeta1
     hsl=(abs(co[1])+xi1*np.hypot(co[2],co[3]))*UcF0/abs(H0)*1.55
-    C['Cc']=kap*(1+(1+xi1**2)/(45/4))*np.exp(Bc)*0.1718/k*9/7*(1+abs(zeta1-1j)/3.5)/3.5/3.5*hsl*np.exp(Bc)*np.exp(3.5*(a+1))
+    C['Cc']=kap*(1+(1+xi1**2)/(45/4))*np.exp(Bc)*0.1718/k*9/7*(1+abs(zeta1-1j)/3.5)/3.5/3.5*hsl*np.exp(Bc)*np.exp(3.5*(a+float(os.environ.get('ASHC',ar-a))+1))
     C['rmax']=np.sqrt(kap/kp)*d*sc
     C['kpr']=kp/sc**2      # kp r^2 = kpr * rp^2
     # momentum rest functional per unit F0 (decaying) and per unit dc
-    dD=lambda y: np.exp(-lam*np.maximum(y-(a+1),0))
+    dD=lambda y: np.exp(-lam*np.maximum(y-(ar+1),0))
     tq=np.linspace(0,1,201)
     def mdf(f):
         I1=np.trapezoid((1-tq)*f(tq),tq)

@@ -9,7 +9,7 @@ def boxes(w,dw,psi,nw,a0):
     lo={n:min(c[n] for c in Cs) for n in Cs[0]}; hi={n:max(c[n] for c in Cs) for n in Cs[0]}
     pads=dict(x.split('=') for x in os.environ.get('ABS','Ah=0.0035,Ch=0.0015,meanE=0.003,e1=0.002').split(',') if x)
     for n,v in pads.items(): lo[n]-=float(v); hi[n]+=float(v)
-    a_lo,a_hi=lo['a'],hi['a']; bL,bU=lo['b'],hi['b']
+    a_lo,a_hi=lo['a'],hi['a']+float(os.environ.get('ASH11',os.environ.get('ASHIFT','0'))); bL,bU=lo['b'],hi['b']
     B={}
     B['Ah']=(lo['Ah'],hi['Ah']); B['Ch']=(lo['Ch'],hi['Ch']); B['Gm']=(lo['Gm'],hi['Gm'])
     B['sm']=hi['sm']*1.05; B['smu']=hi['smu']*1.05
