@@ -355,6 +355,11 @@ import LatticeFracture.Analytic.D9750XL6
 import LatticeFracture.Analytic.E9750XL7
 import LatticeFracture.Analytic.RootPass9750XL7
 import LatticeFracture.Analytic.D9750XL7
+import LatticeFracture.WienerHopf.RecipDiff
+import LatticeFracture.WienerHopf.SupNear
+import LatticeFracture.WienerHopf.SupTailSharp
+import LatticeFracture.WienerHopf.SupNormsSharp
+import LatticeFracture.WienerHopf.SupFactorSharp
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
