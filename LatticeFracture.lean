@@ -253,6 +253,8 @@ import LatticeFracture.Analytic.RestCoef
 import LatticeFracture.Analytic.R9750
 import LatticeFracture.Analytic.RestWave
 import LatticeFracture.WienerHopf.SupSharp
+import LatticeFracture.Analytic.ConvCoef
+import LatticeFracture.Analytic.V9750
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
