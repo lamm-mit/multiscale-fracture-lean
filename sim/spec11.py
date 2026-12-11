@@ -16,7 +16,7 @@ def boxes(w,dw,psi,nw,a0):
     B['Ev']=(lo['meanE'],hi['meanE']); B['Mv']=(1.0,1.0); B['am']=hi['ampr']*1.05; B['amu']=hi['ampru']*1.05
     Rw=0.1*(0.92*np.exp(0.158)/3.9)/2.592/2.0       # rest of the wave form per unit |rh|
     B['rx']=3*Rw*np.exp(3*(a_hi+1)); B['rv']=2*Rw*np.exp(3*(a_hi+1))
-    B['emn']=lo['emn']-0.01; B['emx']=hi['emx']+0.01; B['e1']=(lo['e1'],hi['e1']); B['rq']=Rw*(np.exp(3*(a_hi+2))+np.exp(3*(a_hi+1))) if a_hi+2<=0 else Rw*1.05
+    EP=float(os.environ.get('EPAD','0.01')); B['emn']=lo['emn']-EP; B['emx']=hi['emx']+EP; B['e1']=(lo['e1'],hi['e1']); B['rq']=Rw*(np.exp(3*(a_hi+2))+np.exp(3*(a_hi+1))) if a_hi+2<=0 else Rw*1.05
     B['w1']=1+np.exp(-3.5); B['cc']=(lo['cm'],hi['cm'])
     B['mF']=np.exp(3.5*(a_hi+2)); B['mC']=2*bU+2+0.05
     B['H0p']=(0.4286,0.4715); B['tF']=np.exp(3.5*(a_hi+1))
