@@ -362,6 +362,10 @@ import LatticeFracture.WienerHopf.SupNormsSharp
 import LatticeFracture.WienerHopf.SupFactorSharp
 import LatticeFracture.WienerHopf.AheadSharp
 import LatticeFracture.Analytic.PhaseSharp
+import LatticeFracture.Fracture.SlopeCut
+import LatticeFracture.Analytic.CutProfile
+import LatticeFracture.Analytic.CutWave
+import LatticeFracture.Analytic.CutEnds
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
