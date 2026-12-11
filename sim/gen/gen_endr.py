@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Crossing positions with wave phase in an interval [pi - c1, pi - c2] (c1 > c2): position range,
 exponential weights, strains of the harmonic crack on the bonds right of the window, and the
-coefficients Ah, Ev by interpolation between the two trial phases pi + cp, pi - cm.
-  gen_endr.py tag label c1 c2 cp cm [N]
+coefficients Ah, Ev by interpolation between two reference phases pi + cp (file C<tag><HI>), pi - cm
+(file C<tag><LO>).
+  gen_endr.py tag label c1 c2 cp cm [N] [HI LO]      (default HI LO = Above Below)
 Reads piece<tag>.json, coef<tag>Above.json, coef<tag>Below.json; writes Analytic/E<tag><label>.lean
 and end<tag><label>.json."""
 import sys, json
@@ -10,11 +11,12 @@ from fractions import Fraction as Fr
 tag, lab = sys.argv[1], sys.argv[2]
 c1, c2, cp, cm = (Fr(x) for x in sys.argv[3:7])
 NI = int(sys.argv[7]) if len(sys.argv) > 7 else 16
+HI, LO = (sys.argv[8], sys.argv[9]) if len(sys.argv) > 9 else ("Above", "Below")
 assert c1 > c2
 E = {k: Fr(v) for k, v in json.load(open(f"piece{tag}.json"))["exact"].items() if isinstance(v, str)}
 bl, bu, xl, xu, bel, beu, rl, ru, tA, tB, tu = (E[n] for n in ("bl", "bu", "xl", "xu", "bel", "beu", "rhol", "rhou", "tA", "tB", "tu"))
-CA = {k: [Fr(x) for x in v] for k, v in json.load(open(f"coef{tag}Above.json"))["exact"].items()}
-CB = {k: [Fr(x) for x in v] for k, v in json.load(open(f"coef{tag}Below.json"))["exact"].items()}
+CA = {k: [Fr(x) for x in v] for k, v in json.load(open(f"coef{tag}{HI}.json"))["exact"].items()}
+CB = {k: [Fr(x) for x in v] for k, v in json.load(open(f"coef{tag}{LO}.json"))["exact"].items()}
 def q(x):
     x = Fr(x)
     s = f"({abs(x.numerator)} / {x.denominator} : ℝ)" if x.denominator != 1 else f"({abs(x.numerator)} : ℝ)"
@@ -80,7 +82,10 @@ def sinbox(A, B):
 a1A, a1B = cp + c2 - (PU - PL), cp + c1 + (PU - PL)       # psi+ - psi
 a2A, a2B = cm - c1 - (PU - PL), cm - c2 + (PU - PL)       # psi - psi-
 a1A, a2A = max(a1A, Fr(0)), max(a2A, Fr(0))
-t1L, t1U = sinbox(a1A, a1B); t2L, t2U = sinbox(a2A, a2B); SL, SU = sinbox(cp + cm, cp + cm)
+t1L, t1U = sinbox(a1A, a1B); SL, SU = sinbox(cp + cm, cp + cm)
+T2MONO = a2B <= Fr(157, 100)          # psi - psi- in [0, pi/2]: monotone enclosure of the sine
+if T2MONO: t2L, t2U = dn(sinL(a2A), U9), up(sinU(a2B), U9)
+else: t2L, t2U = sinbox(a2A, a2B)
 hh = (cp + cm) / 2; wlo_, whi_ = c2 + (cp - cm) / 2, c1 + (cp - cm) / 2
 wB = max(abs(wlo_), abs(whi_)); wA = Fr(0) if wlo_ * whi_ <= 0 else min(abs(wlo_), abs(whi_))
 assert wB <= Fr(157, 100) and sinL(hh) >= 0 and cosL(wB) >= 0
@@ -89,13 +94,14 @@ if wA == 0: W1 = "(abs_nonneg _)"
 elif wlo_ > 0: W1 = "(by rw [le_abs]; left; linarith)"
 else: W1 = "(by rw [le_abs]; right; linarith)"
 def interp(C, Xm, Xp):
-    cL, cU = C[0] - C[1], C[0] + C[1]; x1L, x1U = Xm[0] - Xm[1], Xm[0] + Xm[1]; x2L, x2U = Xp[0] - Xp[1], Xp[0] + Xp[1]
-    d1L, d1U, d2L, d2U = x1L - cU, x1U - cL, x2L - x1U, x2U - x1L
-    m1 = [d1L * uL, d1L * uU, d1U * uL, d1U * uU]; m2 = [d2L * t2L, d2L * t2U, d2U * t2L, d2U * t2U]
-    m1L, m1U, m2L, m2U = dn(min(m1), U9), up(max(m1), U9), dn(min(m2), U9), up(max(m2), U9)
-    qL = dn(min((m1L + m2L) / SL, (m1L + m2L) / SU), U9); qU = up(max((m1U + m2U) / SL, (m1U + m2U) / SU), U9)
-    return dict(cL=cL, cU=cU, x1L=x1L, x1U=x1U, x2L=x2L, x2U=x2U, d1L=d1L, d1U=d1U, d2L=d2L, d2U=d2U,
-                m1L=m1L, m1U=m1U, m2L=m2L, m2U=m2U, qL=qL, qU=qU, lo=cL + qL, hi=cU + qU)
+    (Cc, rC), (X1c, r1), (X2c, r2) = C, Xm, Xp
+    a, bb = X1c - Cc, X2c - X1c
+    aL, aU = dn(min(a * uL, a * uU), U9), up(max(a * uL, a * uU), U9)
+    bL, bU = dn(min(bb * t2L, bb * t2U), U9), up(max(bb * t2L, bb * t2U), U9)
+    qL = dn(min((aL + bL) / SL, (aL + bL) / SU), U9); qU = up(max((aU + bU) / SL, (aU + bU) / SU), U9)
+    eu = max(uU - SL, SU - uL)
+    er = up((rC * eu + r1 * (uU - t2L) + r2 * t2U) / SL, U9)
+    return dict(aL=aL, aU=aU, bL=bL, bU=bU, qL=qL, qU=qU, eu=eu, er=er, lo=dn(Cc + qL - er, U9), hi=up(Cc + qU + er, U9))
 IA = interp(CB["eCh"], CB["eAh"], CA["eAh"]); IE = interp(CB["eMv"], CB["eEv"], CA["eEv"])
 json.dump(dict(eta=[float(elo), float(ehi)], tF=float(tF), mF=float(mF), Wu=float(Wu), emn=float(emn), emx=float(emx),
                e1=[float(e1L), float(e1U)], Ah=[float(IA["lo"]), float(IA["hi"])], Ev=[float(IE["lo"]), float(IE["hi"])],
@@ -140,14 +146,20 @@ else:
     aheadcase = "    · exfalso; linarith [hη.2]"
 def interp_call(I, h):
     g = lambda n: q(I[n])
-    return f"""interp_encl2 {h} (cL := {g('cL')}) (cU := {g('cU')}) (x1L := {g('x1L')}) (x1U := {g('x1U')})
-      (x2L := {g('x2L')}) (x2U := {g('x2U')}) (SL := {q(SL)}) (SU := {q(SU)}) (uL := {q(uL)}) (uU := {q(uU)})
-      (t2L := {q(t2L)}) (t2U := {q(t2U)}) (d1L := {g('d1L')}) (d1U := {g('d1U')}) (eL := {g('d2L')}) (eU := {g('d2U')})
-      (m1L := {g('m1L')}) (m1U := {g('m1U')}) (m2L := {g('m2L')}) (m2U := {g('m2U')}) (qL := {g('qL')}) (qU := {g('qU')})"""
-NN = " ".join(["(by norm_num)"] * 24)
+    return f"""interp_encl3 {h} (SL := {q(SL)}) (SU := {q(SU)}) (uL := {q(uL)}) (uU := {q(uU)})
+      (t2L := {q(t2L)}) (t2U := {q(t2U)}) (aL := {g('aL')}) (aU := {g('aU')}) (bL := {g('bL')}) (bU := {g('bU')})
+      (qL := {g('qL')}) (qU := {g('qU')}) (eu := {g('eu')}) (er := {g('er')})"""
+NN = " ".join(["(by norm_num)"] * 15)
+PLO = f"(π - {q(cm)})" if cm >= 0 else f"(π + {q(-cm)})"
+PHI = f"π + {q(cp)}" if cp >= 0 else f"π - {q(-cp)}"
+HT2 = (f"""  have ht2' := trig_encl (x := ψ - {PLO}) (A := {q(a2A)}) (B := {q(a2B)}) (by norm_num) (by linarith)
+    (by linarith) (by norm_num)
+  have ht2 := ht2'.2.2""" if T2MONO else
+       f"""  have ht2 := sin_encl_half (x := ψ - {PLO}) (A := {q(a2A)}) (B := {q(a2B)}) (by norm_num) (by linarith)
+    (by linarith) (by norm_num) (by norm_num [sinL]) (by norm_num [cosL])""")
 out = f"""/-
 # Piece {tag}, crossing positions with wave phase in `[π - {c1}, π - {c2}]` (sub-interval {lab})
-(generated by `sim/gen/gen_endr.py {tag} {lab} {c1} {c2} {cp} {cm} {NI}`)
+(generated by `sim/gen/gen_endr.py {tag} {lab} {c1} {c2} {cp} {cm} {NI} {HI} {LO}`)
 
 Position range, exponential weights, strains of the harmonic crack on the bonds right of the
 window, and the coefficients `sysAh`, `sysEv` by interpolation between the two trial phases.
@@ -157,8 +169,8 @@ import LatticeFracture.Analytic.TrialEnd
 import LatticeFracture.Analytic.HarmAhead
 import LatticeFracture.Analytic.RestWave
 import LatticeFracture.Analytic.PhaseTools
-import LatticeFracture.Analytic.C{tag}Above
-import LatticeFracture.Analytic.C{tag}Below
+import LatticeFracture.Analytic.C{tag}{HI}
+import LatticeFracture.Analytic.C{tag}{LO}
 
 namespace LatticeFracture.P{tag}
 
@@ -277,44 +289,39 @@ theorem coef{lab} (P : {PB}) (hk : 0 < k)
       ∧ sysAh k b ω ηs 10 1 0 (waveRho k b kp ξ₁ ζ₁ β) ψ ξ₁ ≤ {q(IA['hi'])}) ∧
     ({q(IE['lo'])} ≤ sysEv k b ω ηs 10 (alphaM k b ω ηs 10) 1 (waveRho k b kp ξ₁ ζ₁ β) ψ ξ₁
       ∧ sysEv k b ω ηs 10 (alphaM k b ω ηs 10) 1 (waveRho k b kp ξ₁ ζ₁ β) ψ ξ₁ ≤ {q(IE['hi'])}) := by
-  obtain ⟨-, -, eCh, -, eAp, -, eMv, eEp⟩ := coefAbove P hk hω hω2 hk₁ ηs
-  obtain ⟨-, -, -, -, eAm, -, -, eEm⟩ := coefBelow P hk hω hω2 hk₁ ηs
+  obtain ⟨-, -, eCh, -, eAp, -, eMv, eEp⟩ := coef{HI} P hk hω hω2 hk₁ ηs
+  obtain ⟨-, -, -, -, eAm, -, -, eEm⟩ := coef{LO} P hk hω hω2 hk₁ ηs
   have hπ1 := Real.pi_gt_d6
   have hπ2 := Real.pi_lt_d6
   have hS := sin_encl_half (x := {q(cp + cm)}) (A := {q(cp + cm)}) (B := {q(cp + cm)}) (by norm_num) le_rfl le_rfl
     (by norm_num) (by norm_num [sinL]) (by norm_num [cosL])
-  have hu := sin_add_sin_encl (y := π + {q(cp)} - ψ) (z := ψ - (π - {q(cm)})) (h := {q(hh)}) (wA := {q(wA)}) (wB := {q(wB)})
+  have hu := sin_add_sin_encl (y := {PHI} - ψ) (z := ψ - {PLO}) (h := {q(hh)}) (wA := {q(wA)}) (wB := {q(wB)})
     (by ring) (by norm_num) (by norm_num) (by norm_num) {W1}
     (abs_le.mpr ⟨by linarith, by linarith⟩) (by norm_num) (by norm_num [sinL]) (by norm_num [cosL])
-  have ht2 := sin_encl_half (x := ψ - (π - {q(cm)})) (A := {q(a2A)}) (B := {q(a2B)}) (by norm_num) (by linarith)
-    (by linarith) (by norm_num) (by norm_num [sinL]) (by norm_num [cosL])
+{HT2}
   have s1 : {q(SL)} ≤ Real.sin {q(cp + cm)} := le_trans (by norm_num [sinL, cosL]) hS.1
   have s2 : Real.sin {q(cp + cm)} ≤ {q(SU)} := hS.2.trans (by norm_num [sinU, cosU])
-  have u1 : {q(uL)} ≤ Real.sin (π + {q(cp)} - ψ) + Real.sin (ψ - (π - {q(cm)})) := le_trans (by norm_num [sinL, cosL]) hu.1
-  have u2 : Real.sin (π + {q(cp)} - ψ) + Real.sin (ψ - (π - {q(cm)})) ≤ {q(uU)} := hu.2.trans (by norm_num [sinU, cosU])
-  have v1 : {q(t2L)} ≤ Real.sin (ψ - (π - {q(cm)})) := le_trans (by norm_num [sinL, cosL]) ht2.1
-  have v2 : Real.sin (ψ - (π - {q(cm)})) ≤ {q(t2U)} := ht2.2.trans (by norm_num [sinU, cosU])
-  have eS : π + {q(cp)} - (π - {q(cm)}) = {q(cp + cm)} := by ring
+  have u1 : {q(uL)} ≤ Real.sin ({PHI} - ψ) + Real.sin (ψ - {PLO}) := le_trans (by norm_num [sinL, cosL]) hu.1
+  have u2 : Real.sin ({PHI} - ψ) + Real.sin (ψ - {PLO}) ≤ {q(uU)} := hu.2.trans (by norm_num [sinU, cosU])
+  have v1 : {q(t2L)} ≤ Real.sin (ψ - {PLO}) := le_trans (by norm_num [sinL, cosL]) ht2.1
+  have v2 : Real.sin (ψ - {PLO}) ≤ {q(t2U)} := ht2.2.trans (by norm_num [sinU, cosU])
+  have eS : {PHI} - {PLO} = {q(cp + cm)} := by ring
   have iA := sysAh_interp (k := k) (b := b) (ηs := ηs) (L := 10) (α := 1) (β' := 0) hω.ne'
-    (waveRho k b kp ξ₁ ζ₁ β) ψ (π - {q(cm)}) (π + {q(cp)}) ξ₁
+    (waveRho k b kp ξ₁ ζ₁ β) ψ {PLO} ({PHI}) ξ₁
   have iE := sysEv_interp (k := k) (b := b) (ηs := ηs) (L := 10) (α := alphaM k b ω ηs 10) (β' := 1) hω.ne'
-    (waveRho k b kp ξ₁ ζ₁ β) ψ (π - {q(cm)}) (π + {q(cp)}) ξ₁
+    (waveRho k b kp ξ₁ ζ₁ β) ψ {PLO} ({PHI}) ξ₁
   rw [eS] at iA iE
-  obtain ⟨c1, c2⟩ := abs_le.mp eCh
-  obtain ⟨p1, p2⟩ := abs_le.mp eAp
-  obtain ⟨m1, m2⟩ := abs_le.mp eAm
-  obtain ⟨w1, w2⟩ := abs_le.mp eMv
-  obtain ⟨q1, q2⟩ := abs_le.mp eEp
-  obtain ⟨n1, n2⟩ := abs_le.mp eEm
+  have ht1 : 0 ≤ Real.sin ({PHI} - ψ) :=
+    Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)
   constructor
   · have := {interp_call(IA, 'iA')}
-      (by linarith) (by linarith) (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) s1 s2 u1 u2 v1 v2
+      eCh eAm eAp (by norm_num) s1 s2 u1 u2 v1 v2 ht1 (by norm_num)
       {NN}
     constructor
     · exact le_trans (by norm_num) this.1
     · exact this.2.trans (by norm_num)
   · have := {interp_call(IE, 'iE')}
-      (by linarith) (by linarith) (by linarith) (by linarith) (by linarith) (by linarith) (by norm_num) s1 s2 u1 u2 v1 v2
+      eMv eEm eEp (by norm_num) s1 s2 u1 u2 v1 v2 ht1 (by norm_num)
       {NN}
     constructor
     · exact le_trans (by norm_num) this.1

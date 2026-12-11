@@ -16,8 +16,12 @@ pas = open(ROOT + f"RootPass{tag}{End}.lean").read()
 m = re.search(r"amu\n\s+(\(\d+ / \d+ : ℝ\)) (\(\d+ / \d+ : ℝ\)) e1 rq", pas)
 emnP, emxP = m.group(1), m.group(2)
 AB = False
+EXCL = "\n    : False := by" in pas
 m = re.search(r"\n    : (\(.*? : ℝ\)) ≤ rh ∧ rh ≤ (\(.*? : ℝ\)) ∧ WkL (\(.*? : ℝ\)) ∧ WkU (\(.*? : ℝ\)) ∧ WnL (\(.*? : ℝ\)) ∧ WnU (\(.*? : ℝ\)) ∧ Rest (\(.*? : ℝ\)) (\(.*? : ℝ\)) := by", pas)
-rL, rU, gL, gU, hL, hU, FF, DC = m.groups()
+if EXCL:
+    rL = rU = gL = gU = hL = hU = FF = DC = "(0 : ℝ)"
+else:
+    rL, rU, gL, gU, hL, hU, FF, DC = m.groups()
 SG = "+" if AB else "-"
 STRAIN = "(U (ηs + 1) - U ηs - d) / d"
 def q(x):
@@ -163,5 +167,14 @@ theorem rootData{End} {{k b' ξ₁ ζ₁ β σ ηs d ε γ M c ω ν : ℝ}} {{E
 
 end LatticeFracture.P{tag}
 """
+if EXCL:
+    i = out.index("    (hroot : U (ηs + 1) - U ηs = d) :"); j = out.index("  have hψ : waveChi")
+    out = out[:i] + "    (hroot : U (ηs + 1) - U ηs = d) : False := by\n" + out[j:]
+    out = out.replace(f"theorem rootData{End}", f"theorem excl{End}")
+    out = out.replace("**Root data**: at a root whose phase lies in the sub-interval, the tip multiple, the wake and window\nstrains and the rest are confined to explicit ranges.", "**No root** with phase in this sub-interval: the bound system with the crossing strain at the\nbreaking value is contradictory.")
+    out = out.replace(f"  obtain ⟨a1, a2, a3, a4, a5, a6, a7⟩ := RootPass{tag}{End} S1", f"  exact RootPass{tag}{End} S1")
+    i = out.index("  exact ⟨(le_div_iff₀ hd).mp a1"); j = out.index("end LatticeFracture.P")
+    out = out[:i] + "\n" + out[j:]
+    out = out.replace("range of the tip multiple, wake, window and rest", "no root")
 open(ROOT + f"D{tag}{End}.lean", "w").write(out)
 print("emn/emx of pass:", emnP, emxP, rL, rU, gL, gU, hL, hU, FF, DC)

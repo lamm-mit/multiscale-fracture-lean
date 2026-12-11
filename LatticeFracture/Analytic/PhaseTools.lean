@@ -155,4 +155,77 @@ theorem interp_encl2 {X C X1 X2 S t1 t2 cL cU x1L x1U x2L x2U SL SU uL uU t2L t2
   have s2 := le_of_mul_le_mul_right r2 hS
   constructor <;> linarith
 
+/-- A product of a fixed number with a number of an interval. -/
+theorem mul_between {a x l u lo hi : ℝ} (h1 : l ≤ x) (h2 : x ≤ u) (c1 : lo ≤ a * l)
+    (c2 : lo ≤ a * u) (c3 : a * l ≤ hi) (c4 : a * u ≤ hi) : lo ≤ a * x ∧ a * x ≤ hi := by
+  rcases le_total 0 a with ha | ha
+  · have m1 := mul_le_mul_of_nonneg_left h1 ha
+    have m2 := mul_le_mul_of_nonneg_left h2 ha
+    exact ⟨by linarith, by linarith⟩
+  · have m1 := mul_le_mul_of_nonpos_left h1 ha
+    have m2 := mul_le_mul_of_nonpos_left h2 ha
+    exact ⟨by linarith, by linarith⟩
+
+/-- **Two-phase interpolation, centre and radius form**: the radii of the three enclosures enter
+with the interpolation weights only (no double counting), the centres with the correlated form. -/
+theorem interp_encl3 {X C X1 X2 S t1 t2 Cc X1c X2c rC r1 r2 SL SU uL uU t2L t2U
+    aL aU bL bU qL qU eu er : ℝ}
+    (h : (X - C) * S = (X1 - C) * t1 + (X2 - C) * t2)
+    (hC : |C - Cc| ≤ rC) (hX1 : |X1 - X1c| ≤ r1) (hX2 : |X2 - X2c| ≤ r2)
+    (hS0 : 0 < SL) (hS1 : SL ≤ S) (hS2 : S ≤ SU)
+    (hu : uL ≤ t1 + t2) (hu' : t1 + t2 ≤ uU) (ht2 : t2L ≤ t2) (ht2' : t2 ≤ t2U)
+    (ht1 : 0 ≤ t1) (ht2L : 0 ≤ t2L)
+    (a1 : aL ≤ (X1c - Cc) * uL) (a2 : aL ≤ (X1c - Cc) * uU)
+    (a3 : (X1c - Cc) * uL ≤ aU) (a4 : (X1c - Cc) * uU ≤ aU)
+    (b1 : bL ≤ (X2c - X1c) * t2L) (b2 : bL ≤ (X2c - X1c) * t2U)
+    (b3 : (X2c - X1c) * t2L ≤ bU) (b4 : (X2c - X1c) * t2U ≤ bU)
+    (e1 : qL * SL ≤ aL + bL) (e2 : qL * SU ≤ aL + bL)
+    (e3 : aU + bU ≤ qU * SL) (e4 : aU + bU ≤ qU * SU)
+    (f1 : uU - SL ≤ eu) (f2 : SU - uL ≤ eu)
+    (f3 : rC * eu + r1 * (uU - t2L) + r2 * t2U ≤ er * SL) :
+    Cc + qL - er ≤ X ∧ X ≤ Cc + qU + er := by
+  have hS : 0 < S := hS0.trans_le hS1
+  have hrC : 0 ≤ rC := (abs_nonneg _).trans hC
+  have hr1 : 0 ≤ r1 := (abs_nonneg _).trans hX1
+  have hr2 : 0 ≤ r2 := (abs_nonneg _).trans hX2
+  have ht2n : 0 ≤ t2 := ht2L.trans ht2
+  obtain ⟨pa1, pa2⟩ := mul_between (a := X1c - Cc) hu hu' a1 a2 a3 a4
+  obtain ⟨pb1, pb2⟩ := mul_between (a := X2c - X1c) ht2 ht2' b1 b2 b3 b4
+  have q1 : qL * S ≤ aL + bL := by
+    rcases le_total 0 qL with c | c
+    · linarith [mul_le_mul_of_nonneg_left hS2 c]
+    · linarith [mul_le_mul_of_nonpos_left hS1 c]
+  have q2 : aU + bU ≤ qU * S := by
+    rcases le_total 0 qU with c | c
+    · linarith [mul_le_mul_of_nonneg_left hS1 c]
+    · linarith [mul_le_mul_of_nonpos_left hS2 c]
+  -- the error part
+  have hSu : |S - (t1 + t2)| ≤ eu := abs_le.mpr ⟨by linarith, by linarith⟩
+  have E1 : |(C - Cc) * (S - (t1 + t2))| ≤ rC * eu := by
+    rw [abs_mul]; exact mul_le_mul hC hSu (abs_nonneg _) hrC
+  have E2 : |(X1 - X1c) * t1| ≤ r1 * (uU - t2L) := by
+    rw [abs_mul, abs_of_nonneg ht1]
+    exact mul_le_mul hX1 (by linarith) ht1 hr1
+  have E3 : |(X2 - X2c) * t2| ≤ r2 * t2U := by
+    rw [abs_mul, abs_of_nonneg ht2n]
+    exact mul_le_mul hX2 ht2' ht2n hr2
+  have her : 0 ≤ er * SL := by
+    have := mul_nonneg hrC ((abs_nonneg _).trans hSu)
+    have := mul_nonneg hr1 (show 0 ≤ uU - t2L by linarith)
+    have := mul_nonneg hr2 (ht2n.trans ht2')
+    linarith
+  have her0 : 0 ≤ er := nonneg_of_mul_nonneg_left her hS0
+  have herS : er * SL ≤ er * S := mul_le_mul_of_nonneg_left hS1 her0
+  have key : (X - Cc) * S = (X1c - Cc) * (t1 + t2) + (X2c - X1c) * t2
+      + ((C - Cc) * (S - (t1 + t2)) + (X1 - X1c) * t1 + (X2 - X2c) * t2) := by
+    linear_combination h
+  rw [abs_le] at E1 E2 E3
+  constructor
+  · have : (qL - er) * S ≤ (X - Cc) * S := by rw [key]; linarith [E1.1, E2.1, E3.1]
+    have := le_of_mul_le_mul_right this hS
+    linarith
+  · have : (X - Cc) * S ≤ (qU + er) * S := by rw [key]; linarith [E1.2, E2.2, E3.2]
+    have := le_of_mul_le_mul_right this hS
+    linarith
+
 end LatticeFracture
