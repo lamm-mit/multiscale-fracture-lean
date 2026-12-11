@@ -270,6 +270,8 @@ import LatticeFracture.Fracture.RootBounds
 import LatticeFracture.Analytic.BoundSysAbs
 import LatticeFracture.Analytic.Apriori9750
 import LatticeFracture.Analytic.A9750
+import LatticeFracture.WienerHopf.SupFamily
+import LatticeFracture.Analytic.Root9750
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
