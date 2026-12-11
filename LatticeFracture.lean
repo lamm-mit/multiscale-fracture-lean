@@ -273,6 +273,8 @@ import LatticeFracture.Analytic.A9750
 import LatticeFracture.WienerHopf.SupFamily
 import LatticeFracture.Analytic.Root9750
 import LatticeFracture.Analytic.PhaseInterp
+import LatticeFracture.Analytic.PhaseTools
+import LatticeFracture.Analytic.E9750R30
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
