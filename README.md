@@ -1,4 +1,15 @@
-# LatticeFracture
+# Multiscale fracture in Lean: supersonic cracks from the interatomic potential
+
+<p align="center">
+  <img src="docs/proof_graph.jpg" alt="Structure of the Lean library, from the pair potential (bottom, atomistic scale) to the supersonic theorems (top, macroscopic scale)" width="720">
+</p>
+
+<p align="center"><em>The Lean library, from the pair potential (bottom, atomistic scale) to the supersonic
+fracture theorems (top, macroscopic scale). Each branch is a module; short twigs are its theorems.</em></p>
+
+**Interactive proof explorer:** [open the 3D explorer](https://lamm-mit.github.io/multiscale-fracture-lean/explorer.html)
+(source: [`docs/explorer.html`](docs/explorer.html); to view it offline, download the file and open it in a browser).
+The visualization tools that produced it are in [`viz/`](viz/).
 
 A Lean 4 / Mathlib formalization of one-dimensional dynamic fracture, from an interatomic
 pair potential to crack initiation and crack speed, for the harmonic and the biharmonic
@@ -1501,3 +1512,24 @@ unless stated.
 * 2D (modes I, II, III): the scalar structure of this development (displacement field,
   d'Alembert waves, energy flux into the tip) carries over most directly to mode III on a
   harmonic lattice.
+
+## Citation
+
+If you use this library, please cite the paper and the software:
+
+```bibtex
+@article{Buehler2026SupersonicFracture,
+  author  = {Buehler, Markus J.},
+  title   = {Supersonic fracture proved from the interatomic potential},
+  year    = {2026},
+  note    = {In preparation}
+}
+
+@software{Buehler2026MultiscaleFractureLean,
+  author  = {Buehler, Markus J.},
+  title   = {multiscale-fracture-lean: A {Lean} 4 formalization of dynamic fracture from the interatomic potential},
+  year    = {2026},
+  version = {v1.0},
+  url     = {https://github.com/lamm-mit/multiscale-fracture-lean}
+}
+```
