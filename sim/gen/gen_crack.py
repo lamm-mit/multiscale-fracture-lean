@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Assembly of a speed piece: gen_crack.py tag   (needs plan<tag>.json from plan_piece.py, piece<tag>.json,
-str<tag>.json).  Writes Analytic/Crack<tag>.lean with P<tag>.finish, signs, crack_of, crack."""
+str<tag>.json).  Writes Analytic/Crack<tag>.lean with P<tag>.finish, signs, crack_of, crack.
+Afterwards run gen_glue.py tag (glue admissibility: theorem P<tag>.glue, U 0 < 0 and |U η| < -U 0 ahead)."""
 import sys, json
 from fractions import Fraction as Fr
 tag = sys.argv[1]

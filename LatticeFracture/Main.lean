@@ -368,14 +368,16 @@ For every spring stiffness `k > 0`, every breaking stretch `d > 0`, and every ma
 speed `w` with `0.94965025 k ≤ m w² ≤ 0.95160025 k` (speed between `0.9745` and `0.9755` of
 the sound speed of the stiff branch, about `1.95` times the sound speed of the soft branch),
 the bilinear chain with soft stiffness `k/4` beyond `d` and pinning springs `k/10` ahead of the
-tip has a steady crack.  No hypotheses and no certificates: the proof is analytic
+tip has a steady crack with the bond sign pattern and admissible glue (`U 0 < 0`,
+`|U η| < -U 0` for `η > 0`).  No hypotheses and no certificates: the proof is analytic
 (`LatticeFracture/Analytic`, assembly in `Analytic/Crack9750`). -/
 theorem supersonic_crack_exists_speed_piece {m w k d : ℝ} (hk : 0 < k)
     (hlo : (3798601 / 4000000 : ℝ) * k ≤ m * w ^ 2)
     (hhi : m * w ^ 2 ≤ (3806401 / 4000000 : ℝ) * k) (hd : 0 < d) :
     ∃ U U1 U2 : ℝ → ℝ, ∃ ηs : ℝ,
       SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 ∧ ηs ≤ -2 ∧
-      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) :=
+      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) ∧
+      U 0 < 0 ∧ ∀ η, 0 < η → |U η| < -U 0 :=
   P9750.crack hk hlo hhi hd
 
 /-- **A steady supersonic crack at every speed of an interval, fully analytic.**
@@ -384,15 +386,18 @@ speed `w` with `0.9745² k ≤ m w² ≤ 0.9775² k` (speed between `0.9745` and
 sound speed of the stiff branch, Mach 1.949 to 1.955 with respect to the soft branch), the
 bilinear chain with soft stiffness `k/4` beyond `d` and pinning springs `k/10` ahead of the tip
 has a steady crack with crossing position `ηs ≤ -2`: every bond at or ahead of `ηs` is stretched
-at most `d`, every bond behind it at least `d` (so the solution is not trivial).  No hypotheses
-and no certificates: three analytic speed pieces
+at most `d`, every bond behind it at least `d` (so the solution is not trivial).  The glue is
+admissible: the tip glue spring is stretched (`U 0 < 0`) and every glue spring ahead of the tip
+is stretched strictly less than it (`|U η| < -U 0` for `η > 0`, `SupKData.glue_admissible`).
+No hypotheses and no certificates: three analytic speed pieces
 (`Analytic/Crack9750`, `Crack9760`, `Crack9770`), union in `Analytic/Range974`. -/
 theorem supersonic_crack_exists_speed_range {m w k d : ℝ} (hk : 0 < k)
     (hlo : (3798601 / 4000000 : ℝ) * k ≤ m * w ^ 2)
     (hhi : m * w ^ 2 ≤ (152881 / 160000 : ℝ) * k) (hd : 0 < d) :
     ∃ U U1 U2 : ℝ → ℝ, ∃ ηs : ℝ,
       SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 ∧ ηs ≤ -2 ∧
-      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) :=
+      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) ∧
+      U 0 < 0 ∧ ∀ η, 0 < η → |U η| < -U 0 :=
   supersonic_crack_range_Range974 hk hlo hhi hd
 
 /-- **The breaking stretch varies across the interval.**  At the slow end `0.934066` there is

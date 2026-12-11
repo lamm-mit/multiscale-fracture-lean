@@ -407,6 +407,7 @@ import LatticeFracture.Analytic.Crack9750
 import LatticeFracture.Analytic.Crack9760
 import LatticeFracture.Analytic.Crack9770
 import LatticeFracture.Analytic.Range974
+import LatticeFracture.Analytic.GlueAdm
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope

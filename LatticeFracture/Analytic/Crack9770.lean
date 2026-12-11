@@ -14,6 +14,7 @@ import LatticeFracture.Analytic.RightBonds
 import LatticeFracture.Analytic.Str9770
 import LatticeFracture.Fracture.MidBonds
 import LatticeFracture.WienerHopf.SuperLinF
+import LatticeFracture.Analytic.GlueAdm
 import LatticeFracture.Analytic.D9770X01
 import LatticeFracture.Analytic.D9770X02
 import LatticeFracture.Analytic.K9770K01
@@ -44,6 +45,49 @@ namespace LatticeFracture.P9770
 open Complex MeasureTheory Set Filter Topology
 
 set_option maxHeartbeats 1600000 in
+/-- **Glue admissibility at a root**: the tip spring is stretched (`U 0 < 0`) and every glue
+spring ahead of the tip is stretched less than it (`SupKData.glue_admissible` with the boxes of
+this piece). -/
+theorem glue {k b' ξ₁ ζ₁ β σ ηs d ε cT rL rU Fn dn : ℝ} {E : Set ℝ} {U U1 : ℝ → ℝ} {Lm : ℂ → ℂ}
+    (P : PieceB k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β (3814209 / 4000000 : ℝ) (152881 / 160000 : ℝ))
+    (W : WHData k (b' * k) (1 / 10 * k) ξ₁ ζ₁ σ (0.08 + mobB β) (LpS k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β) Lm)
+    (h : AffSol k (1 / 4 * k) (1 / 10 * k) (b' * k) ηs d ε E U U1) (hηs : ηs ≤ -2) (hd : 0 < d)
+    (a1 : rL * d ≤ -cT * ((1 / 10 * k) / (k - (b' * k)))) (a2 : -cT * ((1 / 10 * k) / (k - (b' * k))) ≤ rU * d)
+    (a7 : restP U (fun t => (UcF k (b' * k) (1 / 10 * k) σ (LpS k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β) t).re) cT ηs (Fn * d) (dn * d))
+    (hrL0 : (49 / 100 : ℝ) ≤ rL) (hrU0 : rU ≤ (71 / 100 : ℝ)) (hFn0 : 0 ≤ Fn) (hFn : Fn ≤ (23 / 2000 : ℝ))
+    (hdn0 : 0 ≤ dn) (hdn : dn ≤ (1 / 5000 : ℝ)) :
+    U 0 < 0 ∧ ∀ η, 0 < η → |U η| < -U 0 := by
+  have hk := P.S.kd.hk
+  have hkb := P.S.kd.hbk
+  have hkp := P.S.kd.hkp
+  have x := xi P
+  have bt := beta P
+  have r := rho P
+  have hχ := chiS P
+  have hp : 0 < ((1 / 10 * k) / (k - (b' * k))) := div_pos hkp (by linarith)
+  have h0 : 0 ≤ (UcF k (b' * k) (1 / 10 * k) σ (LpS k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β) 0).re :=
+    (abs_nonneg _).trans (W.re_UcF_ahead_le P.S.hβ (fun x => (P.S.Up_re' x).1)
+      (fun x => (P.S.Up_re' x).2) le_rfl)
+  have ht := tip P W h0
+  have hh : harmR k (1 / 10 * k) β ≤ (5027 / 1000000 : ℝ) * ((1 / 10 * k) / (k - (b' * k))) := by
+    have := (harmR_div_le hk hkp hkb P.S.hβ P.hb1 bt.2.le).trans
+      (by norm_num : (1 - (3814209 / 4000000 : ℝ)) * ((9277 / 10000 : ℝ) / (3 + (9277 / 10000 : ℝ))) / (1 - 0.158) / 2.592 ≤ (5027 / 1000000 : ℝ))
+    exact (div_le_iff₀ hp).mp this
+  have a1' : (49 / 100 : ℝ) * d ≤ -cT * ((1 / 10 * k) / (k - (b' * k))) := (mul_le_mul_of_nonneg_right hrL0 hd.le).trans a1
+  have a2' : -cT * ((1 / 10 * k) / (k - (b' * k))) ≤ (71 / 100 : ℝ) * d := a2.trans (mul_le_mul_of_nonneg_right hrU0 hd.le)
+  exact P.S.glue_admissible W h hηs hd rfl a7 hdn0
+    (βL := (4567 / 5000 : ℝ)) (βU := (9277 / 10000 : ℝ)) (ξL := (7373 / 10000 : ℝ)) (ξU := (3769 / 5000 : ℝ))
+    (ρL := (38297 / 50000 : ℝ)) (ρU := (78083 / 100000 : ℝ)) (χL := (3241 / 5000 : ℝ)) (χU := (7133 / 10000 : ℝ))
+    (tL := (4077 / 10000 : ℝ)) (rL := (49 / 100 : ℝ)) (rU := (71 / 100 : ℝ)) (hrU := (5027 / 1000000 : ℝ)) (X := (3 / 10 : ℝ))
+    (qX := (19009 / 25000 : ℝ)) (qB := (40189 / 100000 : ℝ)) (sL := (721 / 800 : ℝ)) (sU := (16359 / 25000 : ℝ)) (cU := (4983 / 6250 : ℝ))
+    P.hb1 P.hb2 (by norm_num) (by norm_num) bt.1.le bt.2.le (by norm_num) x.1.le x.2.le (by norm_num)
+    r.1 r.2 hχ.1 hχ.2 (by norm_num) ht.1 a1' a2' hh (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+    hFn0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num; linarith) (by norm_num; linarith) (by norm_num; linarith)
+
+set_option maxHeartbeats 1600000 in
 /-- The sign pattern at a root, from the slope condition and the size of the tip multiple. -/
 theorem finish {k b' ξ₁ ζ₁ β σ ηs d ε cT rL rU Fn dn : ℝ} {E : Set ℝ} {U U1 : ℝ → ℝ} {Lm : ℂ → ℂ}
     (P : PieceB k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β (3814209 / 4000000 : ℝ) (152881 / 160000 : ℝ))
@@ -54,8 +98,11 @@ theorem finish {k b' ξ₁ ζ₁ β σ ηs d ε cT rL rU Fn dn : ℝ} {E : Set �
     (hψ2 : waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2) ≤ Real.pi + (67 / 500 : ℝ))
     (hpw : ∀ s, ηs + 1 ≤ s → s ≤ ηs + 2 → U1 (s + 1) - U1 s ≤ 0)
     (hbeh : ∀ η, η ≤ ηs → d ≤ U (η + 1) - U η)
-    (hwin : ∀ η, ηs ≤ η → η ≤ ηs + 1 → U (η + 1) - U η ≤ d) :
-    (∀ x, ηs ≤ x → U (x + 1) - U x ≤ d) ∧ (∀ x, x < ηs → d ≤ U (x + 1) - U x) := by
+    (hwin : ∀ η, ηs ≤ η → η ≤ ηs + 1 → U (η + 1) - U η ≤ d) (hηs : ηs ≤ -2)
+    (hrL0 : (49 / 100 : ℝ) ≤ rL) (hrU0 : rU ≤ (71 / 100 : ℝ)) (hFn0 : 0 ≤ Fn) (hFn' : Fn ≤ (23 / 2000 : ℝ))
+    (hdn' : dn ≤ (1 / 5000 : ℝ)) :
+    ((∀ x, ηs ≤ x → U (x + 1) - U x ≤ d) ∧ (∀ x, x < ηs → d ≤ U (x + 1) - U x)) ∧
+      (U 0 < 0 ∧ ∀ η, 0 < η → |U η| < -U 0) := by
   have hk := P.S.kd.hk
   have hkb := P.S.kd.hbk
   have hkp := P.S.kd.hkp
@@ -83,7 +130,8 @@ theorem finish {k b' ξ₁ ζ₁ β σ ηs d ε cT rL rU Fn dn : ℝ} {E : Set �
     (by linarith [hχ.1]) (cn := (6 / 25 : ℝ)) (by linarith [x.1]) (by norm_num) r.2 hh
     (fun s h1 h2 => (hst s h1 h2).2) (by norm_num) ht.2 (by norm_num)
     (by nlinarith) (by nlinarith) (by nlinarith)
-  refine ⟨fun y hy => ?_, fun y hy => hbeh y hy.le⟩
+  refine ⟨⟨fun y hy => ?_, fun y hy => hbeh y hy.le⟩,
+    glue P W h hηs hd a1 a2 a7 hrL0 hrU0 hFn0 hFn' hdn0 hdn'⟩
   rcases le_total y (ηs + 1) with c1 | c1
   · exact hwin y hy c1
   rcases le_total y (ηs + 2) with c2 | c2
@@ -110,8 +158,9 @@ theorem signs {k b' ξ₁ ζ₁ β σ ηs d ε γ M c ω ν : ℝ} {U U1 : ℝ �
               * U1cF k (b' * k) (1 / 10 * k) σ (LpS k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β) (η - s)).re)
     (hψ1 : Real.pi - (641 / 625 : ℝ) ≤ waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2))
     (hψ2 : waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2) ≤ Real.pi + (5973 / 10000 : ℝ))
-    (hroot : U (ηs + 1) - U ηs = d) :
-    (∀ x, ηs ≤ x → U (x + 1) - U x ≤ d) ∧ (∀ x, x < ηs → d ≤ U (x + 1) - U x) := by
+    (hroot : U (ηs + 1) - U ηs = d) (hηs : ηs ≤ -2) :
+    ((∀ x, ηs ≤ x → U (x + 1) - U x ≤ d) ∧ (∀ x, x < ηs → d ≤ U (x + 1) - U x)) ∧
+      (U 0 < 0 ∧ ∀ η, 0 < η → |U η| < -U 0) := by
   have g0 := hψ1
   rcases le_total (waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2)) (Real.pi - (591 / 625 : ℝ)) with g1 | g1
   · exact (exclX01 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot).elim
@@ -122,47 +171,47 @@ theorem signs {k b' ξ₁ ζ₁ β σ ηs d ε γ M c ω ν : ℝ} {U U1 : ℝ �
   rcases le_total (waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2)) (Real.pi - (4 / 5 : ℝ)) with g3 | g3
   · obtain ⟨-, hpw, hbeh, hwin⟩ := cutK01 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
     obtain ⟨a1, a2, -, -, -, -, a7⟩ := rootDataK01 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
-    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin
+    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin hηs (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   clear g2
   rcases le_total (waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2)) (Real.pi - (14 / 25 : ℝ)) with g4 | g4
   · obtain ⟨-, hpw, hbeh, hwin⟩ := cutK02 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
     obtain ⟨a1, a2, -, -, -, -, a7⟩ := rootDataK02 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
-    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin
+    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin hηs (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   clear g3
   rcases le_total (waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2)) (Real.pi - (8 / 25 : ℝ)) with g5 | g5
   · obtain ⟨-, hpw, hbeh, hwin⟩ := cutK03 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
     obtain ⟨a1, a2, -, -, -, -, a7⟩ := rootDataK03 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
-    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin
+    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin hηs (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   clear g4
   rcases le_total (waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2)) (Real.pi - (2 / 25 : ℝ)) with g6 | g6
   · obtain ⟨-, hpw, hbeh, hwin⟩ := slopeR01 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
     obtain ⟨a1, a2, -, -, -, -, a7⟩ := rootDataR01 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
-    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin
+    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin hηs (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   clear g5
   rcases le_total (waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2)) (Real.pi - (-(1 / 20) : ℝ)) with g7 | g7
   · obtain ⟨-, hpw, hbeh, hwin⟩ := slopeR02 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
     obtain ⟨a1, a2, -, -, -, -, a7⟩ := rootDataR02 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
-    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin
+    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin hηs (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   clear g6
   rcases le_total (waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2)) (Real.pi - (-(23 / 200) : ℝ)) with g8 | g8
   · obtain ⟨-, hpw, hbeh, hwin⟩ := slopeR03 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
     obtain ⟨a1, a2, -, -, -, -, a7⟩ := rootDataR03 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
-    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin
+    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin hηs (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   clear g7
   rcases le_total (waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2)) (Real.pi - (-(63 / 500) : ℝ)) with g9 | g9
   · obtain ⟨-, hpw, hbeh, hwin⟩ := slopeR04 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
     obtain ⟨a1, a2, -, -, -, -, a7⟩ := rootDataR04 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
-    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin
+    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin hηs (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   clear g8
   rcases le_total (waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2)) (Real.pi - (-(131 / 1000) : ℝ)) with g10 | g10
   · obtain ⟨-, hpw, hbeh, hwin⟩ := slopeR05 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
     obtain ⟨a1, a2, -, -, -, -, a7⟩ := rootDataR05 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
-    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin
+    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin hηs (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   clear g9
   rcases le_total (waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2)) (Real.pi - (-(67 / 500) : ℝ)) with g11 | g11
   · obtain ⟨-, hpw, hbeh, hwin⟩ := slopeR06 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
     obtain ⟨a1, a2, -, -, -, -, a7⟩ := rootDataR06 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot
-    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin
+    exact finish P W h hd a1 (by norm_num) a2 (by norm_num) a7 (by norm_num) (by norm_num) (by norm_num) (by linarith) hpw hbeh hwin hηs (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   clear g10
   rcases le_total (waveChi k (b' * k) (1 / 10 * k) ξ₁ ζ₁ β - ξ₁ * (ηs + 1 / 2)) (Real.pi - (-(27 / 200) : ℝ)) with g12 | g12
   · exact (exclX03 P W hσβ h hd hω0 hω hν hνb hS hdec (by linarith) (by linarith) hroot).elim
@@ -214,16 +263,17 @@ theorem crack_of {m w k b' ξ₁ ζ₁ β σ d ω ν s Bt q0 : ℝ} {Lm Ls Ms : 
     (hmw : b' * k = m * w ^ 2) :
     ∃ U U1 U2 : ℝ → ℝ, ∃ ηs : ℝ,
       SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 ∧ ηs ≤ -2 ∧
-      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) := by
+      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) ∧
+      U 0 < 0 ∧ ∀ η, 0 < η → |U η| < -U 0 := by
   obtain ⟨ηs, U, U1, ε, c, M, γ, f, Mf, ⟨hf, hc, hself, hU⟩, hηs, hψ1, hψ2, hA, hS, hdec, hroot⟩ :=
     rootF P W hσβ Ws hσs hd hω0 hω hν hνb
-  obtain ⟨sa, sb⟩ := signs P W hσβ hA hd hω0 hω hν hνb hS (fun η _ => hdec η) hψ1 hψ2 hroot
+  obtain ⟨⟨sa, sb⟩, hadm⟩ := signs P W hσβ hA hd hω0 hω hν hνb hS (fun η _ => hdec η) hψ1 hψ2 hroot hηs
   have hk := P.S.kd.hk
   subst hU
-  simp only [hmw] at Ws hself sa sb
+  simp only [hmw] at Ws hself sa sb hadm
   obtain ⟨U2, hcr⟩ := supersonic_crack_of_linear_force Ws (by linarith) hd.le hf
     (S := ({ηs, ηs + 1, -1, 0, 1} : Set ℝ)) (by simp) hc hself sa sb
-  exact ⟨_, _, U2, ηs, hcr, hηs, sa, sb⟩
+  exact ⟨_, _, U2, ηs, hcr, hηs, sa, sb, hadm⟩
 
 /-- **The supersonic crack on the speed piece 9770**: for every `k > 0`, `d > 0` and every speed
 with `3814209/4000000 k ≤ m w² ≤ 152881/160000 k` the bilinear chain (soft stiffness `k/4`, pinning springs `k/10`)
@@ -232,7 +282,8 @@ theorem crack {m w k d : ℝ} (hk : 0 < k) (hlo : (3814209 / 4000000 : ℝ) * k 
     (hhi : m * w ^ 2 ≤ (152881 / 160000 : ℝ) * k) (hd : 0 < d) :
     ∃ U U1 U2 : ℝ → ℝ, ∃ ηs : ℝ,
       SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 ∧ ηs ≤ -2 ∧
-      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) := by
+      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) ∧
+      U 0 < 0 ∧ ∀ η, 0 < η → |U η| < -U 0 := by
   have hkp : 0 < 1 / 10 * k := by linarith
   have hhi' : m * w ^ 2 < k := by linarith
   have kd := kernelData_of_speed hk (by linarith : k / 4 ≤ m * w ^ 2) hhi' hkp

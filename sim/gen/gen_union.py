@@ -17,7 +17,8 @@ o += ["", "namespace LatticeFracture", "",
       f"    (hhi : m * w ^ 2 ≤ {q(hi)} * k) (hd : 0 < d) :",
       "    ∃ U U1 U2 : ℝ → ℝ, ∃ ηs : ℝ,",
       "      SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 ∧ ηs ≤ -2 ∧",
-      "      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) := by"]
+      "      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) ∧
+      U 0 < 0 ∧ ∀ η, 0 < η → |U η| < -U 0 := by"]
 for i, t in enumerate(tags):
     if i == len(tags) - 1:
         o.append(f"  exact P{t}.crack hk (by linarith) hhi hd")

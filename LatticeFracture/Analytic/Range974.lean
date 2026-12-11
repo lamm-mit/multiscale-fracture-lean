@@ -12,7 +12,8 @@ theorem supersonic_crack_range_Range974 {m w k d : ℝ} (hk : 0 < k) (hlo : (379
     (hhi : m * w ^ 2 ≤ (152881 / 160000 : ℝ) * k) (hd : 0 < d) :
     ∃ U U1 U2 : ℝ → ℝ, ∃ ηs : ℝ,
       SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 ∧ ηs ≤ -2 ∧
-      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) := by
+      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) ∧
+      U 0 < 0 ∧ ∀ η, 0 < η → |U η| < -U 0 := by
   rcases le_total (m * w ^ 2) ((3806401 / 4000000 : ℝ) * k) with h0 | h0
   · exact P9750.crack hk (by linarith) h0 hd
   rcases le_total (m * w ^ 2) ((3814209 / 4000000 : ℝ) * k) with h1 | h1
