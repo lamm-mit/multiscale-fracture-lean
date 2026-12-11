@@ -8,7 +8,7 @@ from source import extract,closure
 from vertical import render,PAL
 from label_safe import make
 BASE=Path(__file__).parent
-TARGET='LatticeFracture.Range.Interval';POTENTIAL='LatticeFracture.Atomistic.Potential'
+TARGET='LatticeFracture';FOCUSED_TARGET='LatticeFracture.Range.Interval';POTENTIAL='LatticeFracture.Atomistic.Potential'
 VARIANTS=[('axon','axon','axon'),('fold','fold','fold')]
 VARIANTS += [(g,c,g+'-'+c) for g in ('dendrite','protein-fibers') for c in ('aurora','chromatin','solar','mineral','orchid')]
 VARIANTS += [(g+'-strong',c,g+'-strong-'+c) for g in ('dendrite','protein-fibers') for c in ('volcanic','ultraviolet','prism','noctilux')]
@@ -39,12 +39,12 @@ def main():
  commit=git(repo,['rev-parse','HEAD']);status=git(repo,['status','--porcelain','--untracked-files=all']);dirty=None if status is None else bool(status)
  if a.require_clean and (commit is None or dirty):raise ValueError('The checkout is not clean or is not a Git repository. Check out the requested commit before rebuilding.')
  hashes={};D,A,F=extract(repo,a.source_dir,hashes);dep,trace=closure(D,a.target,a.potential);S=set(dep);D={n:[m for m in D[n] if m in S] for n in S};A={n:A[n] for n in S};out.mkdir(parents=True,exist_ok=True)
- custom=json.loads(a.labels.read_text()) if a.labels else {};files={};reports=[];renderers={}
+ custom={'LatticeFracture.Range.Interval': 'Macroscopic scale', 'LatticeFracture.Atomistic.Potential': 'Atomistic scale', 'LatticeFracture.WienerHopf.Transform': 'Half-line transforms', 'LatticeFracture.WienerHopf.Equation': 'Wiener–Hopf equation', 'LatticeFracture.WienerHopf.Liouville': 'Liouville theorem', 'LatticeFracture.Analytic.BoundSys': 'A priori bound closure', 'LatticeFracture.Fracture.CohesiveBiharmonic': 'Cohesive resistance'} if a.target==TARGET else {};custom.update(json.loads(a.labels.read_text()) if a.labels else {});files={};reports=[];renderers={}
  wanted=[(g,c,n) for g,c,n in VARIANTS if (a.layout=='all' or a.layout=='legacy' and g not in GENERIC or a.layout=='vertical' and g in GENERIC or a.layout==g) and (a.palette=='all' or a.palette==c)]
  if not wanted:raise ValueError('No style matches this palette/layout combination.')
  # Every render reads fresh data from the checkout. Tailored 1D templates are attempted
  # only for the original graph and default concepts; all missing designs fall back adaptively.
- if a.target==TARGET and a.potential==POTENTIAL and not custom and any(g not in GENERIC for g,c,n in wanted):
+ if a.target==FOCUSED_TARGET and a.potential==POTENTIAL and not custom and any(g not in GENERIC for g,c,n in wanted):
   with tempfile.TemporaryDirectory(prefix='lean-atlas-') as t:
    td=Path(t);(td/'modules_full.json').write_text(json.dumps(D));(td/'declarations.json').write_text(json.dumps(A))
    for tpl in sorted((BASE/'templates').glob('*.py')):
