@@ -8,7 +8,8 @@ potential.
 * 4479 theorems, no `sorry`, no added axioms. Every theorem depends only on Lean's three
   standard axioms (`propext`, `Classical.choice`, `Quot.sound`), checked with
   `#print axioms` on all of them.
-* Build: `lake build`.
+* Build: `lake build`.  One-command check (build, no `sorry`, standard axioms only for every
+  theorem of the library): `bash scripts/check_build.sh`.
 
 ## The model
 
