@@ -160,4 +160,104 @@ theorem greenW_cub_subadd {k kp b p q L α α₀ β : ℝ} {wt : ℝ → ℝ} (h
   have a5 := mul_le_mul_of_nonneg_left h5 hkp
   linarith
 
+/-- Weight `1`: a pointwise cubic bound of `|f|` integrates in closed form. -/
+theorem int_abs_one_le {f : ℝ → ℝ} (hf : Continuous f) {a b : ℝ} (hab : a ≤ b)
+    (p c0 c1 c2 c3 : ℝ)
+    (hpt : ∀ s, a ≤ s → s ≤ b →
+      |f s| ≤ c0 + c1 * (s - p) + c2 * (s - p) ^ 2 + c3 * (s - p) ^ 3) :
+    ∫ s in a..b, |f s| * (fun _ : ℝ => (1 : ℝ)) s
+      ≤ (c0 * (b - p) + c1 * (b - p) ^ 2 / 2 + c2 * (b - p) ^ 3 / 3 + c3 * (b - p) ^ 4 / 4)
+        - (c0 * (a - p) + c1 * (a - p) ^ 2 / 2 + c2 * (a - p) ^ 3 / 3 + c3 * (a - p) ^ 4 / 4) := by
+  rw [← cubic_integral c0 c1 c2 c3 p a b]
+  refine integral_abs_mul_le hab hf continuous_const (by fun_prop) ?_
+  intro s h1 h2
+  simpa using hpt s h1 h2
+
+/-- Exponential weight on `[ηs + 1, ηs + 1 + h]`: closed form of a pointwise cubic bound. -/
+theorem int_abs_exp_le {f : ℝ → ℝ} (hf : Continuous f) (ηs : ℝ) {h : ℝ} (hh : 0 ≤ h)
+    (c0 c1 c2 c3 : ℝ)
+    (hpt : ∀ s, ηs + 1 ≤ s → s ≤ ηs + 1 + h →
+      |f s| ≤ c0 + c1 * (s - (ηs + 1)) + c2 * (s - (ηs + 1)) ^ 2 + c3 * (s - (ηs + 1)) ^ 3) :
+    ∫ s in (ηs + 1)..(ηs + 1 + h), |f s| * expW ηs s
+      ≤ (c0 / (7 / 2) + c1 / (7 / 2) ^ 2 + 2 * c2 / (7 / 2) ^ 3 + 6 * c3 / (7 / 2) ^ 4)
+        - exp (-(7 / 2) * h) * ((c0 + c1 * h + c2 * h ^ 2 + c3 * h ^ 3) / (7 / 2)
+            + (c1 + 2 * c2 * h + 3 * c3 * h ^ 2) / (7 / 2) ^ 2
+            + (2 * c2 + 6 * c3 * h) / (7 / 2) ^ 3 + 6 * c3 / (7 / 2) ^ 4) := by
+  rw [← cubic_exp_integral c0 c1 c2 c3 (ηs + 1) h (lam := 7 / 2) (by norm_num)]
+  have e : ∀ s : ℝ, expW ηs s = exp (-(7 / 2) * (s - (ηs + 1))) := by
+    intro s; unfold expW; congr 1; ring
+  refine integral_abs_mul_le (by linarith) hf expW_continuous (by fun_prop) ?_
+  intro s h1 h2
+  rw [e s]
+  exact mul_le_mul_of_nonneg_right (hpt s h1 h2) (exp_pos _).le
+
+theorem exp_neg_far : exp (-(7 / 2 : ℝ) * 9) ≤ 1 / 10 ^ 13 := by
+  have h := exp_seven_half_bounds.1
+  have e : exp (-(7 / 2 : ℝ) * 9) = (exp (7 / 2))⁻¹ ^ 9 := by
+    rw [← exp_neg, ← exp_nat_mul]; congr 1; norm_num
+  rw [e]
+  have hpos : (0 : ℝ) < exp (7 / 2) := exp_pos _
+  have h1 : (exp (7 / 2))⁻¹ ≤ 1 / 33 := by
+    rw [one_div]; exact (inv_le_inv₀ hpos (by norm_num)).mpr (by linarith)
+  calc (exp (7 / 2))⁻¹ ^ 9 ≤ (1 / 33 : ℝ) ^ 9 := pow_le_pow_left₀ (inv_nonneg.mpr hpos.le) h1 9
+    _ ≤ 1 / 10 ^ 13 := by norm_num
+
+/-- Exponential weight at the far end of the support of the test function. -/
+theorem int_abs_far_le {f : ℝ → ℝ} (hf : Continuous f) {ηs a b M : ℝ} (hb : b = a + 1)
+    (ha : ηs + 10 ≤ a) (hpt : ∀ s, a ≤ s → s ≤ b → |f s| ≤ M) :
+    ∫ s in a..b, |f s| * expW ηs s ≤ M * (1 / 10 ^ 13) := by
+  have hM : 0 ≤ M := (abs_nonneg _).trans (hpt a le_rfl (by linarith))
+  have h := integral_abs_mul_le (B := fun _ => M * (1 / 10 ^ 13)) (by linarith : a ≤ b) hf
+    expW_continuous continuous_const (by
+      intro s h1 h2
+      have hw : expW ηs s ≤ 1 / 10 ^ 13 := by
+        refine le_trans ?_ exp_neg_far
+        unfold expW
+        apply exp_le_exp.mpr
+        linarith
+      exact mul_le_mul (hpt s h1 h2) hw (exp_pos _).le hM)
+  refine h.trans (le_of_eq ?_)
+  rw [intervalIntegral.integral_const, hb]
+  simp
+
+/-- `int_abs_exp_le` on the unit interval with the numeric lower bound of `e^{-7/2}`. -/
+theorem int_abs_exp_unit_le {f : ℝ → ℝ} (hf : Continuous f) (ηs c0 c1 c2 c3 : ℝ)
+    (hpt : ∀ s, ηs + 1 ≤ s → s ≤ ηs + 1 + 1 →
+      |f s| ≤ c0 + c1 * (s - (ηs + 1)) + c2 * (s - (ηs + 1)) ^ 2 + c3 * (s - (ηs + 1)) ^ 3)
+    (hP : 0 ≤ (c0 + c1 + c2 + c3) / (7 / 2) + (c1 + 2 * c2 + 3 * c3) / (7 / 2) ^ 2
+      + (2 * c2 + 6 * c3) / (7 / 2) ^ 3 + 6 * c3 / (7 / 2) ^ 4) :
+    ∫ s in (ηs + 1)..(ηs + 1 + 1), |f s| * expW ηs s
+      ≤ (c0 / (7 / 2) + c1 / (7 / 2) ^ 2 + 2 * c2 / (7 / 2) ^ 3 + 6 * c3 / (7 / 2) ^ 4)
+        - 10000 / 331172 * ((c0 + c1 + c2 + c3) / (7 / 2) + (c1 + 2 * c2 + 3 * c3) / (7 / 2) ^ 2
+            + (2 * c2 + 6 * c3) / (7 / 2) ^ 3 + 6 * c3 / (7 / 2) ^ 4) := by
+  have h := int_abs_exp_le hf ηs (h := 1) zero_le_one c0 c1 c2 c3 hpt
+  have hE : (10000 / 331172 : ℝ) ≤ exp (-(7 / 2) * 1) := by
+    have h2 := exp_seven_half_bounds.2
+    have hpos : (0 : ℝ) < exp (7 / 2) := exp_pos _
+    have e : exp (-(7 / 2 : ℝ) * 1) = (exp (7 / 2))⁻¹ := by rw [← exp_neg]; congr 1; ring
+    rw [e, show (10000 / 331172 : ℝ) = (33.1172 : ℝ)⁻¹ by norm_num]
+    exact inv_anti₀ hpos h2.le
+  have hm := mul_le_mul_of_nonneg_right hE hP
+  have eB : (c0 + c1 * 1 + c2 * 1 ^ 2 + c3 * 1 ^ 3) / (7 / 2)
+      + (c1 + 2 * c2 * 1 + 3 * c3 * 1 ^ 2) / (7 / 2) ^ 2 + (2 * c2 + 6 * c3 * 1) / (7 / 2) ^ 3
+      + 6 * c3 / (7 / 2) ^ 4
+      = (c0 + c1 + c2 + c3) / (7 / 2) + (c1 + 2 * c2 + 3 * c3) / (7 / 2) ^ 2
+        + (2 * c2 + 6 * c3) / (7 / 2) ^ 3 + 6 * c3 / (7 / 2) ^ 4 := by ring
+  rw [eB] at h
+  linarith
+
+/-- `int_abs_exp_le` with the boundary term at the far end dropped. -/
+theorem int_abs_exp_long_le {f : ℝ → ℝ} (hf : Continuous f) (ηs : ℝ) {h : ℝ} (hh : 0 ≤ h)
+    (c0 c1 c2 c3 : ℝ)
+    (hpt : ∀ s, ηs + 1 ≤ s → s ≤ ηs + 1 + h →
+      |f s| ≤ c0 + c1 * (s - (ηs + 1)) + c2 * (s - (ηs + 1)) ^ 2 + c3 * (s - (ηs + 1)) ^ 3)
+    (hP : 0 ≤ (c0 + c1 * h + c2 * h ^ 2 + c3 * h ^ 3) / (7 / 2)
+      + (c1 + 2 * c2 * h + 3 * c3 * h ^ 2) / (7 / 2) ^ 2
+      + (2 * c2 + 6 * c3 * h) / (7 / 2) ^ 3 + 6 * c3 / (7 / 2) ^ 4) :
+    ∫ s in (ηs + 1)..(ηs + 1 + h), |f s| * expW ηs s
+      ≤ c0 / (7 / 2) + c1 / (7 / 2) ^ 2 + 2 * c2 / (7 / 2) ^ 3 + 6 * c3 / (7 / 2) ^ 4 := by
+  have h' := int_abs_exp_le hf ηs hh c0 c1 c2 c3 hpt
+  have hm := mul_nonneg (exp_pos (-(7 / 2) * h)).le hP
+  linarith
+
 end LatticeFracture
