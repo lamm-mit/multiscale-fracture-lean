@@ -50,6 +50,7 @@ def render(D,DECL,target,pot,layout,palette,dest,custom=None):
  gslot={childs.index(n):lanes[i] for i,n in enumerate(order)}
  if primary in childs:gslot[childs.index(primary)]=0
  bg,fg,core,colors,stem,secondary=PAL[palette];colors=colors.split();W,H=1130,1530;N={};C={};T={};rank=defaultdict(list)
+ full_library=(target=='LatticeFracture');ns_index={'Atomistic':0,'Continuum':2,'Fracture':4,'WienerHopf':6,'Analytic':8,'Period':10,'Range':11}
  for n in S:rank[dep[n]].append(n)
  def center(t):
   if variant=='mycelium':return 563+53*math.sin(2.1*np.pi*t+.2)+35*math.sin(4.5*np.pi*t)
@@ -79,6 +80,8 @@ def render(D,DECL,target,pot,layout,palette,dest,custom=None):
     if len(shared)==1:u=1 if h>.5 else -1
     x=c+u*width(t)*(.55+.45*k)+32*math.sin(t*7+h*8);y+=38*(h-.5)+12*math.sin(j*1.7)
    N[n]=V(max(120,min(1010,x)),y);T[n]=unit(V((center(min(1,t+.01))-center(max(0,t-.01)))/20,-1));C[n]=core if n in pathset else ('#'+colors[next(iter(mem[n]))%len(colors)] if len(mem[n])==1 else mix(stem,secondary,.25+.60*h))
+   if full_library and n not in pathset:
+    namespace=n.split('.')[1] if '.' in n else 'Prelude';idx=ns_index.get(namespace,3);C[n]=mix('#'+colors[idx%len(colors)],'#'+colors[(idx+1)%len(colors)],.16+.32*h)
  N[pot]=V(center(0),1420);N[target]=V(center(1),166)
  # Geometry-specific fallback embeddings are used only when the original 1D
  # graph changes enough that its tailored templates no longer apply.
@@ -108,10 +111,11 @@ def render(D,DECL,target,pot,layout,palette,dest,custom=None):
    p,q=N[a],N[b];dv=q-p;h=noise(a+b);hi=(a,b) in spine;turn=(.18+.18*h)*(1 if h>.5 else -1)
    if hi:turn=.13*math.sin(h*14)
    c=p+.32*dv+turn*norm(dv);d=q-.28*dv+turn*.66*norm(dv);ps=bez(p,c,d,q);color=core if hi else C[a];w=(8.4+3*h if strong else 4.9+2.3*h) if hi else 1.4+2.2*h
+   if full_library and a==target and not hi:color=C[b];w=.65+.65*h
    edges.append((a,b,ps,color,w,hi,h))
- for a,b,ps,c,w,hi,h in edges:svg.append(path(line(ps),stroke=c,w=w*(2.4 if hi else 4.1),op=.037))
+ for a,b,ps,c,w,hi,h in edges:svg.append(path(line(ps),stroke=c,w=w*(2.4 if hi else 4.1),op=.012 if full_library and a==target and not hi else .037))
  for a,b,ps,c,w,hi,h in sorted(edges,key=lambda z:(z[5],len(z[2]))):
-  svg.append(path(rib(ps,w,h),fill=c,op=.95 if hi else .72,title=a+' imports '+b))
+  svg.append(path(rib(ps,w,h),fill=c,op=.95 if hi else (.24 if full_library and a==target else .72),title=a+' imports '+b))
   if hi:svg.append(path(line(ps),stroke=core if palette in ('prism','mineral','orchid','fold') else '#fffcec',w=.20*w,op=.88))
  for n in sorted(S):
   p=N[n];t=T[n];k=norm(t)
@@ -123,11 +127,12 @@ def render(D,DECL,target,pot,layout,palette,dest,custom=None):
   p=N[n];r=6 if n in (target,pot) else 2.3+.28*min(7,math.sqrt(len(DECL.get(n,[]))))
   svg.append(circ(p,r+.6,bg,.92));svg.append(circ(p,r,C[n],.98,n));svg.append(circ(p-V(.2,.34)*r,.31*r,fg,.68))
  svg.append(f'<text x="{W/2}" y="100" fill="{fg}" font-family="Helvetica,Arial,Liberation Sans,sans-serif" font-size="44" font-weight="600">SUPERSONIC FRACTURE</text>')
- labels={target:'Macroscopic scale',pot:'Atomistic scale'}
+ labels={pot:'Atomistic scale'}
+ if not full_library or 'LatticeFracture.Range.Interval' not in S:labels[target]='Macroscopic scale'
  for suffix,c in CONCEPT.items():
   matches=[n for n in S if n.endswith('.'+suffix)]
   if matches:labels[min(matches)]=c
- if childs:labels[childs[len(childs)//2]]='Interval certificates' if target.endswith('Range.Interval') else 'Model construction'
+ if childs and not full_library:labels[childs[len(childs)//2]]='Interval certificates' if target.endswith('Range.Interval') else 'Model construction'
  labels.update({n:c for n,c in (custom or {}).items() if n in S})
  for i,(n,c) in enumerate(sorted(labels.items(),key=lambda a:N[a[0]][1])):
   p=N[n];left=i%2==0;end=V(180 if left else W-180,p[1]+7);cmd='M'+xy(p)+' C'+xy(p+.4*(end-p))+' '+xy(end-V(.2*(end[0]-p[0]),0))+' '+xy(end);color=C[n]
