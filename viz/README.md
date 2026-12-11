@@ -9,6 +9,8 @@ python atlas.py --repo /path/to/multiscale-fracture-lean \
 ```
 All configured variants regenerate as PNG, SVG and PDF; the default MP4 set contains titleless progressive portrait and landscape films, a cinematic overview-and-detail film, and a full-frame optical proof journey. The portrait/cinematic/zoom use the strong Dendrite Noctilux by default and landscape uses Arbor Noctilux. Choose `--movie-modes portrait,landscape,cinematic,zoom` or a subset; add `--animation-variants all` to animate every design, or supply comma-separated stems. Use `--svg-only` to skip PNG/PDF, not animation. Customize `--animation-width` (portrait), `--movie-width` (landscape/cinematic), `--animation-fps`, and `--animation-duration`. `--validate-movies` checks inputs without rendering.
 
+The default target is the umbrella module `LatticeFracture`, covering the entire imported library, including the analytical generalizations. The actual supersonic result remains labeled Macroscopic scale; the umbrella is retained as an unlabeled aggregation node. To render only the original certified result dependency closure, pass `--target LatticeFracture.Range.Interval`.
+
 For new dimensions or target modules:
 ```bash
 python atlas.py --repo /path/to/repo --out /path/to/output \
