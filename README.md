@@ -1515,21 +1515,13 @@ unless stated.
 
 ## Citation
 
-If you use this library, please cite the paper and the software:
+If you use this library, please cite the paper:
 
 ```bibtex
 @article{Buehler2026SupersonicFracture,
   author  = {Buehler, Markus J.},
   title   = {Supersonic fracture proved from the interatomic potential},
   year    = {2026},
-  note    = {In preparation}
-}
-
-@software{Buehler2026MultiscaleFractureLean,
-  author  = {Buehler, Markus J.},
-  title   = {multiscale-fracture-lean: A {Lean} 4 formalization of dynamic fracture from the interatomic potential},
-  year    = {2026},
-  version = {v1.0},
-  url     = {https://github.com/lamm-mit/multiscale-fracture-lean}
+  note    = {In submission}
 }
 ```
