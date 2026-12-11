@@ -22,6 +22,7 @@ import LatticeFracture.WienerHopf.Existence
 import LatticeFracture.Period.Supersonic
 import LatticeFracture.Range.P0.Point
 import LatticeFracture.Range.Interval
+import LatticeFracture.Analytic.Crack9750
 
 namespace LatticeFracture
 
@@ -361,6 +362,20 @@ theorem supersonic_crack_exists_interval (w : ℝ) (h1 : 934066 / 10 ^ 6 ≤ w)
       ∧ (∀ η, |U η| ≤ 250 * (3 / 5 : ℝ) ^ ⌈η⌉)
       ∧ -65048 / 10 ^ 5 < U 0 ∧ U 0 < -64971 / 10 ^ 5 :=
   Range.supersonic_crack_exists_interval w h1 h2
+
+/-- **A steady supersonic crack at every speed of a whole speed piece, fully analytic.**
+For every spring stiffness `k > 0`, every breaking stretch `d > 0`, and every mass `m` and
+speed `w` with `0.94965025 k ≤ m w² ≤ 0.95160025 k` (speed between `0.9745` and `0.9755` of
+the sound speed of the stiff branch, about `1.95` times the sound speed of the soft branch),
+the bilinear chain with soft stiffness `k/4` beyond `d` and pinning springs `k/10` ahead of the
+tip has a steady crack.  No hypotheses and no certificates: the proof is analytic
+(`LatticeFracture/Analytic`, assembly in `Analytic/Crack9750`). -/
+theorem supersonic_crack_exists_speed_piece {m w k d : ℝ} (hk : 0 < k)
+    (hlo : (3798601 / 4000000 : ℝ) * k ≤ m * w ^ 2)
+    (hhi : m * w ^ 2 ≤ (3806401 / 4000000 : ℝ) * k) (hd : 0 < d) :
+    ∃ U U1 U2 : ℝ → ℝ,
+      SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 :=
+  P9750.crack hk hlo hhi hd
 
 /-- **The breaking stretch varies across the interval.**  At the slow end `0.934066` there is
 a steady crack whose tip glue bond breaks at a stretch above `0.65040`, and at the fast end

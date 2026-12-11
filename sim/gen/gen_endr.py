@@ -6,7 +6,8 @@ coefficients Ah, Ev by interpolation between two reference phases pi + cp (file 
   gen_endr.py tag label c1 c2 cp cm [N] [HI LO]      (default HI LO = Above Below)
 Reads piece<tag>.json, coef<tag>Above.json, coef<tag>Below.json; writes Analytic/E<tag><label>.lean
 and end<tag><label>.json."""
-import sys, json
+import sys, json, os
+SHARP = os.environ.get('SHARP', '0') == '1'   # sharp kernel constants, exact tip value
 from fractions import Fraction as Fr
 tag, lab = sys.argv[1], sys.argv[2]
 c1, c2, cp, cm = (Fr(x) for x in sys.argv[3:7])
@@ -35,7 +36,7 @@ def expU(y, u=U9):
 def expL(y, u=U6): return dn((1 - y / N)**N, u)
 PL, PU = Fr(3141592, 10**6), Fr(3141593, 10**6)
 p1, p2 = PL - c1, PU - c2
-th = Fr(79, 1000)
+th = Fr(233, 10000) if SHARP else Fr(79, 1000)
 elo = dn((tA - th - p2) / xl - Fr(1, 2), U4); ehi = up((tB + th - p1) / xu - Fr(1, 2), U4)
 assert ehi + 2 <= 0 and elo + 2 >= -3, (float(elo), float(ehi))
 ahead = ehi + 3 > 0
@@ -55,7 +56,8 @@ pmax = lambda c: max(rl * c, ru * c); pmin = lambda c: min(rl * c, ru * c)
 wlo = dn(1 - pmax(cUq) - rr2, U6); whi = up(1 - pmin(cLq) + rr2, U6)
 e1L = dn(1 - pmax(c1U) - rr1, U6); e1U = up(1 - pmin(cLq) + rr1, U6)
 chl, chu = tA - th, tB + th
-pu = up(1 / (10 * (1 - bu)), U6); e0 = expL(th)
+pu = up(1 / (10 * (1 - bu)), U6); e0 = expL(th); pl = dn(1 / (10 * (1 - bl)), U6)
+gU_, gL_ = Fr(10239, 10000), Fr(9767, 10000); errS = Fr(1003, 10000) + Fr(2385, 100000) * beu
 dm = dn(sinL(xl / 2), U6); dM = up(sinU(xu / 2), U6)
 ivs = []; grid = []
 if ahead:
@@ -67,9 +69,17 @@ if ahead:
         assert B <= Fr(157, 100)
         cm_ = dn(cosL(B), U6); cM = up(cosU(A), U6); sm = dn(sinL(xl * ul / 2), U6); sM = up(sinU(xu * uh / 2), U6)
         el = expL(beu * (1 - ul)); br = bel * el - (Fr(3108, 10000) + Fr(853, 10000) * beu)
-        assert br >= 0 and cm_ >= 0 and sm >= 0
-        hl = dn(e0 * br / pu, U6)
+        assert cm_ >= 0 and sm >= 0
         gl = dn(ul - ru * (cM * sM / dm), U6); gu = up(uh - rl * (cm_ * sm / dM), U6)
+        if SHARP:
+            elU = min(Fr(1), expU(bel * (1 - uh), U6))
+            du = up(gU_ * (beu * (1 - el) + errS) / pl, U6)
+            dl = max(Fr(0), dn((gL_ * bel * (1 - elU) - gU_ * errS) / pu, U6))
+            ivs.append(dict(ul=ul, uh=uh, cm=cm_, cM=cM, sm=sm, sM=sM, el=el, elU=elU, dl=dl, du=du, gl=gl, gu=gu,
+                            lo=gl + dl - 2 * hu, hi=du + gu + 2 * hu))
+            continue
+        assert br >= 0
+        hl = dn(e0 * br / pu, U6)
         ivs.append(dict(ul=ul, uh=uh, cm=cm_, cM=cM, sm=sm, sM=sM, el=el, hl=hl, gl=gl, gu=gu,
                         lo=gl - 2 * hu, hi=tu - hl + gu + 2 * hu))
 emn = dn(min([wlo] + [v["lo"] for v in ivs]), U6); emx = up(max([whi] + [v["hi"] for v in ivs]), U6)
@@ -117,6 +127,25 @@ def ex(name, expr, y, val):
     return f"""  have {name} : Real.exp ({expr}) ≤ {q(val)} :=
     exp_le_of_neg {N} (by norm_num) (y := {q(y)}) (by norm_num) (by linarith) (by norm_num)"""
 def interval(i, v):
+    if SHARP:
+        dlp = "Or.inl (by norm_num)" if v['dl'] == 0 else "Or.inr (by norm_num)"
+        return f"""  have I{i} : ∀ s : ℝ, {q(-v['uh'])} ≤ s → s ≤ {q(-v['ul'])} →
+      {q(emn)} * (kp / (k - b)) ≤ {STR} ∧ {STR} ≤ {q(emx)} * (kp / (k - b)) := by
+    intro s h1 h2
+    obtain ⟨a1, a2⟩ := P.S.harm_bond_ahead_sharp W hπ (s := s) (ul := {q(v['ul'])}) (uh := {q(v['uh'])})
+      (xl := {q(xl)}) (xu := {q(xu)}) (χl := {q(chl)}) (χu := {q(chu)}) (ρl := {q(rl)}) (ρu := {q(ru)})
+      (βl := {q(bel)}) (βu := {q(beu)}) (cm := {q(v['cm'])}) (cM := {q(v['cM'])}) (sm := {q(v['sm'])}) (sM := {q(v['sM'])})
+      (dm := {q(dm)}) (dM := {q(dM)}) (el := {q(v['el'])}) (elU := {q(v['elU'])}) (pl := {q(pl)}) (pu := {q(pu)})
+      (dl := {q(v['dl'])}) (du := {q(v['du'])}) (hr := {q(hu)}) (gl := {q(v['gl'])}) (gu := {q(v['gu'])})
+      (by linarith) (by linarith) (by norm_num) (by norm_num) x.1.le x.2.le (by norm_num) (by norm_num)
+      hχ1 hχ2 (by norm_num) r.1 r.2 (by norm_num) bt.1.le bt.2.le (by norm_num) (by norm_num)
+      (by norm_num [cosL]) (by norm_num) (by norm_num [cosU]) (by norm_num [sinL]) (by norm_num)
+      (by norm_num [sinU]) (by norm_num [sinL]) (by norm_num) (by norm_num [sinU])
+      (exp_ge_of_neg {N} (by norm_num) (by norm_num) (by norm_num))
+      ({'(by norm_num)' if v['elU'] == 1 else f"exp_le_of_neg {N} (by norm_num) (y := {q(bel * (1 - v['uh']))}) (by norm_num) (by norm_num) (by norm_num)"}) (by norm_num)
+      hpl (by norm_num) hpu (by norm_num) (by norm_num) ({dlp}) hh (by norm_num) (by norm_num)
+    exact ⟨le_trans (mul_le_mul_of_nonneg_right (by norm_num) hp.le) a1,
+      a2.trans (mul_le_mul_of_nonneg_right (by norm_num) hp.le)⟩"""
     return f"""  have I{i} : ∀ s : ℝ, {q(-v['uh'])} ≤ s → s ≤ {q(-v['ul'])} →
       {q(emn)} * (kp / (k - b)) ≤ {STR} ∧ {STR} ≤ {q(emx)} * (kp / (k - b)) := by
     intro s h1 h2
@@ -157,6 +186,28 @@ HT2 = (f"""  have ht2' := trig_encl (x := ψ - {PLO}) (A := {q(a2A)}) (B := {q(a
   have ht2 := ht2'.2.2""" if T2MONO else
        f"""  have ht2 := sin_encl_half (x := ψ - {PLO}) (A := {q(a2A)}) (B := {q(a2B)}) (by norm_num) (by linarith)
     (by linarith) (by norm_num) (by norm_num [sinL]) (by norm_num [cosL])""")
+if SHARP:
+    CHIBLOCK = f"""  have hχb := chiS P
+  have hχ1 : {q(chl)} ≤ waveChi k b kp ξ₁ ζ₁ β := hχb.1.trans' (by norm_num)
+  have hχ2 : waveChi k b kp ξ₁ ζ₁ β ≤ {q(chu)} := hχb.2.trans (by norm_num)"""
+    ETA = f"eta_range_box (elo := {q(elo)}) (ehi := {q(ehi)}) hψ hχ1 hχ2"
+    HPL = f"""  have hpl : {q(pl)} ≤ kp / (k - b) := by
+    rw [le_div_iff₀ (by linarith)]
+    have := P.S.hN
+    have := P.hb1
+    nlinarith
+"""
+    IMPS = f"import LatticeFracture.Analytic.HarmAheadSharp\nimport LatticeFracture.Analytic.Dev{tag}\n"
+else:
+    CHIBLOCK = f"""  obtain ⟨θ, hθ, hχ, ha1, ha2⟩ := chi P
+  obtain ⟨hθ1, hθ2⟩ := abs_le.mp hθ
+  have hχ1 : {q(chl)} ≤ waveChi k b kp ξ₁ ζ₁ β := by rw [hχ]; linarith
+  have hχ2 : waveChi k b kp ξ₁ ζ₁ β ≤ {q(chu)} := by rw [hχ]; linarith"""
+    ETA = f"eta_range (elo := {q(elo)}) (ehi := {q(ehi)}) hψ hχ hθ ha1 ha2"
+    HPL = ""
+    IMPS = ""
+HE0 = "" if SHARP else f"""  have he0 : {q(e0)} ≤ Real.exp (-0.079) :=
+    exp_ge_of_neg {N} (by norm_num) (by norm_num) (by norm_num)"""
 out = f"""/-
 # Piece {tag}, crossing positions with wave phase in `[π - {c1}, π - {c2}]` (sub-interval {lab})
 (generated by `sim/gen/gen_endr.py {tag} {lab} {c1} {c2} {cp} {cm} {NI} {HI} {LO}`)
@@ -171,7 +222,7 @@ import LatticeFracture.Analytic.RestWave
 import LatticeFracture.Analytic.PhaseTools
 import LatticeFracture.Analytic.C{tag}{HI}
 import LatticeFracture.Analytic.C{tag}{LO}
-
+{IMPS}
 namespace LatticeFracture.P{tag}
 
 open Real
@@ -195,10 +246,7 @@ theorem end{lab} (P : {PB}) {{σ B : ℝ}} {{Lm : ℂ → ℂ}}
   have x := xi P
   have bt := beta P
   have r := rho P
-  obtain ⟨θ, hθ, hχ, ha1, ha2⟩ := chi P
-  obtain ⟨hθ1, hθ2⟩ := abs_le.mp hθ
-  have hχ1 : {q(chl)} ≤ waveChi k b kp ξ₁ ζ₁ β := by rw [hχ]; linarith
-  have hχ2 : waveChi k b kp ξ₁ ζ₁ β ≤ {q(chu)} := by rw [hχ]; linarith
+{CHIBLOCK}
   have hk := P.S.kd.hk
   have hkp := P.S.kd.hkp
   have hkb : b < k := P.S.kd.hbk
@@ -215,7 +263,7 @@ theorem end{lab} (P : {PB}) {{σ B : ℝ}} {{Lm : ℂ → ℂ}}
     have := P.S.hN
     have := P.hb2
     nlinarith
-  have hη := eta_range (elo := {q(elo)}) (ehi := {q(ehi)}) hψ hχ hθ ha1 ha2 x.1 x.2 (by norm_num)
+{HPL}  have hη := {ETA} x.1 x.2 (by norm_num)
     (ψ1 := {q(p1)}) (ψ2 := {q(p2)}) (by linarith) (by linarith) (by norm_num) (by norm_num) (by norm_num)
 {ex('hT', '7 / 2 * (ηs + 1)', y35_1, tF)}
 {ex('hM', '7 / 2 * (ηs + 2)', y35_2, mF)}
@@ -249,8 +297,7 @@ theorem end{lab} (P : {PB}) {{σ B : ℝ}} {{Lm : ℂ → ℂ}}
     constructor
     · refine le_trans ?_ c1; norm_num [sinL]
     · refine c2.trans ?_; norm_num [sinU]
-  have he0 : {q(e0)} ≤ Real.exp (-0.079) :=
-    exp_ge_of_neg {N} (by norm_num) (by norm_num) (by norm_num)
+{HE0}
 {chr(10).join(interval(i, v) for i, v in enumerate(ivs))}
   refine ⟨hη, ⟨hT, hM, hW⟩, ?_, ?_, h0⟩
   · intro s h1 h2

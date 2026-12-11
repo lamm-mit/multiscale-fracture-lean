@@ -144,8 +144,8 @@ namespace LatticeFracture.P{tag}
 open Complex MeasureTheory Set Filter Topology
 
 /-- The phase of the wave with the sharp kernel bound. -/
-theorem chiS {{k b' ξ₁ ζ₁ β : ℝ}} {PB} :
-    {q(chl)} ≤ {CHI} ∧ {CHI} ≤ {q(chu)} := by
+theorem chiS {{k b kp ξ₁ ζ₁ β : ℝ}} (P : PieceB k b kp ξ₁ ζ₁ β {q(bl)} {q(bu)}) :
+    {q(chl)} ≤ waveChi k b kp ξ₁ ζ₁ β ∧ waveChi k b kp ξ₁ ζ₁ β ≤ {q(chu)} := by
   obtain ⟨θ, hθ, hχ⟩ := P.S.waveChi_eq_sharp
   obtain ⟨-, -, -, ha1, ha2⟩ := chi P
   obtain ⟨hθ1, hθ2⟩ := abs_le.mp hθ
