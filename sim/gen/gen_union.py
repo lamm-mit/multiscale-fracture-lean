@@ -15,8 +15,9 @@ o += ["", "namespace LatticeFracture", "",
       f"/-- **Steady supersonic crack on the whole speed interval** `{lo} k ≤ m w² ≤ {hi} k`. -/",
       f"theorem supersonic_crack_range_{name} {{m w k d : ℝ}} (hk : 0 < k) (hlo : {q(lo)} * k ≤ m * w ^ 2)",
       f"    (hhi : m * w ^ 2 ≤ {q(hi)} * k) (hd : 0 < d) :",
-      "    ∃ U U1 U2 : ℝ → ℝ,",
-      "      SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 := by"]
+      "    ∃ U U1 U2 : ℝ → ℝ, ∃ ηs : ℝ,",
+      "      SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 ∧ ηs ≤ -2 ∧",
+      "      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) := by"]
 for i, t in enumerate(tags):
     if i == len(tags) - 1:
         o.append(f"  exact P{t}.crack hk (by linarith) hhi hd")

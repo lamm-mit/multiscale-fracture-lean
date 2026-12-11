@@ -190,7 +190,9 @@ theorem crack_of {m w k b' ξ₁ ζ₁ β σ d ω ν s Bt q0 : ℝ} {Lm Ls Ms : 
     (hd : 0 < d)
     (hω0 : 0 < ω) (hω : ω ^ 2 * (b' * k) = k) (hν : 0 < ν) (hνb : ν ^ 2 * (b' * k) = 2 * k)
     (hmw : b' * k = m * w ^ 2) :
-    ∃ U U1 U2 : ℝ → ℝ, SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 := by
+    ∃ U U1 U2 : ℝ → ℝ, ∃ ηs : ℝ,
+      SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 ∧ ηs ≤ -2 ∧
+      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) := by
   obtain ⟨ηs, U, U1, ε, c, M, γ, f, Mf, ⟨hf, hc, hself, hU⟩, hηs, hψ1, hψ2, hA, hS, hdec, hroot⟩ :=
     rootF P W hσβ Ws hσs hd hω0 hω hν hνb
   obtain ⟨sa, sb⟩ := signs P W hσβ hA hd hω0 hω hν hνb hS (fun η _ => hdec η) hψ1 hψ2 hroot
@@ -199,15 +201,16 @@ theorem crack_of {m w k b' ξ₁ ζ₁ β σ d ω ν s Bt q0 : ℝ} {Lm Ls Ms : 
   simp only [hmw] at Ws hself sa sb
   obtain ⟨U2, hcr⟩ := supersonic_crack_of_linear_force Ws (by linarith) hd.le hf
     (S := ({ηs, ηs + 1, -1, 0, 1} : Set ℝ)) (by simp) hc hself sa sb
-  exact ⟨_, _, U2, hcr⟩
+  exact ⟨_, _, U2, ηs, hcr, hηs, sa, sb⟩
 
 /-- **The supersonic crack on the speed piece 9760**: for every `k > 0`, `d > 0` and every speed
 with `3806401/4000000 k ≤ m w² ≤ 3814209/4000000 k` the bilinear chain (soft stiffness `k/4`, pinning springs `k/10`)
 has a steady crack. -/
 theorem crack {m w k d : ℝ} (hk : 0 < k) (hlo : (3806401 / 4000000 : ℝ) * k ≤ m * w ^ 2)
     (hhi : m * w ^ 2 ≤ (3814209 / 4000000 : ℝ) * k) (hd : 0 < d) :
-    ∃ U U1 U2 : ℝ → ℝ,
-      SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 := by
+    ∃ U U1 U2 : ℝ → ℝ, ∃ ηs : ℝ,
+      SteadyNonlinearCrack (biharmonic k (1 / 4 * k) d hd.le) m (1 / 10 * k) w U U1 U2 ∧ ηs ≤ -2 ∧
+      (∀ η, ηs ≤ η → U (η + 1) - U η ≤ d) ∧ (∀ η, η < ηs → d ≤ U (η + 1) - U η) := by
   have hkp : 0 < 1 / 10 * k := by linarith
   have hhi' : m * w ^ 2 < k := by linarith
   have kd := kernelData_of_speed hk (by linarith : k / 4 ≤ m * w ^ 2) hhi' hkp
