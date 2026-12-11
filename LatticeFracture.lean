@@ -366,6 +366,9 @@ import LatticeFracture.Fracture.SlopeCut
 import LatticeFracture.Analytic.CutProfile
 import LatticeFracture.Analytic.CutWave
 import LatticeFracture.Analytic.CutEnds
+import LatticeFracture.Analytic.TipExact
+import LatticeFracture.Analytic.DevCell
+import LatticeFracture.Analytic.Dev9750
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
