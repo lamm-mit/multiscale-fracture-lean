@@ -6,7 +6,7 @@ on:
       target:
         description: Target Lean module
         required: true
-        default: LatticeFracture.Range.Interval
+        default: LatticeFracture
       potential:
         description: Atomistic potential Lean module
         required: true
@@ -29,7 +29,7 @@ jobs:
       - run: python -m pip install -r viz/requirements.txt
       - name: Rebuild from this commit
         env:
-          TARGET: ${{ inputs.target || 'LatticeFracture.Range.Interval' }}
+          TARGET: ${{ inputs.target || 'LatticeFracture' }}
           POTENTIAL: ${{ inputs.potential || 'LatticeFracture.Atomistic.Potential' }}
         run: |
           python viz/atlas.py --repo "$GITHUB_WORKSPACE" --target "$TARGET" --potential "$POTENTIAL" --out "$RUNNER_TEMP/fracture-atlas" --layout all --animate --require-clean
