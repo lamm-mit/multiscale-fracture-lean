@@ -244,6 +244,8 @@ import LatticeFracture.Analytic.PieceAmp
 import LatticeFracture.Analytic.P9750
 import LatticeFracture.Analytic.CoefTransfer
 import LatticeFracture.Analytic.C9750Above
+import LatticeFracture.Analytic.Ref9750
+import LatticeFracture.Analytic.C9750Below
 import LatticeFracture.Fracture.WindowMonotone
 import LatticeFracture.Fracture.AffMonotone
 import LatticeFracture.Fracture.StiffSlope
